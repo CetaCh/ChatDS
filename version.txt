@@ -1,7 +1,7 @@
 version:Release 1.0.0-rc1
 version:code:160
 log_md:true
-dl_link:https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc1/ChatDS-1.0.0-rc1.apk
+dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc1/ChatDS-1.0.0-rc1.apk
 update_log:"# ChatDS 1.0.0-rc1 更新说明
 
 从 18.7 到 1.0.0-rc1
