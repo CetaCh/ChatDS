@@ -38,6 +38,8 @@ export type UserMessage = MessageBranch & {
   content: string
   files: FileAttachment[]
   createdAt: number
+  /** 语音消息：音频存在本地 files 表（不上传服务端），文字内容为转写结果 */
+  voice?: { fileId: string; duration: number }
 }
 
 /** 思考块：thinking_delta 累积，签名随 signature_delta 到达；历史轮次的思考服务端会丢弃，不回传 */

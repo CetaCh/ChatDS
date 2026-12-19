@@ -37,3 +37,11 @@
   font-size: calc(11px * var(--app-font-scale, 1));
   line-height: 14px;
 }
+
+.rightIcons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+

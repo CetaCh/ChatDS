@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
@@ -6,10 +7,21 @@ import styles from './Welcome.module.css'
 import logoUrl from '../../assets/logo.png'
 import { useCharacters, useGroups } from '../../services/roleplay/store.js'
 import { usePeekPendingRole } from '../../services/roleplay/session.js'
+import { pickGreeting } from '../../services/welcomeGreetings.js'
+import { useSettings } from '../../services/settings.js'
 
 /** 新对话：问候语 + 输入框。桌面端居中；移动端输入框吸底 */
 export const Welcome = () => {
   const t = useTranslate()
+  const locale = useSettings((st) => st.locale)
+  // 挂载时选定一次欢迎语，避免重渲染跳动；记住上一条避免连续重复
+  const greeting = useMemo(() => {
+    if (locale !== 'zh-CN') return null
+    const last = sessionStorage.getItem('chatds:last-greeting')
+    const next = pickGreeting(last)
+    sessionStorage.setItem('chatds:last-greeting', next)
+    return next
+  }, [locale])
   const isMobile = useIsMobile()
   const chars = useCharacters((st) => st.list)
   const groups = useGroups((st) => st.list)
@@ -43,7 +55,9 @@ export const Welcome = () => {
         ) : (
           <>
             <img className={styles.heroLogo} src={logoUrl} alt="" width={72} height={72} />
-            <div className={styles.greeting}>{t('welcomeMessageChat250808')}</div>
+            <div className={styles.greeting}>
+              {greeting ?? t('welcomeMessageChat250808')}
+            </div>
           </>
         )}
         <ChatInput sessionId={null} />

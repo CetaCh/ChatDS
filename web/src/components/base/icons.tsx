@@ -681,3 +681,18 @@ export const IconChangelogOutline16 = () => (
     <path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
   </svg>
 )
+
+
+export const IconPhoneOutline16 = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M3.2 2.5c.7-.1 1.4.3 1.7 1l.6 1.4c.2.5.1 1.1-.3 1.5l-.9.8c.8 1.5 1.9 2.6 3.4 3.4l.8-.9c.4-.4 1-.5 1.5-.3l1.4.6c.7.3 1.1 1 1 1.7l-.2 1.3c-.1.6-.6 1-1.2 1C6.4 13.6 2.4 9.6 2 5.7c-.1-.6.4-1.2 1-1.3l.2-1.9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+  </svg>
+)
+
+
+export const IconKeyboardOutline16 = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <rect x="1.5" y="3.5" width="13" height="9" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+    <path d="M4.5 6.5h1M7 6.5h1M9.5 6.5h1M12 6.5h.5M5 9.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+)

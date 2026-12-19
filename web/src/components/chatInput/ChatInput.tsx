@@ -1,15 +1,17 @@
 import clsx from 'clsx'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   IconGlobeLanguageOutline14,
   IconPaperclipOutline16,
   IconSendOutline16,
   IconStopFill16,
   IconThinkOutline14,
+  IconMicOutline16,
+  IconKeyboardOutline16,
 } from '../base/icons.js'
 import { setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
-import { sendMessage, stopReply, useChatStore } from '../../services/chat/store.js'
+import { sendMessage, sendVoiceMessage, stopReply, useChatStore } from '../../services/chat/store.js'
 import {
   addDraftFiles,
   EMPTY_DRAFT,
@@ -32,6 +34,7 @@ import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
 import { useProviders } from '../../services/providers/index.js'
 import { Spectrum } from './Spectrum.js'
+import { HoldToTalk } from './HoldToTalk.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
 
@@ -58,6 +61,13 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
+  const [holdMode, setHoldMode] = useState(false)
+  const holdModeRef = useRef(false)
+  holdModeRef.current = holdMode
+  // 移动端默认使用按住说话（官方 App 风格），可点键盘图标切回打字
+  useEffect(() => {
+    if (isMobile) setHoldMode(true)
+  }, [isMobile])
 
   useLayoutEffect(() => {
     const toggles = togglesRef.current
@@ -107,6 +117,10 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
 
   /** 转写结果插入到光标处，并把光标移到插入内容之后 */
   const voice = useVoiceInput((transcript) => {
+    // 按住说话模式：直接发送语音消息（音频 + 转写文字），助手以文字回复
+    if (holdModeRef.current) {
+      return
+    }
     const textarea = textareaRef.current
     const current = getDraft(sessionId).text
     const start = textarea?.selectionStart ?? current.length
@@ -166,7 +180,29 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       }}
     >
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
-      <div className={styles.textareaWrapper}>
+      {isMobile && holdMode ? (
+        <div className={styles.textareaWrapper}>
+          <HoldToTalk
+            disabled={asrDisabled || !voice.available || importingHistory}
+            recording={recording}
+            status={voice.status}
+            getAnalyser={voice.getAnalyser}
+            onStart={() => {
+              if (ensureApiKey()) void voice.startHold()
+            }}
+            onEnd={() => {
+              void (async () => {
+                const result = await voice.endHold()
+                if (result) {
+                  void sendVoiceMessage(sessionId, result.audio, result.text, 0)
+                }
+              })()
+            }}
+            onCancel={() => voice.cancelHold()}
+          />
+        </div>
+      ) : null}
+      <div className={styles.textareaWrapper} style={isMobile && holdMode ? { display: 'none' } : undefined}>
         <textarea
           ref={textareaRef}
           className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
@@ -232,27 +268,48 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           </Tooltip>
         </div>
         <div className={styles.right}>
-          {asrDisabled ? null : <VoiceButton
-            status={voice.status}
-            disabled={!voice.available}
-            seconds={voice.seconds}
-            onClick={() => {
-              if (
-                voice.status !== 'idle' ||
-                (!useChatStore.getState().importingHistory && ensureApiKey())
-              ) {
-                void voice.toggle()
-              }
-            }}
-          />}
-          <IconButton
-            size="m"
-            tone="primary"
-            icon={<IconPaperclipOutline16 />}
-            tooltip={t('uploadFile')}
-            disabled={importingHistory}
-            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
-          />
+          {isMobile && !holdMode && !asrDisabled ? (
+            <IconButton
+              size="m"
+              tone="primary"
+              icon={<IconMicOutline16 />}
+              tooltip={t('voiceHoldToTalk')}
+              onClick={() => setHoldMode(true)}
+            />
+          ) : null}
+          {isMobile ? null : asrDisabled ? null : (
+            <VoiceButton
+              status={voice.status}
+              disabled={!voice.available}
+              seconds={voice.seconds}
+              onClick={() => {
+                if (
+                  voice.status !== 'idle' ||
+                  (!useChatStore.getState().importingHistory && ensureApiKey())
+                ) {
+                  void voice.toggle()
+                }
+              }}
+            />
+          )}
+          {isMobile && holdMode ? (
+            <IconButton
+              size="m"
+              tone="primary"
+              icon={<IconKeyboardOutline16 />}
+              tooltip={t('voiceSwitchKeyboard')}
+              onClick={() => setHoldMode(false)}
+            />
+          ) : (
+            <IconButton
+              size="m"
+              tone="primary"
+              icon={<IconPaperclipOutline16 />}
+              tooltip={t('uploadFile')}
+              disabled={importingHistory}
+              onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+            />
+          )}
           <input
             ref={fileInputRef}
             type="file"

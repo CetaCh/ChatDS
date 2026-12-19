@@ -29,7 +29,7 @@ const describeRecordingError = (error: unknown): TranslationMessage => {
  * 语音输入（oneshot）：点击开始录音，再次点击结束并转写，结果交给 onText 填入输入框。
  * 转写中再次点击取消。录满 120 秒自动结束。
  */
-export const useVoiceInput = (onText: (text: string) => void) => {
+export const useVoiceInput = (onText: (text: string) => void, onResult?: (audio: Blob, text: string) => void) => {
   const [status, setStatus] = useState<VoiceInputStatus>('idle')
   /** 本次录音已录秒数，只在录音中递增 */
   const [seconds, setSeconds] = useState(0)
@@ -38,6 +38,8 @@ export const useVoiceInput = (onText: (text: string) => void) => {
   const operationRef = useRef(0)
   const onTextRef = useRef(onText)
   onTextRef.current = onText
+  const onResultRef = useRef(onResult)
+  onResultRef.current = onResult
 
   const cancelOperation = useCallback(() => {
     operationRef.current++
@@ -52,12 +54,12 @@ export const useVoiceInput = (onText: (text: string) => void) => {
     setStatus('idle')
   }, [cancelOperation])
 
-  const finish = useCallback(async () => {
+  const finish = useCallback(async (): Promise<{ audio: Blob; text: string } | null> => {
     const recording = recordingRef.current
     if (!recording) {
       // 仍在等待麦克风授权时也允许取消；迟到的录音对象会立即释放。
       cancel()
-      return
+      return null
     }
     const operation = operationRef.current
     recordingRef.current = null
@@ -70,24 +72,28 @@ export const useVoiceInput = (onText: (text: string) => void) => {
         recording.cancel()
       }
       if (operationRef.current !== operation || !audio) {
-        return
+        return null
       }
       controller = new AbortController()
       controllerRef.current = controller
       setStatus('transcribing')
       const text = await transcribe(useSettings.getState().apiKey ?? '', audio, controller.signal)
       if (controller.signal.aborted || operationRef.current !== operation) {
-        return
+        return null
       }
       if (text.trim()) {
         onTextRef.current(text.trim())
+        if (audio && onResultRef.current) onResultRef.current(audio, text.trim())
+        return { audio, text: text.trim() }
       } else {
         showToast({ key: 'voiceInputEmpty' })
       }
+      return null
     } catch {
       if (operationRef.current === operation && !controller?.signal.aborted) {
         showToast({ key: 'voiceInputFailed' })
       }
+      return null
     } finally {
       if (operationRef.current === operation) {
         controllerRef.current = null
@@ -148,5 +154,38 @@ export const useVoiceInput = (onText: (text: string) => void) => {
   /** 当前录音的频谱分析节点，未录音时为 null */
   const getAnalyser = useCallback(() => recordingRef.current?.analyser ?? null, [])
 
-  return { status, seconds, getAnalyser, toggle, cancel, available: AVAILABLE }
+  /** 按住说话：按下开始录音（幂等），松手结束并转写，上滑取消 */
+  const startHold = useCallback(async () => {
+    if (!AVAILABLE || status === 'recording') return
+    const operation = ++operationRef.current
+    setStatus('recording')
+    try {
+      const recording = await startRecording(() => {
+        if (operationRef.current === operation) showToast({ key: 'voiceInputLimitReached' })
+      })
+      if (operationRef.current !== operation) {
+        recording.cancel()
+        return
+      }
+      recordingRef.current = recording
+    } catch (error) {
+      if (operationRef.current === operation) {
+        setStatus('idle')
+        showToast(describeRecordingError(error))
+      }
+    }
+  }, [status])
+
+  const endHold = useCallback(async () => {
+    if (status === 'recording') {
+      return finish()
+    }
+    return null
+  }, [status, finish])
+
+  const cancelHold = useCallback(() => {
+    cancel()
+  }, [cancel])
+
+  return { status, seconds, getAnalyser, toggle, cancel, available: AVAILABLE, startHold, endHold, cancelHold }
 }

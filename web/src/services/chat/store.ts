@@ -15,6 +15,7 @@ import {
   clearSentDraft,
   getDraft,
   prepareDraftMessage,
+  setDraftText,
 } from './drafts.js'
 import { createLatestReminder } from './latestReminder.js'
 import {
@@ -580,6 +581,48 @@ export const stopReply = (sessionId: string) => getStreamController(sessionId)?.
  * 提交指定会话的最新草稿；null 表示新建会话。
  * 同步接收成功才清空草稿，附件原件由会话接管；保存失败仍通过保存入口重试。
  */
+/**
+ * 发送语音消息：音频只存本地 IndexedDB（不上传服务端），转写文本作为消息内容；
+ * 助手照常以文字回复。
+ */
+export const sendVoiceMessage = async (
+  targetSessionId: string | null,
+  audio: Blob,
+  transcript: string,
+  duration: number
+): Promise<boolean> => {
+  if (get().importingHistory || !get().ready) return false
+  const text = transcript.trim()
+  if (!text) return false
+  // 先把音频保存为本地文件（不进入消息 files，不参与上传）
+  const fileId = createId()
+  try {
+    await db.saveFiles([{ id: fileId, blob: audio }])
+  } catch {
+    /* 保存失败仍然可以发文字 */
+  }
+  setDraftText(targetSessionId, text)
+  const ok = sendMessage(targetSessionId)
+  if (!ok) return false
+  // 找到刚创建的用户消息，标记语音
+  const sid = get().activeId
+  if (sid) {
+    const session = getSession(sid)
+    const msgs = session?.messages ?? []
+    const lastUser = [...msgs].reverse().find((m) => m.role === 'user')
+    if (lastUser) {
+      updateSession(sid, (s2) => ({
+        ...s2,
+        messages: s2.messages.map((m) =>
+          m.id === lastUser.id ? { ...m, voice: { fileId, duration } } : m
+        ),
+      }))
+      persist(sid)
+    }
+  }
+  return true
+}
+
 export const sendMessage = (targetSessionId: string | null) => {
   if (get().importingHistory || !get().ready) {
     return false

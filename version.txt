@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:166
+version:code:167
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -47,4 +47,11 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 13 个场景（General / Code / Chat / Writing / Roleplay / Translate / Study / Research / Summary / Analysis / Creative / Productivity / Virtual dating），每个场景有独立的中英双语提示词
 - 支持不同会话选择不同场景：会话标题下方显示当前增强类型
 - 场景选择器改为可搜索列表，每个场景带描述，支持按名称/描述/关键词搜索
+
+## 7. 按住说话与语音消息
+- 手机端输入框新增「按住说话」模式：按住录音、松手发送、上滑取消，可点键盘图标切回打字
+- 按住时底部蓝色光晕与点阵声波随音量实时变化，上滑进入红色取消态
+- 语音消息直接发送：气泡内可点击播放，下方显示语音转写文字；助手以文字回复
+- 欢迎语改为 280 条分时段随机文案
+- 移除语音通话功能
 "

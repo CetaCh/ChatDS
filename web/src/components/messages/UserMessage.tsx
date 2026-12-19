@@ -15,6 +15,7 @@ import {
   type SelectMessageVersion,
 } from './BranchSwitcher.js'
 import { MessageFile } from './MessageFile.js'
+import { VoiceMessage } from './VoiceMessage.js'
 import { CopyButton } from './CopyButton.js'
 import styles from './UserMessage.module.css'
 import { useMyPersona } from '../../services/roleplay/store.js'
@@ -134,7 +135,11 @@ export const UserMessage = memo(function UserMessage({
         </div>
       ) : (
         <>
-          {message.content ? <div className={styles.bubble}>{message.content}</div> : null}
+          {message.voice ? (
+            <VoiceMessage fileId={message.voice.fileId} duration={message.voice.duration} transcript={message.content} />
+          ) : message.content ? (
+            <div className={styles.bubble}>{message.content}</div>
+          ) : null}
           <div className={styles.bottom}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
               {message.content ? <CopyButton text={message.content} /> : null}
