@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { readAutoCollapseThinking, setAutoCollapseThinking, useSettings, setGlobalPreference, setEnhance, setEnhanceScene } from '../../services/settings.js'
 import { ENHANCE_SCENES, getEnhancePrompt, getEnhanceSceneLabel, type EnhanceScene } from '../../services/enhance.js'
+import { EnhancerLockup } from '../base/EnhancerMark.js'
 import styles from './PersonalizeSetting.module.css'
 import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
@@ -21,7 +22,9 @@ export const PersonalizeSetting = () => {
   return (
     <div className={styles.block}>
       <div className={styles.cell}>
-        <span className={styles.label}>ChatDS Enhancer Designed For DeepSeek</span>
+        <span className={styles.label + ' ' + styles.labelBrand}>
+          <EnhancerLockup compact />
+        </span>
         <button
           type="button"
           role="switch"

@@ -1,3 +1,27 @@
+/* MiSans（小米字体，可商用）界面字体，子集化后体积较小 */
+@font-face {
+  font-family: 'MiSans UI';
+  src: url('../assets/fonts/misans-subset.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Tourney（SIL OFL 1.1）电竞风展示字体，用于 ChatDS Enhancer 品牌字样 */
+@font-face {
+  font-family: 'ChatDS Tourney';
+  src: url('../assets/fonts/tourney-900-italic.woff2') format('woff2');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ChatDS Tourney';
+  src: url('../assets/fonts/tourney-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --message-list-max-width: 840px;
   --message-list-padding-horizontal: 44px;
@@ -68,3 +92,61 @@ body.change-theme *::after {
   from { opacity: 0.55; }
   to   { opacity: 1; }
 }
+
+
+/* ChatDS Enhancer 品牌字样：自定义斜体字重 + 字距，配闪电星芒图标 */
+.enhancer-brand {
+  font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #9FC2FF 0%, #4D7BFF 55%, #2F5BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.enhancer-mark { vertical-align: -2px; flex-shrink: 0; }
+
+
+/* ChatDS Enhancer 品牌锁屏：大字 Enhancer + 小字上下文，突出主题 */
+.enhancer-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.enhancer-lockup-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  min-width: 0;
+}
+.enhancer-lockup-top {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dsw-alias-label-tertiary);
+}
+.enhancer-lockup-main {
+  font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  background: linear-gradient(90deg, #A9C7FF 0%, #4D7BFF 50%, #2B52FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.enhancer-lockup-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--dsw-alias-label-secondary);
+  margin-top: 2px;
+}
+.enhancer-lockup-compact .enhancer-lockup-main { font-size: 20px; }
+.enhancer-lockup-compact .enhancer-lockup-top { font-size: 9px; letter-spacing: 0.22em; }
+.enhancer-lockup-compact .enhancer-lockup-sub { font-size: 8px; }

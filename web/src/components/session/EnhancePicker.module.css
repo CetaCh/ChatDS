@@ -41,8 +41,10 @@
 }
 .title {
   margin: 0 6px;
+  font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--dsw-alias-label-primary);
 }
 .close {

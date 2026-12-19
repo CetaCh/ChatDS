@@ -13,6 +13,15 @@
 }
 
 .label { flex: 1; font-size: calc(14.5px * var(--app-font-scale, 1)); }
+.labelBrand {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-family: 'Noto Serif', 'Songti SC', 'SimSun', Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.01em;
+}
+.labelBrand > svg { margin-top: 2px; }
+.labelBrand .enhancer-brand { color: transparent; }
 
 .hint {
   margin: 8px 4px 0;
