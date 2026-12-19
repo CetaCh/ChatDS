@@ -10,11 +10,11 @@
  */
 
 const RAW = 'https://raw.githubusercontent.com/CetaCh/ChatDS/main/version.txt'
-/** GitHub 访问不稳定时走代理，下载链接已自带代理，不要再套一层 */
+/** 统一走 ghproxy 镜像：直连 raw 在部分网络下不可用，首次检查会卡在直连超时 */
 const PROXIES = [
-  'https://ghproxy.net/',
   'https://gh-proxy.com/',
   'https://gh-proxy.org/',
+  'https://ghproxy.net/',
 ]
 
 export type VersionInfo = {
@@ -82,7 +82,8 @@ const parse = (text: string): VersionInfo | null => {
 
 /** 依次尝试直连和镜像，任一成功即返回 */
 export const fetchLatestVersion = async (signal?: AbortSignal): Promise<VersionInfo> => {
-  const targets = [RAW, ...PROXIES.map((p) => p + RAW)]
+  // 先走镜像，最后才回退直连（镜像都失败时再试一次）
+  const targets = [...PROXIES.map((p) => p + RAW), RAW]
   let lastError: unknown = null
   for (const url of targets) {
     try {

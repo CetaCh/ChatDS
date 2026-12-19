@@ -1,10 +1,10 @@
-version:Release 1.0.0-rc1
-version:code:164
+version:Release 1.0.0-rc2
+version:code:165
 log_md:true
-dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc1/ChatDS-1.0.0-rc1.apk
-update_log:"# ChatDS 1.0.0-rc1 更新说明
+dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
+update_log:"# ChatDS 1.0.0-rc2 更新说明
 
-从 18.7 到 1.0.0-rc1
+从 18.7 到 1.0.0-rc2
 
 ## 1. 任意 OpenAI 兼容 API
 - 支持任何兼容 OpenAI Chat Completions 的接口：OpenAI、硅基流动、Kimi、智谱、百炼、火山方舟、Ollama、LM Studio 或自定义地址
@@ -40,4 +40,11 @@ update_log:"# ChatDS 1.0.0-rc1 更新说明
 - 侧边栏搜索框支持按会话标题筛选
 - 深色模式全面适配
 - 开箱页 logo、设置图标丢失修复
+
+
+## 6. ChatDS Enhancer Designed For DeepSeek
+- 设置 → 个性化新增 Enhance 开关，开启后把效率提示词作为永久记忆追加到每轮对话
+- 13 个场景（General / Code / Chat / Writing / Roleplay / Translate / Study / Research / Summary / Analysis / Creative / Productivity / Virtual dating），每个场景有独立的中英双语提示词
+- 支持不同会话选择不同场景：会话标题下方显示当前增强类型
+- 场景选择器改为可搜索列表，每个场景带描述，支持按名称/描述/关键词搜索
 "

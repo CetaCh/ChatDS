@@ -68,3 +68,11 @@
     padding-bottom: var(--safe-bottom, 0px);
   }
 }
+
+.enhanceHint {
+  padding: 0 12px 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(11px * var(--app-font-scale, 1));
+  line-height: 14px;
+  white-space: nowrap;
+}

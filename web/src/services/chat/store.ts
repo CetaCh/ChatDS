@@ -6,6 +6,7 @@ import type { ChatModel, CreateMessageRequest } from '../api/types.js'
 import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/errors.js'
 import { cancelUpload, describeUploadError, uploadAttachment, useUploads } from '../attachments.js'
 import { useSettings } from '../settings.js'
+import { getEnhancePrompt, type EnhanceScene } from '../enhance.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
 import {
@@ -472,6 +473,21 @@ export const selectSession = (id: string) => {
     set({ activeId: id })
     void ensureSessionLoaded(id)
     trimSessionCache()
+  }
+}
+
+export const setEnhanceScene = (id: string, scene: string | undefined) => {
+  if (get().importingHistory || deletingSessions.has(id)) return
+  if (getSession(id)) {
+    updateSession(id, (session) => ({ ...session, enhance: scene }))
+    persist(id)
+  } else {
+    // 会话未加载时只更新摘要，场景在下次加载/保存会话时随对象一起写入
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === id ? { ...session, enhance: scene } : session
+      ),
+    }))
   }
 }
 
@@ -1169,16 +1185,22 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
 
 /** 会话的系统提示：角色卡/群组优先，否则用默认提示 */
 /** 个人偏好（全局附加提示词）：追加到系统提示词之后 */
-const withGlobalPreference = (base: string): string => {
+const withGlobalPreference = (base: string, sessionId?: string): string => {
   const extra = (useSettings.getState().globalPreference || '').trim()
-  return extra ? `${base}\n\n${extra}` : base
+  // 会话级 Enhance 优先；未选时回退到全局 Enhance（general）
+  const scene = sessionId
+    ? (getSession(sessionId)?.enhance as EnhanceScene | undefined) ?? (useSettings.getState().enhance ? 'general' : undefined)
+    : useSettings.getState().enhance ? 'general' : undefined
+  const enhance = scene ? getEnhancePrompt(scene as EnhanceScene) : ''
+  const tail = [extra, enhance].filter(Boolean).join('\n\n')
+  return tail ? `${base}\n\n${tail}` : base
 }
 
 const roleSystem = (sessionId: string): string => {
   try {
     const ctx = roleContext(sessionId)
-    return withGlobalPreference(ctx.system || SYSTEM_PROMPT)
+    return withGlobalPreference(ctx.system || SYSTEM_PROMPT, sessionId)
   } catch {
-    return withGlobalPreference(SYSTEM_PROMPT)
+    return withGlobalPreference(SYSTEM_PROMPT, sessionId)
   }
 }

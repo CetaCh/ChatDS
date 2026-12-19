@@ -55,9 +55,10 @@ import styles from './SettingsPage.module.css'
 import { haptic } from '../../services/haptics.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles'
 
 const SUB_TITLE_KEYS = {
+  roles: 'setRolesGroups',
   fontSize: 'setLabelFontSize',
   data: 'setSubData',
   providers: 'setSubProviders',
@@ -211,6 +212,10 @@ const SettingsPage = () => {
           <div className={styles.sub}>
             <AboutCard />
           </div>
+        ) : sub === 'roles' ? (
+          <div className={styles.sub}>
+            <CharacterPanel />
+          </div>
         ) : sub === 'fontSize' ? (
           <FontSizePage />
         ) : sub === 'data' ? (
@@ -332,7 +337,7 @@ const MainList = ({
           title={t('setDataTitle')}
           onClick={() => onOpen('data')}
         />
-        <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} onClick={() => onOpen('data')} />
+        <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} onClick={() => onOpen('roles')} />
         <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
       </div>
 

@@ -1,0 +1,108 @@
+.trigger {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(11px * var(--app-font-scale, 1));
+  line-height: 14px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, .35);
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 70vh;
+  overflow: auto;
+  border-radius: 18px 18px 0 0;
+  background: var(--dsw-alias-bg-layer-3);
+  padding: 14px 12px calc(20px + var(--safe-bottom, 0px));
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.title {
+  margin: 0 6px;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+.close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 18px;
+  line-height: 1;
+}
+.searchBox { margin-bottom: 10px; }
+.searchInput {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: calc(14px * var(--app-font-scale, 1));
+  outline: none;
+}
+.searchInput:focus { border-color: var(--dsw-alias-brand-primary); }
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.itemName {
+  font-size: calc(14px * var(--app-font-scale, 1));
+  font-weight: 500;
+}
+.itemDesc {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  line-height: 1.5;
+}
+.empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+}
+.itemOn {
+  border-color: var(--dsw-alias-button-ghost-active-border);
+  background: var(--dsw-alias-button-ghost-active-fill);
+  color: var(--dsw-alias-brand-text);
+}

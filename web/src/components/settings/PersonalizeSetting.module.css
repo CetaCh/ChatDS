@@ -64,3 +64,48 @@
 }
 .textarea:focus { border-color: var(--dsw-alias-brand-primary); }
 .textarea::placeholder { color: var(--dsw-alias-label-caption); }
+
+.toggleLink {
+  display: inline-flex;
+  margin: 10px 4px 0;
+  color: var(--dsw-alias-brand-text);
+  background: transparent;
+  border: 0;
+  font-size: calc(13px * var(--app-font-scale, 1));
+  cursor: pointer;
+}
+.promptView {
+  margin: 10px 0;
+  padding: 12px;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sceneWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 4px 0;
+}
+.sceneChip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  cursor: pointer;
+}
+.sceneChipOn {
+  border-color: var(--dsw-alias-button-ghost-active-border);
+  background: var(--dsw-alias-button-ghost-active-fill);
+  color: var(--dsw-alias-brand-text);
+}

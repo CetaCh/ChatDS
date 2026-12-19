@@ -2,9 +2,9 @@
  * 当前版本的更新日志：直接写死在 APK 里，随版本更新（发版时改这里）。
  * 与 version.txt 的 update_log 保持一致；关于页「更新日志」直接展示，不联网。
  */
-export const CURRENT_CHANGELOG = `# ChatDS 1.0.0-rc1 更新说明
+export const CURRENT_CHANGELOG = `# ChatDS 1.0.0-rc2 更新说明
 
-从 18.7 到 1.0.0-rc1
+从 18.7 到 1.0.0-rc2
 
 ## 1. 任意 OpenAI 兼容 API
 - 支持任何兼容 OpenAI Chat Completions 的接口：OpenAI、硅基流动、Kimi、智谱、百炼、火山方舟、Ollama、LM Studio 或自定义地址

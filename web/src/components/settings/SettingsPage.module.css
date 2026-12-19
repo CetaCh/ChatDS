@@ -30,13 +30,20 @@
   height: 56px;
   padding: 0 16px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 .back {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: 0;
-  background: var(--dsw-alias-bg-layer-3);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-3) 70%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   color: var(--dsw-alias-label-primary);
   display: inline-flex;
   align-items: center;

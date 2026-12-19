@@ -34,6 +34,10 @@ type Settings = {
   fontScale: number
   /** 字号模式：manual 手动档位，system 跟随系统字体大小 */
   fontScaleMode: 'manual' | 'system'
+  /** Enhance：效率提示词开关（不绕过安全规则；开启后作为永久记忆追加） */
+  enhance: boolean
+  /** 全局 Enhance 场景 */
+  enhanceScene: string
 }
 
 const KEYS = {
@@ -48,6 +52,8 @@ const KEYS = {
   deviceType: 'chat-demo:device-type',
   fontScale: 'chat-demo:font-scale',
   fontScaleMode: 'chat-demo:font-scale-mode',
+  enhance: 'chat-demo:enhance',
+  enhanceScene: 'chat-demo:enhance-scene',
   autoCollapseThinking: 'chat-demo:auto-collapse-thinking',
   globalPreference: 'chat-demo:global-preference',
   rawRequest: 'chat-demo:raw-request',
@@ -152,6 +158,8 @@ export const useSettings = create<Settings>(() => ({
     return Number.isFinite(v) && v > 0 ? Math.min(1.6, Math.max(0.7, v)) : 1
   })(),
   fontScaleMode: read(KEYS.fontScaleMode) === 'system' ? 'system' : 'manual',
+  enhance: read(KEYS.enhance) === 'true',
+  enhanceScene: read(KEYS.enhanceScene) ?? 'general',
 }))
 
 export const setDeviceType = (deviceType: 'auto' | 'phone' | 'tablet') => {
@@ -314,6 +322,16 @@ export const setRawMergeMode = (rawMergeMode: 'merge' | 'replace') => {
 export const setGlobalPreference = (globalPreference: string) => {
   write(KEYS.globalPreference, globalPreference)
   useSettings.setState({ globalPreference })
+}
+
+export const setEnhance = (enhance: boolean) => {
+  write(KEYS.enhance, String(enhance))
+  useSettings.setState({ enhance })
+}
+
+export const setEnhanceScene = (enhanceScene: string) => {
+  write(KEYS.enhanceScene, enhanceScene)
+  useSettings.setState({ enhanceScene })
 }
 
 export const setModerationEnabled = (moderationEnabled: boolean) => {

@@ -5,8 +5,18 @@
   box-sizing: border-box;
   height: calc(60px + var(--safe-top, 0px));
   padding: calc(12px + var(--safe-top, 0px)) 10px 4px;
+  /* 顶栏毛玻璃：内容滚过时轻微透出 */
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  position: relative;
+  z-index: 5;
 }
 
+.titleWrap {
+  flex: 1;
+  min-width: 0;
+}
 .title {
   flex: 1;
   min-width: 0;
@@ -16,4 +26,14 @@
   text-overflow: ellipsis;
   font: var(--dsw-font-s-strong-14);
   color: var(--dsw-alias-label-primary);
+}
+
+.enhanceHint {
+  margin: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(11px * var(--app-font-scale, 1));
+  line-height: 14px;
 }
