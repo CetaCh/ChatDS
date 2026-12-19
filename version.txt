@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:167
+version:code:168
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -54,4 +54,9 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 语音消息直接发送：气泡内可点击播放，下方显示语音转写文字；助手以文字回复
 - 欢迎语改为 280 条分时段随机文案
 - 移除语音通话功能
+
+## 8. 按住说话细节与对齐
+- 按住时隐藏输入卡片，改为全屏实色光晕 + 白色提示 + 点阵声波（随音量变化）
+- 上滑取消时整体变红；底部免责声明保持在光晕之上
+- Enhancer 小字与会话标题左对齐
 "

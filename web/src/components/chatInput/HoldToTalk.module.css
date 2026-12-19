@@ -8,26 +8,44 @@
   padding-bottom: var(--safe-bottom, 0px);
 }
 
+/* 按住时的全屏层：光晕 + 提示 + 声波 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: calc(20vh + var(--safe-bottom, 0px));
+}
+
 /* 底部光晕：随声音能量变化 */
 .glow {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: absolute;
+  left: 50%;
   bottom: 0;
-  height: 55vh;
-  z-index: -1;
+  width: 120vw;
+  max-width: 620px;
+  height: 66vh;
+  transform: translateX(-50%);
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 100%, rgba(60, 120, 255, calc(0.35 + var(--energy, 0) * 0.55)) 0%, rgba(60, 120, 255, 0) 70%);
+  background: radial-gradient(58% 60% at 50% 95%, #1f6fe8 0%, #1a63d6 55%, rgba(16, 70, 170, 0.85) 74%, rgba(10, 40, 110, 0) 100%);
+  filter: blur(10px);
   transition: background .2s ease;
 }
 
 .cancel .glow {
-  background: radial-gradient(120% 90% at 50% 100%, rgba(255, 70, 70, calc(0.35 + var(--energy, 0) * 0.55)) 0%, rgba(255, 70, 70, 0) 70%);
+  background: radial-gradient(58% 60% at 50% 95%, #f04444 0%, #e03131 55%, rgba(190, 30, 30, 0.85) 74%, rgba(120, 10, 10, 0) 100%);
 }
 
 .hint {
-  font-size: calc(13px * var(--app-font-scale, 1));
-  color: var(--dsw-alias-label-secondary);
+  position: relative;
+  z-index: 2;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  color: #eaf1ff;
+  text-shadow: 0 1px 4px rgba(0, 20, 60, .5);
 }
 
 .cancel .hint {
@@ -36,26 +54,29 @@
 
 /* 点阵声波条 */
 .wave {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 5px;
+  height: 22px;
+  margin-top: 18px;
+  padding: 0 36px;
 }
 
 .dot {
   display: block;
-  width: 2px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--dsw-alias-label-primary);
-  opacity: .85;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .9);
   transform-origin: center;
-  transition: transform .08s linear;
+  transition: transform .08s linear, height .08s linear;
 }
 
 .cancel .dot {
-  background: #f26b6b;
+  background: #ffb3b3;
 }
 
 .holdBtn {

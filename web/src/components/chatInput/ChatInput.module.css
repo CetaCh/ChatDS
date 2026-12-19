@@ -330,3 +330,9 @@
     cursor: not-allowed;
   }
 }
+
+/* 按住说话时隐藏输入卡片，只留全屏光晕与声波 */
+.holding {
+  opacity: 0;
+  pointer-events: none;
+}

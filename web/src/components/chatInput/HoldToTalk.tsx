@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './HoldToTalk.module.css'
@@ -18,6 +19,7 @@ export const HoldToTalk = ({
   onCancel,
   onSwitchKeyboard,
   getAnalyser,
+  onActiveChange,
 }: {
   disabled?: boolean
   recording: boolean
@@ -28,6 +30,8 @@ export const HoldToTalk = ({
   onSwitchKeyboard?: () => void
   /** 当前录音的频谱分析节点（音量驱动光晕与声波） */
   getAnalyser?: () => AnalyserNode | null
+  /** 按压状态变化（用于隐藏/恢复输入卡片） */
+  onActiveChange?: (active: boolean) => void
 }) => {
   const t = useTranslate()
   const [pressing, setPressing] = useState(false)
@@ -36,6 +40,9 @@ export const HoldToTalk = ({
   const rootRef = useRef<HTMLDivElement>(null)
   const dotsRef = useRef<HTMLDivElement>(null)
   const active = pressing || recording
+  useEffect(() => {
+    onActiveChange?.(active)
+  }, [active, onActiveChange])
 
   // 用 analyser 的音量驱动：光晕强度（--energy）+ 点阵波高
   useEffect(() => {
@@ -97,19 +104,22 @@ export const HoldToTalk = ({
 
   return (
     <div ref={rootRef} className={clsx(styles.root, active && styles.active, cancel && styles.cancel)}>
-      {active ? (
-        <>
+      {active
+        ? createPortal(
+            <div className={clsx(styles.overlay, cancel && styles.cancel)}>
           <div className={styles.glow} />
           <div className={styles.hint}>
             {cancel ? t('voiceReleaseCancel') : t('voiceReleaseSend')}
           </div>
           <div ref={dotsRef} className={styles.wave} aria-hidden>
-            {Array.from({ length: 48 }).map((_, i) => (
+            {Array.from({ length: 52 }).map((_, i) => (
               <span key={i} className={styles.dot} />
             ))}
           </div>
-        </>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
       <button
         type="button"
         className={styles.holdBtn}

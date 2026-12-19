@@ -62,6 +62,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
   const [holdMode, setHoldMode] = useState(false)
+  const [holding, setHolding] = useState(false)
   const holdModeRef = useRef(false)
   holdModeRef.current = holdMode
   // 移动端默认使用按住说话（官方 App 风格），可点键盘图标切回打字
@@ -172,7 +173,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
 
   return (
     <div
-      className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session)}
+      className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session, holding && styles.holding)}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           textareaRef.current?.focus({ preventScroll: true })
@@ -190,6 +191,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             onStart={() => {
               if (ensureApiKey()) void voice.startHold()
             }}
+            onActiveChange={setHolding}
             onEnd={() => {
               void (async () => {
                 const result = await voice.endHold()

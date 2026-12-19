@@ -96,6 +96,8 @@
   }
 
   .caveat {
+    position: relative;
+    z-index: 610;
     flex-shrink: 0;
     width: 100%;
     padding: 6px 0;
