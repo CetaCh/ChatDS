@@ -696,3 +696,10 @@ export const IconKeyboardOutline16 = () => (
     <path d="M4.5 6.5h1M7 6.5h1M9.5 6.5h1M12 6.5h.5M5 9.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
   </svg>
 )
+
+
+export const IconPlusOutline16 = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+  </svg>
+)

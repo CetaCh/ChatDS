@@ -295,7 +295,7 @@ const adaptive = '<?xml version="1.0" encoding="utf-8"?>\n' +
   '  <foreground android:drawable="@drawable/ic_launcher_foreground" />\n' +
   '  <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n' +
   '</adaptive-icon>\n';
-fs.mkdirSync(path.join(RES, 'mipmap-anydpi-v26'), { recursive: true });
-fs.writeFileSync(path.join(RES, 'mipmap-anydpi-v26/ic_launcher.xml'), adaptive);
-fs.writeFileSync(path.join(RES, 'mipmap-anydpi-v26/ic_launcher_round.xml'), adaptive);
+// 自适应图标（矢量前景）不支持描边渐变，会丢失线条渐变；
+// 保留纯位图 mipmap，桌面图标与应用内 logo 一致。
+try { fs.rmSync(path.join(RES, 'mipmap-anydpi-v26'), { recursive: true, force: true }); } catch {}
 console.log('icons written');

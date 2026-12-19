@@ -63,42 +63,6 @@ body.change-theme *::after {
   }
 }
 
-/* =====================================================================
-   流式浮现：新出现的文字片段柔和地浮起（只播一次）
-   ===================================================================== */
-.ds-fade {
-  display: inline;
-  /* 默认状态就是清晰的 */
-}
-
-/* 只有首次出现的片段才播放这个动画 */
-.ds-fade.ds-fade-in {
-  animation: ds-fade-up 380ms cubic-bezier(0.22, 0.9, 0.25, 1) both;
-}
-
-@keyframes ds-fade-up {
-  from {
-    opacity: 0;
-    filter: blur(3px);
-    transform: translateY(3px);
-  }
-  55% {
-    opacity: 0.75;
-    filter: blur(1px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-fade.ds-fade-in {
-    animation: none;
-  }
-}
-
 /* 导入解析阶段的进度条流动效果 */
 @keyframes dsfcIndet {
   from { opacity: 0.55; }

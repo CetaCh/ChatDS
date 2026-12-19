@@ -8,6 +8,7 @@ import {
   IconThinkOutline14,
   IconMicOutline16,
   IconKeyboardOutline16,
+  IconPlusOutline16,
 } from '../base/icons.js'
 import { setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
@@ -294,6 +295,14 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               }}
             />
           )}
+          <IconButton
+            size="m"
+            tone="primary"
+            icon={isMobile && holdMode ? <IconPlusOutline16 /> : <IconPaperclipOutline16 />}
+            tooltip={t('uploadFile')}
+            disabled={importingHistory}
+            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+          />
           {isMobile && holdMode ? (
             <IconButton
               size="m"
@@ -302,16 +311,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               tooltip={t('voiceSwitchKeyboard')}
               onClick={() => setHoldMode(false)}
             />
-          ) : (
-            <IconButton
-              size="m"
-              tone="primary"
-              icon={<IconPaperclipOutline16 />}
-              tooltip={t('uploadFile')}
-              disabled={importingHistory}
-              onClick={() => ensureApiKey() && fileInputRef.current?.click()}
-            />
-          )}
+          ) : null}
           <input
             ref={fileInputRef}
             type="file"
@@ -323,7 +323,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               event.target.value = ''
             }}
           />
-          {streaming && sessionId ? (
+          {!holdMode && (streaming && sessionId ? (
             <button
               type="button"
               className={styles.sendButton}
@@ -345,7 +345,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             >
               <IconSendOutline16 />
             </button>
-          )}
+          ))}
         </div>
       </div>
       {dragging ? <DragMask /> : null}
