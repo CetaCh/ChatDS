@@ -112,7 +112,7 @@ export const HoldToTalk = ({
             {cancel ? t('voiceReleaseCancel') : t('voiceReleaseSend')}
           </div>
           <div ref={dotsRef} className={styles.wave} aria-hidden>
-            {Array.from({ length: 52 }).map((_, i) => (
+            {Array.from({ length: 26 }).map((_, i) => (
               <span key={i} className={styles.dot} />
             ))}
           </div>
