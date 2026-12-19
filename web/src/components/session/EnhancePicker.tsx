@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { useSettings } from '../../services/settings.js'
@@ -9,6 +9,7 @@ import {
 } from '../../services/enhance.js'
 import { setEnhanceScene } from '../../services/chat/store.js'
 import { EnhancerLockup } from '../base/EnhancerMark.js'
+import { pushBack } from '../../app/backStack.js'
 import styles from './EnhancePicker.module.css'
 
 /** 会话级 Enhance 选择器：可搜索的描述列表（面向 100+ 场景扩展） */
@@ -18,6 +19,10 @@ export const EnhancePicker = ({ sessionId, current }: { sessionId: string; curre
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const results = useMemo(() => searchEnhanceScenes(query, locale), [query, locale])
+  useEffect(() => {
+    if (!open) return
+    return pushBack(() => setOpen(false))
+  }, [open])
 
   return (
     <>

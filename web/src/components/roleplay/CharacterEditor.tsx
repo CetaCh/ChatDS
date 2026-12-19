@@ -19,7 +19,7 @@ export const CharacterEditor = ({
     setDraft((d) => ({ ...d, [k]: v }))
 
   const pickAvatar = (file: File) => {
-    if (file.size > 400 * 1024) { showToast('头像请小于 400KB'); return }
+    if (file.size > 400 * 1024) { showToast(t('toastAvatarTooLarge')); return }
     const reader = new FileReader()
     reader.onload = () => set('avatar', String(reader.result ?? ''))
     reader.readAsDataURL(file)
@@ -102,7 +102,7 @@ export const CharacterEditor = ({
             variant="primary"
             size="m"
             onClick={() => {
-              if (!draft.name.trim()) { showToast('角色名不能为空'); return }
+              if (!draft.name.trim()) { showToast(t('toastCharNameEmpty')); return }
               const saved = saveCharacter(draft)
               onSaved(saved)
             }}
@@ -120,9 +120,9 @@ export const CharacterEditor = ({
               const text = buildShareText({ v: 1, type: 'char', chars: [draft] })
               try {
                 await navigator.clipboard.writeText(text)
-                showToast('分享文案已复制')
+                showToast(t('toastShareCopied'))
               } catch {
-                showToast('复制失败，请手动选择')
+                showToast(t('toastCopyFailedManual'))
               }
             }}
           >

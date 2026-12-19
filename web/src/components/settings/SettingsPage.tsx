@@ -21,6 +21,7 @@ import {
   IconDownloadOutline16,
 } from '../base/icons.js'
 import { useTranslate } from '../../i18n/index.js'
+import { pushBack } from '../../app/backStack.js'
 import { Button } from '../base/Button.js'
 import { closeSettings, useSettingsDialog } from './settingsDialogState.js'
 import { AboutCard } from './AboutCard.js'
@@ -160,6 +161,8 @@ const SettingsPage = () => {
     setClosing(true)
     setTimeout(closeSettings, 240)
   }
+  // 系统返回键：子页回主页，主页关闭设置
+  useEffect(() => pushBack(() => close()), [sub])
 
   return createPortal(
     <div

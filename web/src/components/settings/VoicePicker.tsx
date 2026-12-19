@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { TTS_VOICES, type TtsVoice } from '../../services/api/speech.js'
 import { Button } from '../base/Button.js'
 import { IconCloseOutline16 } from '../base/icons.js'
+import { pushBack } from '../../app/backStack.js'
 import { IconButton } from '../base/IconButton.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './VoicePicker.module.css'
@@ -49,6 +50,9 @@ export const VoicePicker = ({
     setClosing(true)
     setTimeout(onClose, 240)
   }
+
+  // 系统返回键关闭
+  useEffect(() => pushBack(() => close()), [])
 
   // ESC 关闭
   useEffect(() => {

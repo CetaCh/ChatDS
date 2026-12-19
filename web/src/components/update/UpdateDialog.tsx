@@ -27,6 +27,7 @@ export const UpdateDialog = ({
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   })
+  useEffect(() => pushBack(() => close()), [])
   return createPortal(
     <div
       className={closing ? `${styles.overlay} ${styles.out}` : styles.overlay}

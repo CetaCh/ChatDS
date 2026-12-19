@@ -583,7 +583,7 @@ const useHistoryImport = () => {
     setProgress({ phase: 'downloading', percent: 0 })
     dlog('下载', '开始 ' + clean.slice(0, 80) + '…')
     // 不做后台保活：提示用户别离开页面、别息屏
-    showToast('请勿离开本页面，请勿息屏')
+    showToast(t('toastDoNotLeave'))
     try {
       // 用原生下载直接落盘：导出包可能有几百 MB，走 JS 字符串通道会爆内存
       let name = 'deepseek_data.zip'

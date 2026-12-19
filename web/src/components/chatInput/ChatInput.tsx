@@ -66,10 +66,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const [holding, setHolding] = useState(false)
   const holdModeRef = useRef(false)
   holdModeRef.current = holdMode
-  // 移动端默认使用按住说话（官方 App 风格），可点键盘图标切回打字
-  useEffect(() => {
-    if (isMobile) setHoldMode(true)
-  }, [isMobile])
+  // 默认使用文字输入；按住说话由用户手动切换
 
   useLayoutEffect(() => {
     const toggles = togglesRef.current
@@ -211,6 +208,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
           placeholder={t('chatInputPlaceholderChat')}
           rows={2}
+          enterKeyHint="send"
           // 移动端不自动聚焦，避免一打开就弹出键盘
           autoFocus={!isMobile}
           disabled={importingHistory}
@@ -224,7 +222,10 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             }
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+            // Enter / 输入法「发送」键发送；Shift+Enter 换行（移动端可长按回车唤出换行）
+            // 组合输入中（拼音选词）不发送，避免输入法回车被误判
+            const composing = event.nativeEvent.isComposing || (event as unknown as { keyCode?: number }).keyCode === 229
+            if (event.key === 'Enter' && !event.shiftKey && !composing) {
               event.preventDefault()
               send()
             }

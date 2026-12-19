@@ -150,9 +150,9 @@ const ImportButton = () => {
           size="s"
           onClick={() => {
             const pack = decodeShare(text)
-            if (!pack) { showToast('分享内容无法识别'); return }
+            if (!pack) { showToast(t('toastShareUnrecognized')); return }
             const added = importShare(pack)
-            showToast(`已导入 ${added.length} 个角色`)
+            showToast(t('toastImportedRoles', { count: added.length }))
             setOpen(false)
             setText('')
           }}
@@ -211,11 +211,11 @@ const GroupPanel = () => {
           variant="primary"
           size="m"
           onClick={() => {
-            if (!name.trim()) { showToast('群组名不能为空'); return }
-            if (picked.length < 2) { showToast('群组至少需要 2 个角色'); return }
+            if (!name.trim()) { showToast(t('toastGroupNameEmpty')); return }
+            if (picked.length < 2) { showToast(t('toastGroupMinMembers')); return }
             saveGroup({ name, scene, memberIds: picked })
             setName(''); setScene(''); setPicked([])
-            showToast('群组已创建')
+            showToast(t('toastGroupCreated'))
           }}
         >
           创建群组
@@ -232,7 +232,7 @@ const GroupPanel = () => {
             </div>
           </div>
           <Button variant="outlined" size="s"
-            onClick={() => { deleteGroup(g.id); showToast('已删除') }}>
+            onClick={() => { deleteGroup(g.id); showToast(t('toastDeleted')) }}>
             删除
           </Button>
         </div>

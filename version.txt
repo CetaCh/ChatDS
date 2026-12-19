@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:174
+version:code:175
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -85,4 +85,10 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 选择器标题与搜索框固定在顶部，仅列表滚动
 - 返回键「再按一次退出」提示按当前语言显示（中文/英文）
 - 恢复默认系统字体，MiSans 仅用于截图渲染
+
+## 14. 交互细节
+- 默认使用文字输入，切换会话不再自动进入按住说话
+- 输入法回车键适配为发送（enterKeyHint=send），Shift+Enter 换行
+- 所有 toast 提示支持中英文翻译
+- 系统返回键适配全部界面：弹层逐层关闭，栈空时提示再按一次退出
 "

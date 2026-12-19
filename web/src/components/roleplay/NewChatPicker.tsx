@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
+import { pushBack } from '../../app/backStack.js'
 import { newChat } from '../../services/chat/store.js'
 import { useCharacters, useGroups } from '../../services/roleplay/store.js'
 import { closeNewChatPicker, useNewChatPicker } from './newChatState.js'
@@ -33,6 +34,8 @@ export const NewChatPicker = () => {
       setEditingChar(null)
     }
   }, [open])
+
+  useEffect(() => (open ? pushBack(() => close()) : undefined), [open, mode, editingChar])
 
   if (!open) return null
 

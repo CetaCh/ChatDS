@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslate } from '../i18n/index.js'
+import { popBack } from './backStack.js'
 import { useSettings } from '../services/settings.js'
 import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
 import { useSwipeSider } from './swipeSider.js'
@@ -130,6 +131,8 @@ export const App = () => {
     const prev = g.__dsfcBack as (() => string) | undefined
     let lastAt = 0
     g.__dsfcBack = () => {
+      // 先关最上层弹层（设置 / 选择器 / 弹窗）
+      if (popBack()) return 'layer'
       if (prev) {
         const r = prev()
         if (r && r !== 'exit') return r
@@ -170,7 +173,7 @@ export const App = () => {
           if (info.versionCode > cur) setUpdate(info)
         } catch {
           // 网络不可用 / 解析失败：轻提示，不打断使用
-          if (!cancelled) showToast('检查更新失败')
+          if (!cancelled) showToast(t('toastCheckUpdateFailed'))
         }
       })()
     }, 1500)
@@ -256,7 +259,7 @@ export const App = () => {
             try {
               window.open(update.downloadUrl, '_blank')
             } catch {
-              showToast('无法打开下载链接')
+              showToast(t('toastOpenLinkFailed'))
             }
           }}
         />

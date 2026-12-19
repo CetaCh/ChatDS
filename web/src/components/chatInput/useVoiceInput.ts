@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { translate } from '../../i18n/index.js'
 import type { TranslationMessage } from '../../i18n/index.js'
 import { transcribe } from '../../services/api/speech.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
@@ -95,7 +96,7 @@ export const useVoiceInput = (onText: (text: string) => void, onResult?: (audio:
         const msg = err instanceof Error ? err.message : String(err)
         const code = (err as { status?: number })?.status
         const detail = code ? `（HTTP ${code}）` : (msg ? `（${msg.slice(0, 60)}）` : '')
-        showToast('语音识别失败' + detail)
+        showToast(translate('toastVoiceRecognizeFailed') + detail)
       }
       return null
     } finally {
