@@ -89,9 +89,13 @@ export const useVoiceInput = (onText: (text: string) => void, onResult?: (audio:
         showToast({ key: 'voiceInputEmpty' })
       }
       return null
-    } catch {
+    } catch (err) {
       if (operationRef.current === operation && !controller?.signal.aborted) {
-        showToast({ key: 'voiceInputFailed' })
+        // 把失败原因带上，方便定位（状态码 / 服务商未配置 / 网络）
+        const msg = err instanceof Error ? err.message : String(err)
+        const code = (err as { status?: number })?.status
+        const detail = code ? `（HTTP ${code}）` : (msg ? `（${msg.slice(0, 60)}）` : '')
+        showToast('语音识别失败' + detail)
       }
       return null
     } finally {

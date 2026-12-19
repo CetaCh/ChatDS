@@ -22,24 +22,32 @@
 }
 
 /* 底部光晕：随声音能量变化 */
-.glow {
+
+
+/* 光晕：蓝色常驻，红色叠在上层做透明度过渡，实现平滑变色 */
+.glow,
+.glowRed {
   position: absolute;
   left: 50%;
-  /* 圆心在屏幕外很远处的大圆：直径 240vw，只露出顶部弧线 */
   bottom: calc(-240vw + 33vh);
   width: 240vw;
   height: 240vw;
   transform: translateX(-50%);
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #1f6fe8 0%, #1f6fe8 34%, rgba(26, 99, 214, 0.92) 50%, rgba(16, 70, 170, 0.6) 64%, rgba(12, 50, 130, 0.22) 78%, rgba(10, 40, 110, 0) 90%);
   filter: blur(30px);
-  transition: background .2s ease;
+  transition: opacity .42s cubic-bezier(.4,0,.2,1);
 }
-
-.cancel .glow {
-  background: radial-gradient(circle at 50% 50%, #f04444 0%, #e03131 42%, rgba(190, 30, 30, 0.88) 58%, rgba(150, 20, 20, 0.45) 72%, rgba(120, 10, 10, 0) 86%);
+.glow {
+  background: radial-gradient(circle at 50% 50%, #1f6fe8 0%, #1f6fe8 34%, rgba(26, 99, 214, 0.92) 50%, rgba(16, 70, 170, 0.6) 64%, rgba(12, 50, 130, 0.22) 78%, rgba(10, 40, 110, 0) 90%);
+  opacity: 1;
 }
+.glowRed {
+  background: radial-gradient(circle at 50% 50%, #f04444 0%, #f04444 34%, rgba(224, 49, 49, 0.92) 50%, rgba(190, 30, 30, 0.6) 64%, rgba(150, 20, 20, 0.22) 78%, rgba(120, 10, 10, 0) 90%);
+  opacity: 0;
+}
+.cancel .glowRed { opacity: 1; }
+.cancel .glow { opacity: 0; }
 
 .hint {
   position: relative;
@@ -121,4 +129,34 @@
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
+}
+
+
+/* 按住说话：阻止 WebView 选字与长按菜单，防误触 */
+.holdBtn,
+.root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  -webkit-user-drag: none;
+}
+.holdBtn::selection { background: transparent; }
+.root { -webkit-user-select: none; }
+
+/* 按住说话下方的细灰线分隔 */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--dsw-alias-border-l1);
+  opacity: .9;
+  margin: 2px 0 6px;
+}
+
+.hint {
+  transition: color .2s ease;
+}
+.dot {
+  transition: transform .08s linear, height .08s linear, background-color .28s ease;
 }

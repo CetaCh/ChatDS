@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:172
+version:code:173
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -73,4 +73,10 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 界面全局字体改为 MiSans（子集化内嵌）
 - ChatDS Enhancer 品牌字样改为 Tourney 电竞斜体（OFL），大字 Enhancer + 小字上下文
 - 新增 Enhancer 闪电星芒图标
+
+## 12. 按住说话细节
+- 按住说话时禁止 WebView 选择文字与长按菜单
+- 「按住说话」下方添加细灰线分隔
+- 蓝色与红色光晕改为双层叠加、透明度平滑过渡
+- 语音识别在松手后进行，失败时显示具体原因（HTTP 状态码）
 "

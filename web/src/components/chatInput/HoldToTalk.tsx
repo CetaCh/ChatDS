@@ -103,11 +103,17 @@ export const HoldToTalk = ({
   }
 
   return (
-    <div ref={rootRef} className={clsx(styles.root, active && styles.active, cancel && styles.cancel)}>
+    <div
+      ref={rootRef}
+      className={clsx(styles.root, active && styles.active, cancel && styles.cancel)}
+      onContextMenu={(e) => e.preventDefault()}
+      onSelectStart={(e) => e.preventDefault()}
+    >
       {active
         ? createPortal(
             <div className={clsx(styles.overlay, cancel && styles.cancel)}>
           <div className={styles.glow} />
+          <div className={styles.glowRed} />
           <div className={styles.hint}>
             {cancel ? t('voiceReleaseCancel') : t('voiceReleaseSend')}
           </div>
@@ -149,6 +155,7 @@ export const HoldToTalk = ({
       >
         {status === 'transcribing' ? t('voiceTranscribing') : t('voiceHoldToTalk')}
       </button>
+      <div className={styles.divider} aria-hidden="true" />
     </div>
   )
 }
