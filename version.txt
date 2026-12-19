@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:169
+version:code:170
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -65,4 +65,7 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 移除逐字浮现模糊动画，流式文字直接清晰显示
 - 流式 Markdown 节流改为真节流并缩短间隔，回复显示更跟手
 - 按住说话模式底部改为加号 + 键盘图标
+
+## 10. 图标修正
+- 自适应图标改为「矩形渐变底 + 渐变主体位图」，桌面图标保留线条渐变且不再露白边
 "
