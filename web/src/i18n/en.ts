@@ -241,6 +241,7 @@ export const en = {
   aboutHide: 'Hide',
   aboutLicense: 'License & credits',
   aboutFramework: 'Framework',
+  aboutFonts: 'Fonts',
   aboutModifiedBy: 'Modified & packaged by',
   aboutLicenseName: 'License',
   aboutCopyright: 'Copyright CetaCh 2025-{year} · Built on the MIT-licensed DeepSeek Demo',

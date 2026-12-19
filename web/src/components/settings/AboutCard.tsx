@@ -150,6 +150,10 @@ export const AboutCard = () => {
           <span className={styles.infoTitle}>{t('aboutLicenseName')}</span>
           <span className={styles.infoValue}>MIT License</span>
         </div>
+        <div className={styles.infoRow}>
+          <span className={styles.infoTitle}>{t('aboutFonts')}</span>
+          <span className={styles.infoValue}>MiSans · Tourney (OFL)</span>
+        </div>
       </div>
       <p className={styles.note}>
         {t('aboutFramework')} DeepSeek chat-demo (MIT License) · CetaCh

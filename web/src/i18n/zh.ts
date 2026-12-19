@@ -230,6 +230,7 @@ export const zh = {
   aboutHide: '收起',
   aboutLicense: '版权与许可',
   aboutFramework: '框架',
+  aboutFonts: '字体',
   aboutModifiedBy: '修改与打包',
   aboutLicenseName: '许可证',
   aboutCopyright: 'Copyright CetaCh 2025-{year} · 使用 MIT 协议的 DeepSeek Demo 作为框架',
