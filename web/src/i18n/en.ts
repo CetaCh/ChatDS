@@ -182,6 +182,7 @@ export const en = {
   latestReminderLanguage: 'English',
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
+  exitDoubleBack: 'Press back again to exit ChatDS',
   voiceHoldToTalk: 'Hold to talk',
   voiceReleaseSend: 'Release to send, slide up to cancel',
   voiceReleaseCancel: 'Release to cancel',

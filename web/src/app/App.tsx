@@ -124,6 +124,29 @@ export const App = () => {
     document.documentElement.lang = locale
   }, [locale])
 
+  // 返回键：页面未处理时显示「再按一次退出」提示（跟随当前语言）
+  useEffect(() => {
+    const g = window as unknown as Record<string, unknown>
+    const prev = g.__dsfcBack as (() => string) | undefined
+    let lastAt = 0
+    g.__dsfcBack = () => {
+      if (prev) {
+        const r = prev()
+        if (r && r !== 'exit') return r
+      }
+      const now = Date.now()
+      if (now - lastAt > 1800) {
+        lastAt = now
+        showToast(t('exitDoubleBack'))
+      }
+      return 'exit'
+    }
+    return () => {
+      if (prev) g.__dsfcBack = prev
+      else delete g.__dsfcBack
+    }
+  }, [t])
+
   // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明
   useEffect(() => onUploadNotice(showToast), [])
   useEffect(bindChatPersistence, [])

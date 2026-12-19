@@ -27,12 +27,15 @@
   width: 100%;
   max-width: 480px;
   max-height: 70vh;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: 18px 18px 0 0;
   background: var(--dsw-alias-bg-layer-3);
   padding: 14px 12px calc(20px + var(--safe-bottom, 0px));
 }
 .head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,7 +60,7 @@
   font-size: 18px;
   line-height: 1;
 }
-.searchBox { margin-bottom: 10px; }
+.searchBox { flex: 0 0 auto; margin-bottom: 10px; }
 .searchInput {
   width: 100%;
   box-sizing: border-box;
@@ -73,6 +76,10 @@
 }
 .searchInput:focus { border-color: var(--dsw-alias-brand-primary); }
 .list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 8px;

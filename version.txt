@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:173
+version:code:174
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
@@ -79,4 +79,10 @@ update_log:"# ChatDS 1.0.0-rc2 更新说明
 - 「按住说话」下方添加细灰线分隔
 - 蓝色与红色光晕改为双层叠加、透明度平滑过渡
 - 语音识别在松手后进行，失败时显示具体原因（HTTP 状态码）
+
+## 13. 选择器与返回键
+- 场景选择器标题改用设置页同款 Enhancer 锁定词（闪电图标 + 大字 Enhancer）
+- 选择器标题与搜索框固定在顶部，仅列表滚动
+- 返回键「再按一次退出」提示按当前语言显示（中文/英文）
+- 恢复默认系统字体，MiSans 仅用于截图渲染
 "

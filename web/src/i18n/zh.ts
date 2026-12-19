@@ -173,6 +173,7 @@ export const zh = {
   latestReminderLanguage: '中文',
   settingsLocaleZhCN: '简体中文',
   settingsLocaleEnUS: 'English',
+  exitDoubleBack: '再按一次返回键退出 ChatDS',
   voiceHoldToTalk: '按住说话',
   voiceReleaseSend: '松手发送，上滑取消',
   voiceReleaseCancel: '松手取消',

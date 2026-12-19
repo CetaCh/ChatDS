@@ -726,9 +726,8 @@ public class MainActivity extends Activity {
                     if (now - lastBackAt < EXIT_WINDOW) {
                         finish();
                     } else {
+                        // 提示文案由前端按当前语言显示，原生只在第二次按下时退出
                         lastBackAt = now;
-                        Toast.makeText(MainActivity.this,
-                                "再按一次返回键退出 ChatDS", Toast.LENGTH_SHORT).show();
                     }
                 });
     }

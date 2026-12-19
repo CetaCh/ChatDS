@@ -8,7 +8,7 @@ import {
   searchEnhanceScenes,
 } from '../../services/enhance.js'
 import { setEnhanceScene } from '../../services/chat/store.js'
-import { EnhancerMark } from '../base/EnhancerMark.js'
+import { EnhancerLockup } from '../base/EnhancerMark.js'
 import styles from './EnhancePicker.module.css'
 
 /** 会话级 Enhance 选择器：可搜索的描述列表（面向 100+ 场景扩展） */
@@ -31,7 +31,7 @@ export const EnhancePicker = ({ sessionId, current }: { sessionId: string; curre
             <div className={styles.overlay} onClick={() => setOpen(false)}>
               <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.head}>
-                  <div className={styles.title}><span className="enhancer-brand">ChatDS Enhancer Designed For DeepSeek</span></div>
+                  <div className={styles.title}><EnhancerLockup /></div>
                   <button
                     type="button"
                     className={styles.close}
