@@ -1,0 +1,24 @@
+# 构建产物
+out/
+build/
+dist/
+*.apk
+*.idsig
+*.ipa
+*.zip
+
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 工具链（体积大，本地自行下载）
+android/tools/sdk/
+android/tools/plat35.zip
+
+# 签名文件
+*.keystore
+*.jks
+
+# 系统文件
+.DS_Store
+Thumbs.db

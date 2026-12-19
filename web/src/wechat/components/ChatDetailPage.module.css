@@ -1,0 +1,171 @@
+.page { display: flex; flex-direction: column; height: 100%; background: var(--wx-bg); }
+
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; padding: 0 8px;
+  background: var(--wx-bar); border-bottom: 1px solid var(--wx-line);
+}
+.backBtn, .moreBtn {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--wx-text); cursor: pointer;
+}
+.backBtn:active, .moreBtn:active { background: rgba(255,255,255,.08); }
+.title {
+  flex: 1; text-align: center; font-size: calc(16.5px * var(--app-font-scale, 1)); font-weight: 600; color: var(--wx-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.scroll { flex: 1; overflow-y: auto; padding: 12px 12px 16px; }
+
+.timeDivider {
+  margin: 12px 0 14px;
+  text-align: center;
+  font-size: calc(12px * var(--app-font-scale, 1));
+  color: var(--wx-text3);
+}
+
+.rowMe, .rowOther {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rowMe { justify-content: flex-end; }
+.rowOther { justify-content: flex-start; }
+
+.avatar {
+  width: var(--wx-avatar-chat); height: var(--wx-avatar-chat);
+  border-radius: 4px; object-fit: cover; flex: none;
+}
+.avatarFallback {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 5px; flex: none;
+  background: var(--wx-avatar-bg); color: #fff; font-size: calc(15px * var(--app-font-scale, 1)); font-weight: 600;
+}
+
+.bubbleMe, .bubbleOther {
+  position: relative;
+  max-width: 66%;
+  padding: 9px 12px;
+  border-radius: var(--wx-radius-bubble);
+  font-size: calc(16px * var(--app-font-scale, 1));
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* 气泡小尾巴 */
+.bubbleMe::after, .bubbleOther::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+}
+.bubbleMe::after {
+  right: -11px;
+  border-left-color: var(--wx-bubble-me);
+}
+.bubbleOther::before {
+  left: -11px;
+  border-right-color: var(--wx-bubble-other);
+}
+/* 绿色气泡（右侧自己） */
+.bubbleMe {
+  background: var(--wx-accent);
+  color: #F2FCF6;
+  border-top-right-radius: 2px;
+}
+/* 深灰气泡（左侧对方） */
+.bubbleOther {
+  background: var(--wx-bg3);
+  color: var(--wx-text);
+  border-top-left-radius: 2px;
+}
+
+.inputBar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 9px 12px calc(9px + var(--safe-bottom, 0px));
+  background: var(--wx-bar);
+  border-top: 1px solid var(--wx-line);
+}
+
+
+.input::placeholder { color: var(--wx-text3); }
+
+
+.empty {
+  padding: 60px 20px; text-align: center;
+  font-size: calc(13.5px * var(--app-font-scale, 1)); color: var(--wx-text3);
+}
+
+/* 输入栏：左侧语音 / 中间带麦克风的输入框 / 表情 / 加号 */
+.inputBox {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 8px 12px;
+  border-radius: 7px;
+  background: var(--wx-bg3);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 22px;
+  max-height: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wx-text);
+  font: inherit;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+.input::placeholder { color: var(--wx-text3); }
+
+.micBtn {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px;
+  border: 0; border-radius: 50%;
+  background: transparent; color: #9A9A9A; cursor: pointer;
+}
+
+.iconBtn {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 38px;
+  border: 0; border-radius: 50%;
+  background: transparent; color: #C8C8C8; cursor: pointer;
+}
+.iconBtn:active { background: rgba(255,255,255,.07); }
+
+.plusBtn {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px;
+  border: 0; border-radius: 50%;
+  background: transparent; color: #C8C8C8; cursor: pointer;
+}
+.plusBtn:active { background: rgba(255,255,255,.07); }
+
+/* 旧输入栏样式不再使用 */
+
+/* 发送按钮 */
+.sendBtn {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  height: 36px; padding: 0 14px;
+  border: 0; border-radius: 6px;
+  background: var(--wx-green);
+  color: #fff; font-size: calc(14px * var(--app-font-scale, 1)); cursor: pointer;
+}

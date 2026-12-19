@@ -1,0 +1,50 @@
+.wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1500;
+  padding: 10px 16px 12px;
+  background: rgba(20, 20, 22, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  animation: slideDown 0.22s ease both;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.label {
+  font-size: calc(13px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-secondary, #9A9AA4);
+}
+
+.pct {
+  font-size: calc(13px * var(--app-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #5B8CFF;
+}
+
+.track {
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #5B8CFF;
+  transition: width 0.25s ease;
+}

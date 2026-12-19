@@ -1,0 +1,244 @@
+import { useEffect, useState } from 'react'
+import { useTranslate } from '../i18n/index.js'
+import { useSettings } from '../services/settings.js'
+import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
+import { useSwipeSider } from './swipeSider.js'
+import { useSiderDrag } from '../components/sider/mobileSiderState.js'
+import {
+  bindChatPersistence,
+  initChat,
+  retrySaveSessions,
+  selectSession,
+  useChatStore,
+} from '../services/chat/store.js'
+import { SearchPanel } from '../components/search/SearchPanel.js'
+import { closeSearchPanel } from '../components/search/searchPanelState.js'
+import { SessionView } from '../components/session/SessionView.js'
+import { MobileHeader } from '../components/session/MobileHeader.js'
+import { Welcome } from '../components/session/Welcome.js'
+import { ensureApiKey } from '../components/settings/settingsDialogState.js'
+import { SettingsDialog } from '../components/settings/SettingsPage.js'
+import { UpdateDialog } from '../components/update/UpdateDialog.js'
+import { LogPanel } from '../components/debug/LogPanel.js'
+import { ImportProgressBar } from '../components/import/ImportProgressBar.js'
+import { NewChatPicker } from '../components/roleplay/NewChatPicker.js'
+import { Onboarding } from '../components/onboarding/Onboarding.js'
+
+
+import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
+import { Toast } from '../components/base/Toast.js'
+import { showToast } from '../components/base/toastState.js'
+import { onUploadNotice } from '../services/attachments.js'
+import { Button } from '../components/base/Button.js'
+import { stopReadAloud } from '../services/speech/readAloud.js'
+import { CollapsedSider } from '../components/sider/CollapsedSider.js'
+import { closeMobileSider } from '../components/sider/mobileSiderState.js'
+import { MobileSider, Sider } from '../components/sider/Sider.js'
+import styles from './App.module.css'
+import siderStyles from '../components/sider/Sider.module.css'
+
+/** 桌面/平板侧边栏：展开时滑入，收起时先播滑出动画再卸载 */
+const DesktopSider = ({ collapsed }: { collapsed: boolean }) => {
+  const [alive, setAlive] = useState(!collapsed)
+  const [closing, setClosing] = useState(false)
+  useEffect(() => {
+    if (!collapsed) {
+      setAlive(true)
+      setClosing(false)
+      return
+    }
+    if (!alive) return
+    setClosing(true)
+    const timer = setTimeout(() => {
+      setAlive(false)
+      setClosing(false)
+    }, 220)
+    return () => clearTimeout(timer)
+  }, [collapsed, alive])
+  if (!alive) return null
+  return (
+    <div className={closing ? siderStyles.siderExit : siderStyles.siderEnter}>
+      <Sider />
+    </div>
+  )
+}
+
+/** 当前版本码：构建时写死，发版替换即可 */
+declare const __APP_VERSION_CODE__: number
+/**
+ * 当前版本码：优先读原生注入的真实包信息（最可靠），
+ * 取不到再用构建期常量，最后退回 0。
+ */
+const currentVersionCode = (): number => {
+  try {
+    const raw = (window as unknown as { DSFC_NATIVE?: { info?: () => string } }).DSFC_NATIVE?.info?.()
+    if (raw) {
+      const code = parseInt(JSON.parse(raw).versionCode, 10)
+      if (Number.isFinite(code) && code > 0) return code
+    }
+  } catch {
+    /* ignore */
+  }
+  return typeof __APP_VERSION_CODE__ === 'number' ? __APP_VERSION_CODE__ : 0
+}
+
+export const App = () => {
+  const t = useTranslate()
+  const isMobile = useIsMobile()
+  const [update, setUpdate] = useState<VersionInfo | null>(null)
+  const locale = useSettings((state) => state.locale)
+  // 移动端侧边栏以独立抽屉管理开合状态
+  const siderCollapsed = useSettings((state) => state.siderCollapsed) && !isMobile
+  const ready = useChatStore((state) => state.ready)
+  const initError = useChatStore((state) => state.initError)
+  const saveError = useChatStore((state) => Object.values(state.sessionSaveErrors).some(Boolean))
+  const importingHistory = useChatStore((state) => state.importingHistory)
+  const session = useChatStore((state) =>
+    state.activeId !== null && Object.hasOwn(state.sessionCache, state.activeId)
+      ? state.sessionCache[state.activeId]
+      : undefined
+  )
+  const sessionLoadError = useChatStore((state) =>
+    state.activeId === null ? false : state.sessionLoadErrors[state.activeId] === true
+  )
+  const frameRef = useMobileViewport(isMobile)
+  const streaming = useChatStore((state) =>
+    state.activeId === null ? false : Object.hasOwn(state.streaming, state.activeId)
+  )
+  const activeId = useChatStore((state) => state.activeId)
+
+  usePreventPageScroll(isMobile)
+  useSwipeSider(isMobile)
+  const siderDrag = useSiderDrag((state) => state)
+  const siderProgress = siderDrag.progress
+  // 主页面避让：抽屉拉出时主内容跟着右移并轻微缩小（只影响移动端抽屉）
+  // 拖动时零延迟跟手，松手归位时用与抽屉一致的过渡曲线
+  const mainStyle = isMobile
+    ? {
+        transform: `translateX(${siderProgress * 88}px) scale(${1 - siderProgress * 0.04})`,
+        transition: siderDrag.dragging ? 'none' : 'transform 0.28s cubic-bezier(0.22, 0.92, 0.24, 1)',
+      }
+    : undefined
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
+  // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明
+  useEffect(() => onUploadNotice(showToast), [])
+  useEffect(bindChatPersistence, [])
+
+  // 搜索结果面板只属于当前会话
+  useEffect(closeSearchPanel, [activeId])
+  // 切换会话时停止朗读
+  useEffect(stopReadAloud, [activeId])
+  // 移动端选中会话、切换布局后收起抽屉
+  useEffect(closeMobileSider, [activeId, isMobile])
+
+  // 启动后异步检查更新：不阻塞首屏，失败只弹一条 toast
+  useEffect(() => {
+    let cancelled = false
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const info = await fetchLatestVersion()
+          if (cancelled) return
+          const cur = currentVersionCode()
+          if (info.versionCode > cur) setUpdate(info)
+        } catch {
+          // 网络不可用 / 解析失败：轻提示，不打断使用
+          if (!cancelled) showToast('检查更新失败')
+        }
+      })()
+    }, 1500)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [])
+
+  useEffect(() => {
+    void initChat()
+    // 首次打开先在设置里输入 API Key
+    ensureApiKey()
+  }, [])
+
+  return (
+    <>
+      <div ref={frameRef} className={styles.frame}>
+        {isMobile ? <MobileSider /> : <DesktopSider collapsed={siderCollapsed} />}
+        <main className={styles.main} style={mainStyle}>
+          {saveError ? (
+            <div className={styles.saveError} role="alert">
+              <span>{t('sessionSaveFailed')}</span>
+              <Button
+                variant="outlined"
+                size="s"
+                disabled={importingHistory}
+                onClick={retrySaveSessions}
+              >
+                {t('retry')}
+              </Button>
+            </div>
+          ) : null}
+          <div className={styles.content}>
+            {siderCollapsed ? <CollapsedSider /> : null}
+            {!ready || (activeId !== null && !session) ? (
+              <div className={styles.loadingView}>
+                {isMobile ? <MobileHeader /> : null}
+                <div className={styles.loadingState} role="status" aria-live="polite">
+                  <span>
+                    {(!ready ? initError : sessionLoadError)
+                      ? t(!ready ? 'sessionListLoadFailed' : 'sessionLoadFailed')
+                      : t('sessionLoading')}
+                  </span>
+                  {(!ready ? initError : sessionLoadError) ? (
+                    <Button
+                      variant="outlined"
+                      size="m"
+                      onClick={() => {
+                        if (!ready) {
+                          void initChat()
+                        } else if (activeId !== null) {
+                          selectSession(activeId)
+                        }
+                      }}
+                    >
+                      {t('retry')}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            ) : session ? (
+              <SessionView
+                session={session}
+                streaming={streaming}
+                siderCollapsed={siderCollapsed}
+              />
+            ) : (
+              <Welcome />
+            )}
+          </div>
+        </main>
+        <SearchPanel />
+      </div>
+      <SettingsDialog />
+      <Onboarding />
+      <ImportProgressBar />
+      <NewChatPicker />
+      <LogPanel />
+      {update ? (
+        <UpdateDialog
+          info={update}
+          onCancel={() => setUpdate(null)}
+          onDownload={() => {
+            // 链接自带代理，直接用系统浏览器打开下载
+            try {
+              window.open(update.downloadUrl, '_blank')
+            } catch {
+              showToast('无法打开下载链接')
+            }
+          }}
+        />
+      ) : null}
+      <Toast />
+    </>
+  )
+}

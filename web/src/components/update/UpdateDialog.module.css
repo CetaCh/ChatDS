@@ -1,0 +1,69 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.18s ease both;
+}
+.out { animation: fadeOut 0.22s ease both; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+
+.box {
+  width: 100%;
+  max-width: 420px;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 16px;
+  border-radius: 20px;
+  background: var(--dsw-alias-bg-layer-2, #1C1C1E);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  animation: boxIn 0.26s cubic-bezier(.22,.9,.25,1) both;
+}
+.boxOut { animation: boxOut 0.22s ease both; }
+@keyframes boxIn {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes boxOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(12px) scale(.98); }
+}
+
+.title { font-size: calc(17px * var(--app-font-scale, 1)); font-weight: 650; text-align: center; color: var(--dsw-alias-label-primary); }
+.version { margin-top: 6px; font-size: calc(13px * var(--app-font-scale, 1)); text-align: center; color: #5B8CFF; font-weight: 600; }
+
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: calc(13.5px * var(--app-font-scale, 1));
+  line-height: 1.75;
+  color: var(--dsw-alias-label-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.logH { margin-top: 8px; font-size: calc(14.5px * var(--app-font-scale, 1)); font-weight: 650; color: var(--dsw-alias-label-primary); }
+.logH:first-child { margin-top: 0; }
+.logLi { padding-left: 2px; }
+.logQuote {
+  padding-left: 10px;
+  border-left: 2px solid rgba(91, 140, 255, 0.5);
+  color: var(--dsw-alias-label-tertiary);
+}
+.logGap { height: 8px; }
+
+.actions { display: flex; gap: 10px; margin-top: 16px; flex-shrink: 0; }
+.actions > * { flex: 1; }

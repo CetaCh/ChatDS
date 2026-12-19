@@ -1,0 +1,90 @@
+/* DeepSeek 账号登录弹层（沿用 demo 弹窗规范） */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(0, 0, 0, .36);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+[data-ds-dark-theme] .overlay { background-color: rgba(0, 0, 0, .6); }
+.overlayIn { opacity: 1; }
+
+.sheet {
+  width: min(420px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 22px 24px;
+  border-radius: 24px;
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsw-alias-bg-layer-2);
+  box-shadow:
+    inset 0 0 0 1px var(--dsw-alias-border-inverted),
+    0 0 1px 0 rgba(0, 0, 0, .2),
+    0 12px 32px 0 rgba(0, 0, 0, .08);
+  animation: sheetIn .3s cubic-bezier(.22, .9, .25, 1) both;
+}
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(20px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.title {
+  margin-bottom: 10px;
+  font-size: calc(17px * var(--app-font-scale, 1));
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.sub {
+  font-size: calc(13.5px * var(--app-font-scale, 1));
+  line-height: 22px;
+  color: var(--dsw-alias-label-tertiary);
+  margin-bottom: 14px;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-specific-login-input);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: calc(14px * var(--app-font-scale, 1));
+  outline: none;
+  margin-bottom: 10px;
+}
+.input:focus { border-color: var(--dsw-alias-brand-primary); }
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: calc(12px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-caption);
+}
+.link { color: var(--dsw-alias-brand-text); text-decoration: none; }
+.origin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.error {
+  margin-bottom: 8px;
+  font-size: calc(12.5px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}

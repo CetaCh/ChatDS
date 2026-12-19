@@ -1,0 +1,60 @@
+/*
+ * 仿聊模式视觉规范
+ * 配色与尺寸参考成熟的高仿聊天界面设计：浅色底 #F5F5F5、
+ * 自己气泡 #8CE97F（亮绿）、对方气泡白色、次要文字 #7D7D7D。
+ */
+
+.wechatRoot {
+  /* ---------- 深色（默认） ---------- */
+  --wx-bg: #111111;            /* 聊天区背景 */
+  --wx-bar: #1A1A1A;           /* 导航栏 / 页签栏 */
+  --wx-bg2: #1F1F1F;           /* 卡片 */
+  --wx-bg3: #2A2A2A;           /* 输入框 */
+  --wx-line: rgba(255, 255, 255, .06);
+  --wx-line-soft: rgba(255, 255, 255, .045);
+
+  --wx-text: #EDEDED;
+  --wx-text2: #7D7D7D;         /* 次要文字 */
+  --wx-text3: #5E5E5E;         /* 更弱 */
+
+  --wx-green: #39CD80;         /* 强调绿（页签选中 / 按钮） */
+  --wx-bubble-me: #3A7D54;     /* 深色下的自己气泡 */
+  --wx-bubble-me-text: #EAF7EE;
+  --wx-bubble-other: #2A2A2A;
+  --wx-bubble-other-text: #E8E8E8;
+
+  --wx-avatar-bg: #4A6FA5;
+  --wx-danger: #E85A5A;
+
+  /* 尺寸规范 */
+  --wx-radius-bubble: 5px;     /* 气泡圆角 */
+  --wx-radius-card: 8px;
+  --wx-avatar: 40px;           /* 列表头像 */
+  --wx-avatar-lg: 48px;        /* 会话行头像 */
+  --wx-avatar-chat: 38px;      /* 气泡旁头像 */
+  --wx-nav-h: 52px;
+  --wx-tab-h: 52px;
+}
+
+/* ---------- 浅色：与主流聊天软件一致的观感 ---------- */
+.wechatRoot[data-theme='light'] {
+  --wx-bg: #F5F5F5;            /* 聊天区浅灰底 */
+  --wx-bar: #F6F6F6;
+  --wx-bg2: #FFFFFF;
+  --wx-bg3: #FFFFFF;
+  --wx-line: #E7E7E7;
+  --wx-line-soft: #ECECEC;
+
+  --wx-text: #191919;
+  --wx-text2: #7D7D7D;
+  --wx-text3: #999999;
+
+  --wx-green: #07C160;
+  --wx-bubble-me: #8CE97F;     /* 自己的亮绿气泡 */
+  --wx-bubble-me-text: #191919;
+  --wx-bubble-other: #FFFFFF;  /* 对方白色气泡 */
+  --wx-bubble-other-text: #191919;
+
+  --wx-avatar-bg: #6B8FC7;
+  --wx-danger: #FA5151;
+}

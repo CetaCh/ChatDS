@@ -1,0 +1,102 @@
+.page { display: flex; flex-direction: column; height: 100%; background: var(--wx-bg); }
+
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; padding: 0 8px;
+  background: var(--wx-bar); border-bottom: 1px solid var(--wx-line);
+}
+.back {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--wx-text); cursor: pointer;
+}
+.back:active { background: rgba(255,255,255,.08); }
+.title { flex: 1; text-align: center; font-size: calc(16.5px * var(--app-font-scale, 1)); font-weight: 600; color: var(--wx-text); }
+.done {
+  padding: 6px 14px; border: 0; border-radius: 5px;
+  background: var(--wx-accent); color: #fff; font-size: calc(14px * var(--app-font-scale, 1)); cursor: pointer;
+}
+
+.scroll { flex: 1; overflow-y: auto; padding: 16px; }
+
+.avatarRow {
+  display: flex; align-items: center; gap: 16px;
+  padding: 4px 0 20px;
+  border-bottom: 1px solid var(--wx-line);
+  margin-bottom: 18px;
+}
+.bigAvatar { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; }
+.bigAvatarFallback {
+  display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; border-radius: 6px;
+  background: var(--wx-avatar-bg); color: #fff; font-size: calc(25px * var(--app-font-scale, 1)); font-weight: 600;
+}
+.avatarBtns { display: flex; flex-direction: column; gap: 8px; }
+.ghostBtn {
+  padding: 7px 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 5px;
+  background: transparent; color: #C8C8C8; font-size: calc(13px * var(--app-font-scale, 1)); cursor: pointer;
+}
+
+.field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.fieldLabel { font-size: calc(13px * var(--app-font-scale, 1)); color: #8A8A8A; }
+
+.input {
+  box-sizing: border-box;
+  width: 100%; max-width: 100%;
+  padding: 11px 12px;
+  border: 0; border-radius: 6px;
+  background: var(--wx-bg2); color: var(--wx-text);
+  font: inherit; font-size: calc(15px * var(--app-font-scale, 1));
+  outline: none;
+}
+.input::placeholder { color: var(--wx-text3); }
+
+.error {
+  margin-bottom: 12px; padding: 9px 12px; border-radius: 6px;
+  background: rgba(232,90,90,.12); color: var(--wx-danger); font-size: calc(13px * var(--app-font-scale, 1));
+}
+
+/* 弹层：子页里的添加 / 新建 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0,0,0,.55);
+}
+.sheet {
+  width: 100%;
+  max-height: 70%;
+  overflow-y: auto;
+  padding: 0 16px calc(20px + var(--safe-bottom, 0px));
+  border-radius: 14px 14px 0 0;
+  background: var(--wx-bar);
+  animation: sheetUp .24s cubic-bezier(.22,.9,.25,1) both;
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheetHead {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--wx-line);
+}
+.sheetTitle { font-size: calc(15.5px * var(--app-font-scale, 1)); font-weight: 600; color: var(--wx-text); }
+.cancel {
+  padding: 6px 14px; border: 0; border-radius: 5px;
+  background: transparent; color: #B0B0B0; font-size: calc(14px * var(--app-font-scale, 1)); cursor: pointer;
+}
+
+.toast {
+  position: absolute;
+  left: 50%; bottom: 60px;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: rgba(40,40,44,.96);
+  color: var(--wx-text);
+  font-size: calc(13.5px * var(--app-font-scale, 1));
+  white-space: nowrap;
+}

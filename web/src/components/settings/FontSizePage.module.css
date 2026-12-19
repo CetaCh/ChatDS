@@ -1,0 +1,189 @@
+/* 字体大小二级页面：仿 DeepSeek 设置页布局 */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 8px 20px calc(20px + var(--safe-bottom, 0px));
+  box-sizing: border-box;
+}
+
+/* 右上预览气泡 */
+.previewBubble {
+  align-self: flex-end;
+  margin: 8px 0 26px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(17px * var(--app-font-scale, 1));
+  line-height: 1.4;
+}
+
+.desc {
+  margin: 0 0 18px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(16px * var(--app-font-scale, 1));
+  line-height: 1.6;
+}
+
+.bottom {
+  margin-top: auto;
+  padding-top: 30vh;
+}
+
+.card {
+  border-radius: 20px;
+  background: var(--dsw-alias-bg-layer-2);
+  padding: 18px 18px 16px;
+}
+
+.followRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.followLabel {
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(16px * var(--app-font-scale, 1));
+}
+
+.switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-3);
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+.switchOn {
+  background: var(--dsw-alias-button-primary-fill);
+}
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+  transition: transform .2s ease;
+}
+.switchOn .knob {
+  transform: translateX(20px);
+}
+
+.sliderBox {
+  padding: 0 4px;
+}
+
+.sliderLabels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.curLabel {
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(15px * var(--app-font-scale, 1));
+  font-weight: 500;
+}
+
+.aSmall {
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(17px * var(--app-font-scale, 1));
+  font-weight: 500;
+}
+.aBig {
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(24px * var(--app-font-scale, 1));
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* 滑轨：细线 + 圆点刻度 + 白色圆钮，去掉原生样式的锯齿感 */
+.trackWrap {
+  position: relative;
+  padding: 13px 0;
+}
+
+/* 刻度压在滑轨下面一层，居中于轨道位置 */
+.trackWrap .ticks {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.slider {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dsw-alias-border-l2);
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.slider:active::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+.slider::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dsw-alias-border-l2);
+}
+.slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  cursor: pointer;
+}
+.slider:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.tick {
+  width: 1.5px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--dsw-alias-border-l2);
+  align-self: center;
+}
+.tickOn {
+  background: var(--dsw-alias-label-tertiary);
+}

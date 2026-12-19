@@ -1,0 +1,145 @@
+.container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--message-list-max-width);
+  margin: auto;
+  padding: 0 32px 64px;
+}
+
+.heroLogo {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  animation: heroIn 0.5s cubic-bezier(0.22, 0.9, 0.25, 1) both;
+}
+
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.greeting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 21px;
+  font-size: calc(24px * var(--app-font-scale, 1));
+  line-height: 32px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--dsw-alias-label-primary);
+}
+
+@media (max-width: 439px) {
+  .heroLogo {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+  }
+
+  .greeting {
+    font-size: calc(20px * var(--app-font-scale, 1));
+    line-height: 28px;
+    font-weight: 500;
+  }
+}
+
+@media not all and (min-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .welcome {
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-end;
+    max-width: none;
+    margin: 0;
+    padding: 0 16px var(--safe-bottom, 0px);
+  }
+
+  /* 移动端：图标与文字紧贴，整体在输入框上方居中（参考 app 端） */
+  .heroLogo {
+    flex-shrink: 0;
+    margin: auto 0 0;
+  }
+
+  .greeting {
+    flex-shrink: 0;
+    margin: 14px 0 auto;
+  }
+
+  .caveat {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 6px 0;
+    font-size: calc(11px * var(--app-font-scale, 1));
+    line-height: 16px;
+    text-align: center;
+    color: var(--dsw-alias-label-tertiary);
+    user-select: none;
+  }
+}
+
+/* 角色/群组模式下的欢迎头部 */
+.roleHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.roleAvatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  object-fit: cover;
+  margin-bottom: 6px;
+}
+
+.roleAvatarFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  margin-bottom: 6px;
+  font-size: calc(28px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: #fff;
+  background: #3A3A40;
+}
+
+.roleName {
+  font-size: calc(22px * var(--app-font-scale, 1));
+  font-weight: 650;
+  color: var(--dsw-alias-label-primary);
+}
+
+.roleDesc {
+  font-size: calc(13px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  text-align: center;
+  max-width: 80%;
+}
