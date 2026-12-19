@@ -1,5 +1,7 @@
 # ChatDS
 
+![ChatDS](promo.png)
+
 面向 DeepSeek API 的 AI 对话客户端，基于 DeepSeek 官方开源 chat-demo 构建。
 
 支持 Android、iOS 与网页版，界面风格与 DeepSeek App 一致，填补了官方 Demo 在移动端的空白。
@@ -12,6 +14,21 @@
 - **角色卡系统**：角色与群组对话，支持一键复制导入
 - **界面**：设计令牌取自官方 demo，浅色 / 深色主题、字体大小可调、设置页全本地化
 - **本地存储**：所有对话、文件与密钥仅保存在本机，不上传任何服务器
+- **语音输入**：按住说话、松手上滑取消，语音消息可点击播放并显示转写文字
+- **Enhancer**：13 个增强场景，会话级选择、可搜索描述列表
+
+![功能特性](promo-features.png)
+
+![开箱即用](promo-showcase.png)
+
+![深色模式](promo-dark.png)
+
+## 界面
+
+| 浅色 | 深色 |
+| --- | --- |
+| ![浅色](docs/shot-welcome.png) | ![深色](docs/shot-dark.png) |
+| ![会话](docs/shot-chat.png) | ![设置](docs/shot-settings.png) |
 
 ## 目录结构
 
@@ -26,6 +43,8 @@
 │   └── tools/          #   构建脚本（aapt2 + javac + d8 + apksigner）
 ├── web/                # Web 前端源码（React + rspack）
 ├── ios/                # iOS 客户端源码与构建脚本
+├── docs/               # README 界面截图
+├── promo*.png          # 宣传图
 └── .github/workflows/  # CI：iOS 构建、GitHub Pages 部署
 ```
 
