@@ -1,5 +1,5 @@
 version:1.0.0-rc2
-version:code:171
+version:code:172
 log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.0-rc2/ChatDS-1.0.0-rc2.apk
 update_log:"# ChatDS 1.0.0-rc2 更新说明
