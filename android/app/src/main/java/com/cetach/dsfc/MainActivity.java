@@ -55,7 +55,19 @@ public class MainActivity extends Activity {
     final Handler main = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileCallback;
     private static final int REQ_FILE = 1001;
+    private static final int REQ_CAMERA_PHOTO = 1003;
+    private ValueCallback<String> cameraCallback;
     private static final int REQ_MIC = 1002;
+    private static final int REQ_BLE = 1004;
+    private static final int REQ_BLE_PERMISSION = 1005;
+    private static final int REQ_COMPANION = 1006;
+    private static final int REQ_LOCATION = 1007;
+    private String pendingGeoOrigin;
+    private android.webkit.GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingCompanionId;
+    private boolean pendingBluetoothPermissionCb = false;
+    private String pendingHeartRateId;
+    private Runnable pendingBleAction;
     private android.webkit.PermissionRequest pendingPermissionRequest;
     private static final String HOME = "file:///android_asset/www/index.html";
     /** 外壳专用：改写 fetch 走原生转发，网页版不会加载它 */
@@ -109,7 +121,8 @@ public class MainActivity extends Activity {
             w.requestFeature(android.view.Window.FEATURE_NO_TITLE);
         } catch (Throwable ignored) { }
         try {
-            getWindow().setNavigationBarColor(light ? 0xFFFFFFFF : 0xFF151517);
+            // 手势提示线区域透明，让页面背景（含渐变/皮肤）透上来，不再纯色填充
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
         } catch (Throwable ignored) { }
     }
 
@@ -163,9 +176,15 @@ public class MainActivity extends Activity {
             Window w = getWindow();
             slog("applySystemBarTheme dark=" + dark + " bg=#" + Integer.toHexString(bg)
                     + " sdk=" + Build.VERSION.SDK_INT + " decorFits=" + decorFits);
-            // 状态栏透明：页面背景延伸到状态栏下方（内容靠 --safe-top 留白）
+            // 状态栏与导航栏都透明：页面背景延伸到系统栏下方（内容靠 --safe-top/--safe-bottom 留白）
             w.setStatusBarColor(Color.TRANSPARENT);
-            w.setNavigationBarColor(bg);
+            w.setNavigationBarColor(Color.TRANSPARENT);
+            try {
+                // Android 10+ 默认会给导航栏加对比度遮罩，关掉才能透出页面背景
+                if (Build.VERSION.SDK_INT >= 29) {
+                    w.setNavigationBarContrastEnforced(false);
+                }
+            } catch (Throwable ignored) { }
             try {
                 slog("setStatusBarColor(TRANSPARENT) after set=0x"
                         + Integer.toHexString(w.getStatusBarColor()));
@@ -227,10 +246,9 @@ public class MainActivity extends Activity {
                 }
                 dv.setSystemUiVisibility(flags);
             }
-            // 状态栏透明（页面背景延伸其下），导航栏跟随页面底色
-            int bg2 = light ? 0xFFFFFFFF : 0xFF151517;
+            // 状态栏与导航栏透明，页面背景延伸到系统栏下方
             w.setStatusBarColor(Color.TRANSPARENT);
-            w.setNavigationBarColor(bg2);
+            w.setNavigationBarColor(Color.TRANSPARENT);
         } catch (Throwable ignored) { }
     }
 
@@ -361,6 +379,8 @@ public class MainActivity extends Activity {
     private void configureWebView() {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        // 允许 WebView 地理定位（否则 navigator.geolocation 可能返回缓存/默认坐标）
+        s.setGeolocationEnabled(true);
         s.setDomStorageEnabled(true);
         // IndexedDB（对话与附件都存这里）依赖这个开关；
         // 不开的话部分 WebView 版本不持久化，覆盖安装后就空了
@@ -470,6 +490,29 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // 定位授权：WebView 的 navigator.geolocation 需要原生同意并主动申请系统权限
+            @Override
+            public void onGeolocationPermissionsShowPrompt(final String origin,
+                    final android.webkit.GeolocationPermissions.Callback callback) {
+                runOnUiThread(() -> {
+                    try {
+                        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            callback.invoke(origin, true, false);
+                            return;
+                        }
+                        pendingGeoOrigin = origin;
+                        pendingGeoCallback = callback;
+                        requestPermissions(new String[]{
+                                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                android.Manifest.permission.ACCESS_COARSE_LOCATION
+                        }, REQ_LOCATION);
+                    } catch (Throwable t) {
+                        callback.invoke(origin, false, false);
+                    }
+                });
+            }
+
             // 麦克风授权：WebView 的 getUserMedia 需要原生同意，否则语音输入永远失败
             @Override
             public void onPermissionRequest(final android.webkit.PermissionRequest request) {
@@ -547,16 +590,17 @@ public class MainActivity extends Activity {
         return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
-    /** 页面内链接：外部网站交给系统浏览器，其余在应用内打开。 */
+    /** 页面内链接：只把 http/https 交给系统浏览器，其他 scheme 忽略。 */
     private boolean handleUrl(String url) {
         if (url == null) return false;
         if (url.startsWith("file:///android_asset/")) return false;
         try {
-            if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            Uri u = Uri.parse(url);
+            String scheme = u.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
                 return true;
             }
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            Intent i = new Intent(Intent.ACTION_VIEW, u);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Exception ignored) {
@@ -596,6 +640,52 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_CAMERA_PHOTO) {
+            ValueCallback<String> cb = cameraCallback;
+            cameraCallback = null;
+            try {
+                android.graphics.Bitmap bmp = null;
+                if (resultCode == RESULT_OK && data != null && data.getExtras() != null) {
+                    Object thumb = data.getExtras().get("data");
+                    if (thumb instanceof android.graphics.Bitmap) bmp = (android.graphics.Bitmap) thumb;
+                }
+                if (bmp == null) {
+                    // 相机返回太小时用圆点缩略图兜底：通过回调让页面拿到 null，由页面提示
+                    if (cb != null) cb.onReceiveValue(null);
+                    return;
+                }
+                java.io.File dir = new java.io.File(getCacheDir(), "turbo-camera");
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File out = new java.io.File(dir, "photo-" + System.currentTimeMillis() + ".jpg");
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, fos);
+                fos.close();
+                if (cb != null) cb.onReceiveValue(out.getAbsolutePath());
+            } catch (Throwable t) {
+                if (cb != null) cb.onReceiveValue(null);
+            }
+            return;
+        }
+        if (requestCode == REQ_COMPANION) {
+            String cid = pendingCompanionId;
+            pendingCompanionId = null;
+            if (resultCode == RESULT_OK && data != null) {
+                try {
+                    android.companion.CompanionDeviceManager cdm2 =
+                            (android.companion.CompanionDeviceManager) getSystemService(android.content.Context.COMPANION_DEVICE_SERVICE);
+                    java.util.List<String> assocs = cdm2 == null ? null : cdm2.getAssociations();
+                    String selected = (assocs != null && !assocs.isEmpty()) ? assocs.get(assocs.size() - 1) : "";
+                    if (cid != null) {
+                        evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",true," + jsStr(selected) + ")");
+                    }
+                } catch (Throwable t) {
+                    if (cid != null) evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr("读取配对结果失败") + ")");
+                }
+            } else if (cid != null) {
+                evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr("用户取消") + ")");
+            }
+            return;
+        }
         if (requestCode == REQ_FILE) {
             if (fileCallback != null) {
                 fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
@@ -611,6 +701,78 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == Notify.REQ_NOTIFY) {
             Notify.markAsked(this);
+        }
+        if (requestCode == REQ_LOCATION) {
+            boolean ok = grantResults.length > 0;
+            for (int g : grantResults) if (g != android.content.pm.PackageManager.PERMISSION_GRANTED) ok = false;
+            android.webkit.GeolocationPermissions.Callback cb = pendingGeoCallback;
+            String origin = pendingGeoOrigin;
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+            if (cb != null && origin != null) {
+                try { cb.invoke(origin, ok, false); } catch (Throwable ignored) { }
+            }
+            return;
+        }
+        if (requestCode == REQ_BLE_PERMISSION) {
+            boolean ok = grantResults.length > 0;
+            for (int g : grantResults) if (g != android.content.pm.PackageManager.PERMISSION_GRANTED) ok = false;
+            if (pendingCompanionId != null) {
+                String cid = pendingCompanionId;
+                pendingCompanionId = null;
+                if (ok) {
+                    try {
+                        android.companion.CompanionDeviceManager cdm =
+                                (android.companion.CompanionDeviceManager) getSystemService(android.content.Context.COMPANION_DEVICE_SERVICE);
+                        if (cdm != null) {
+                            android.companion.AssociationRequest req = new android.companion.AssociationRequest.Builder()
+                                    .setSingleDevice(true)
+                                    .setDisplayName("ChatDS 心率设备")
+                                    .addDeviceFilter(new android.companion.BluetoothLeDeviceFilter.Builder()
+                                            .setScanFilter(new android.bluetooth.le.ScanFilter.Builder()
+                                                    .setServiceUuid(new android.os.ParcelUuid(HeartRate.HR_SERVICE))
+                                                    .build())
+                                            .build())
+                                    .build();
+                            pendingCompanionId = cid;
+                            cdm.associate(req, new android.companion.CompanionDeviceManager.Callback() {
+                                @Override public void onDeviceFound(android.content.IntentSender chooserLauncher) {
+                                    try {
+                                        startIntentSenderForResult(chooserLauncher, REQ_COMPANION, null, 0, 0, 0);
+                                    } catch (Throwable t) {
+                                        evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr("无法打开设备选择窗口") + ")");
+                                    }
+                                }
+                                @Override public void onFailure(CharSequence error) {
+                                    evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr(String.valueOf(error)) + ")");
+                                }
+                            }, null);
+                        }
+                    } catch (Throwable t) {
+                        evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr("发起配对失败") + ")");
+                    }
+                } else {
+                    evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cid) + ",false," + jsStr("未授予蓝牙权限") + ")");
+                }
+                return;
+            }
+            pendingBluetoothPermissionCb = false;
+            evalJs("window.__dsfcBluetoothPermission&&window.__dsfcBluetoothPermission(" + ok + ")");
+            return;
+        }
+        if (requestCode == REQ_BLE) {
+            boolean ok = grantResults.length > 0;
+            for (int g : grantResults) if (g != android.content.pm.PackageManager.PERMISSION_GRANTED) ok = false;
+            String hid = pendingHeartRateId;
+            pendingHeartRateId = null;
+            Runnable action = pendingBleAction;
+            pendingBleAction = null;
+            if (ok && action != null) {
+                action.run();
+            } else if (hid != null) {
+                heartRateDone(hid, false, "未授予蓝牙权限");
+            }
+            return;
         }
         if (requestCode == REQ_MIC) {
             boolean ok = grantResults.length > 0
@@ -765,10 +927,9 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(android.content.res.Configuration cfg) {
         super.onConfigurationChanged(cfg);
         boolean dark = isNightMode();
-        int bg = dark ? 0xFF151517 : 0xFFFFFFFF;
-        // 状态栏透明，页面背景延伸其下
+        // 状态栏与导航栏透明，页面背景延伸其下
         getWindow().setStatusBarColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(bg);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         // 切深浅色后系统可能把状态栏放回来，重新隐藏
         applyWindowTheme();
     }
@@ -786,6 +947,119 @@ public class MainActivity extends Activity {
             web.destroy();
         }
         super.onDestroy();
+    }
+
+    /** BLE 权限检查：缺少时申请，授权后执行 run；返回 true 表示已授权可立即执行 */
+    private boolean ensureBlePermission(final String id, final Runnable run) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                pendingHeartRateId = id;
+                pendingBleAction = run;
+                requestPermissions(new String[]{
+                        android.Manifest.permission.BLUETOOTH_SCAN,
+                        android.Manifest.permission.BLUETOOTH_CONNECT
+                }, REQ_BLE);
+                return false;
+            }
+        } else {
+            if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                pendingHeartRateId = id;
+                pendingBleAction = run;
+                requestPermissions(new String[]{
+                        android.Manifest.permission.ACCESS_FINE_LOCATION
+                }, REQ_BLE);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 供 HeartRate 调用：在页面里执行 JS（主线程） */
+    void evalJs(final String js) {
+        main.post(() -> {
+            try {
+                if (web != null) web.evaluateJavascript(js, null);
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    /** Turbo 心率读取回传：window.__dsfcHeartRate(id, ok, bpm) */
+    void heartRateDone(final String id, final boolean ok, final String data) {
+        runOnUiThread(() -> {
+            if (web == null) return;
+            String js = "window.__dsfcHeartRate&&window.__dsfcHeartRate(" + jsStr(id) + "," + ok + "," + jsStr(data == null ? "" : data) + ")";
+            web.evaluateJavascript(js, null);
+        });
+    }
+
+    /** Turbo 系统操作统一回传：window.__dsfcSysDone(id, ok, data) */
+    private void sysDone(final String id, final boolean ok, final String data) {
+        runOnUiThread(() -> {
+            if (web == null) return;
+            String js = "window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(id) + "," + ok + "," + jsStr(data == null ? "" : data) + ")";
+            web.evaluateJavascript(js, null);
+        });
+    }
+
+    /** Turbo 允许访问的根目录：下载目录下的 ChatDS、应用私有缓存导入目录 */
+    private java.io.File turboBaseDir() {
+        try {
+            java.io.File dir = new java.io.File(
+                    android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_DOWNLOADS), "ChatDS");
+            if (!dir.exists()) dir.mkdirs();
+            return dir;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** 把常见写法归一为 ChatDS 目录下的相对路径（Download / /sdcard/Download 都映射到根） */
+    private String normalizeTurboPath(final String path) {
+        if (path == null) return "";
+        String rel = path.trim().replace('\\', '/');
+        if (rel.isEmpty() || ".".equals(rel)) return "";
+        // 用户/模型常写 Download、/storage/emulated/0/Download/ChatDS 等，统一落到 ChatDS 根
+        String lower = rel.toLowerCase();
+        if (lower.equals("download") || lower.equals("downloads") || lower.equals("chatds")
+                || lower.endsWith("/chatds")) {
+            return "";
+        }
+        if (lower.startsWith("/sdcard/download/chatds/")) {
+            rel = rel.substring("/sdcard/Download/ChatDS/".length());
+        } else if (lower.startsWith("/storage/emulated/0/download/chatds/")) {
+            rel = rel.substring("/storage/emulated/0/Download/ChatDS/".length());
+        } else if (lower.startsWith("chatds/")) {
+            rel = rel.substring("ChatDS/".length());
+        } else if (lower.startsWith("download/")) {
+            rel = rel.substring("Download/".length());
+        }
+        return rel;
+    }
+
+    /** 解析 Turbo 传入的相对路径；禁止 .. 与绝对路径逃逸 */
+    private java.io.File resolveTurboDir(final String path) {
+        java.io.File base = turboBaseDir();
+        if (base == null) return null;
+        String rel = normalizeTurboPath(path);
+        if (rel.startsWith("/") || rel.contains("..")) return null;
+        if (rel.isEmpty()) return base;
+        return new java.io.File(base, rel);
+    }
+
+    private java.io.File resolveTurboFile(final String path, final boolean forWrite) {
+        if (path == null || path.trim().isEmpty()) return null;
+        java.io.File base = turboBaseDir();
+        if (base == null) return null;
+        String rel = normalizeTurboPath(path);
+        if (rel.startsWith("/") || rel.contains("..")) return null;
+        if (rel.isEmpty()) return null;
+        if (!rel.contains(".") && !forWrite) return null;
+        return new java.io.File(base, rel);
     }
 
     private void showLoadError(final String detail) {
@@ -930,7 +1204,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     if (url == null || url.isEmpty()) return;
-                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    // 只允许 http/https/mailto，阻止页面用 javascript:、file:、content: 等打开本地文件或注入脚本
+                    Uri u = Uri.parse(url);
+                    String scheme = u.getScheme();
+                    if (scheme == null || !(scheme.equalsIgnoreCase("https")
+                            || scheme.equalsIgnoreCase("http")
+                            || scheme.equalsIgnoreCase("mailto"))) return;
+                    Intent i = new Intent(Intent.ACTION_VIEW, u);
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(i);
                 } catch (Throwable ignored) { }
@@ -976,9 +1256,9 @@ public class MainActivity extends Activity {
                 applySystemBarTheme(dark);
                 int color = 0xFF000000 | (rgb & 0xFFFFFF);
                 try {
-                    // 状态栏透明，露出页面背景（具体颜色由窗口/根容器兜底）
+                    // 状态栏/导航栏透明，露出页面背景（颜色由窗口/根容器兜底）
                     getWindow().setStatusBarColor(Color.TRANSPARENT);
-                    getWindow().setNavigationBarColor(color);
+                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
                     getWindow().setBackgroundDrawable(
                             new android.graphics.drawable.ColorDrawable(color));
                     getWindow().getDecorView().setBackgroundColor(color);
@@ -1200,6 +1480,7 @@ public class MainActivity extends Activity {
             Net.cancelAll();
         }
 
+
         /** 显示“正在请求”通知，进程被回收时用户能看到状态 */
         @JavascriptInterface
         public void notify(final String title, final String text, final boolean ongoing) {
@@ -1263,6 +1544,11 @@ public class MainActivity extends Activity {
                 @Override public void run() {
                     try {
                         String name = fileName == null || fileName.isEmpty() ? "attachment" : fileName;
+                        // 防止路径穿越：只保留最后一段并去掉控制字符
+                        name = name.replaceAll("[\\/\u0000-\u001f]", "_");
+                        int slash = name.lastIndexOf('/');
+                        if (slash >= 0) name = name.substring(slash + 1);
+                        if (name.isEmpty()) name = "attachment";
                         String b64 = dataUrl == null ? "" : dataUrl;
                         String mime = "application/octet-stream";
                         int comma = b64.indexOf(',');
@@ -1308,6 +1594,262 @@ public class MainActivity extends Activity {
                     }
                 }
             }, "dsfc-save").start();
+        }
+
+        /** Turbo：列出应用可访问目录（限 Download/ChatDS 及缓存导入目录）；返回 JSON 文本 */
+        @JavascriptInterface
+        public void listDir(final String id, final String path) {
+            new Thread(() -> {
+                try {
+                    java.io.File dir = resolveTurboDir(path);
+                    if (dir == null || !dir.exists() || !dir.isDirectory()) {
+                        sysDone(id, false, "目录不存在或不可访问");
+                        return;
+                    }
+                    java.io.File[] files = dir.listFiles();
+                    org.json.JSONArray arr = new org.json.JSONArray();
+                    if (files != null) {
+                        for (java.io.File f : files) {
+                            org.json.JSONObject o = new org.json.JSONObject();
+                            o.put("name", f.getName());
+                            o.put("dir", f.isDirectory());
+                            o.put("size", f.isDirectory() ? 0 : f.length());
+                            arr.put(o);
+                        }
+                    }
+                    sysDone(id, true, arr.toString());
+                } catch (Throwable t) {
+                    sysDone(id, false, t.getMessage() == null ? t.toString() : t.getMessage());
+                }
+            }, "dsfc-listdir").start();
+        }
+
+        /** Turbo：读取文本文件内容（限制在应用可访问目录） */
+        @JavascriptInterface
+        public void readFile(final String id, final String path) {
+            new Thread(() -> {
+                try {
+                    java.io.File f = resolveTurboFile(path, false);
+                    if (f == null || !f.exists() || !f.isFile()) {
+                        sysDone(id, false, "文件不存在或不可访问");
+                        return;
+                    }
+                    long len = f.length();
+                    if (len > 2 * 1024 * 1024) {
+                        sysDone(id, false, "文件过大（超过 2MB），不在对话内读取");
+                        return;
+                    }
+                    byte[] data = new byte[(int) len];
+                    java.io.FileInputStream in = new java.io.FileInputStream(f);
+                    int off = 0, n;
+                    while (off < data.length && (n = in.read(data, off, data.length - off)) > 0) off += n;
+                    in.close();
+                    sysDone(id, true, new String(data, 0, off, "UTF-8"));
+                } catch (Throwable t) {
+                    sysDone(id, false, t.getMessage() == null ? t.toString() : t.getMessage());
+                }
+            }, "dsfc-readfile").start();
+        }
+
+        /** Turbo：写入文本文件（限制在应用可访问目录） */
+        @JavascriptInterface
+        public void writeFile(final String id, final String path, final String text) {
+            new Thread(() -> {
+                try {
+                    java.io.File f = resolveTurboFile(path, true);
+                    if (f == null) {
+                        sysDone(id, false, "路径不可写");
+                        return;
+                    }
+                    java.io.File parent = f.getParentFile();
+                    if (parent != null && !parent.exists()) parent.mkdirs();
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+                    out.write((text == null ? "" : text).getBytes("UTF-8"));
+                    out.flush();
+                    out.close();
+                    sysDone(id, true, "ok");
+                } catch (Throwable t) {
+                    sysDone(id, false, t.getMessage() == null ? t.toString() : t.getMessage());
+                }
+            }, "dsfc-writefile").start();
+        }
+
+        /** Turbo：读取 BLE 心率带实时心率 */
+        @JavascriptInterface
+        public void heartRate(final String id) {
+            runOnUiThread(() -> {
+                if (!ensureBlePermission(id, new Runnable() {
+                    @Override public void run() {
+                        new Thread(() -> HeartRate.read(MainActivity.this, id), "dsfc-hr").start();
+                    }
+                })) return;
+            });
+        }
+
+        /** 扫描心率设备列表（JSON 数组） */
+        @JavascriptInterface
+        public void heartScan(final String id) {
+            runOnUiThread(() -> {
+                if (!ensureBlePermission(id, new Runnable() {
+                    @Override public void run() {
+                        new Thread(() -> HeartRate.scan(MainActivity.this, id), "dsfc-hr").start();
+                    }
+                })) return;
+            });
+        }
+
+        /** 绑定并连接指定设备（address, name），之后持续推送心率 */
+        @JavascriptInterface
+        public void heartBind(final String id, final String address, final String name) {
+            runOnUiThread(() -> {
+                if (!ensureBlePermission(id, new Runnable() {
+                    @Override public void run() {
+                        new Thread(() -> HeartRate.bind(MainActivity.this, id, address, name), "dsfc-hr").start();
+                    }
+                })) return;
+            });
+        }
+
+        /** 解绑并断开当前心率设备 */
+        @JavascriptInterface
+        public void heartUnbind(final String id) {
+            runOnUiThread(() -> new Thread(() -> HeartRate.unbind(MainActivity.this, id), "dsfc-hr").start());
+        }
+
+        /** 申请蓝牙权限：系统会弹出「选择要由 ChatDS 管理的设备」授权对话框 */
+        @JavascriptInterface
+        public void requestBluetoothPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 31) {
+                    if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            && checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        // 已授权：直接回调
+                        evalJs("window.__dsfcBluetoothPermission&&window.__dsfcBluetoothPermission(true)");
+                        return;
+                    }
+                    pendingBluetoothPermissionCb = true;
+                    requestPermissions(new String[]{
+                            android.Manifest.permission.BLUETOOTH_SCAN,
+                            android.Manifest.permission.BLUETOOTH_CONNECT
+                    }, REQ_BLE_PERMISSION);
+                } else {
+                    if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        evalJs("window.__dsfcBluetoothPermission&&window.__dsfcBluetoothPermission(true)");
+                        return;
+                    }
+                    pendingBluetoothPermissionCb = true;
+                    requestPermissions(new String[]{
+                            android.Manifest.permission.ACCESS_FINE_LOCATION
+                    }, REQ_BLE_PERMISSION);
+                }
+            });
+        }
+
+        /** 通过 CompanionDeviceManager 发起配对：系统弹出「选择要由 ChatDS 管理的设备」 */
+        @JavascriptInterface
+        public void companionPair(final String id) {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT < 31) {
+                        evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(id) + ",false," + jsStr("需要 Android 12 及以上才能使用系统设备管理") + ")");
+                        return;
+                    }
+                    if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED
+                            || checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        pendingCompanionId = id;
+                        requestPermissions(new String[]{
+                                android.Manifest.permission.BLUETOOTH_SCAN,
+                                android.Manifest.permission.BLUETOOTH_CONNECT
+                        }, REQ_BLE_PERMISSION);
+                        return;
+                    }
+                    android.companion.CompanionDeviceManager cdm =
+                            (android.companion.CompanionDeviceManager) getSystemService(android.content.Context.COMPANION_DEVICE_SERVICE);
+                    if (cdm == null) {
+                        evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(id) + ",false," + jsStr("系统不支持设备管理") + ")");
+                        return;
+                    }
+                    android.companion.AssociationRequest req = new android.companion.AssociationRequest.Builder()
+                            .setSingleDevice(true)
+                            .setDisplayName("ChatDS 心率设备")
+                            .addDeviceFilter(new android.companion.BluetoothLeDeviceFilter.Builder()
+                                    .setScanFilter(new android.bluetooth.le.ScanFilter.Builder()
+                                            .setServiceUuid(new android.os.ParcelUuid(HeartRate.HR_SERVICE))
+                                            .build())
+                                    .build())
+                            .build();
+                    final String cbId = id;
+                    cdm.associate(req, new android.companion.CompanionDeviceManager.Callback() {
+                        @Override public void onDeviceFound(android.content.IntentSender chooserLauncher) {
+                            try {
+                                startIntentSenderForResult(chooserLauncher, REQ_COMPANION, null, 0, 0, 0);
+                            } catch (Throwable t) {
+                                evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cbId) + ",false," + jsStr("无法打开设备选择窗口") + ")");
+                            }
+                        }
+                        @Override public void onFailure(CharSequence error) {
+                            evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(cbId) + ",false," + jsStr(String.valueOf(error)) + ")");
+                        }
+                    }, null);
+                    pendingCompanionId = cbId;
+                } catch (Throwable t) {
+                    evalJs("window.__dsfcSysDone&&window.__dsfcSysDone(" + jsStr(id) + ",false," + jsStr("发起配对失败：" + t) + ")");
+                }
+            });
+        }
+
+        /** 打开系统蓝牙设置界面，让 ChatDS 用户在系统 UI 中管理/配对蓝牙设备 */
+        @JavascriptInterface
+        public void openBluetoothSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Throwable ignored) { }
+            });
+        }
+
+        /** 查询当前心率设备连接状态（JSON） */
+        @JavascriptInterface
+        public void heartStatus(final String id) {
+            runOnUiThread(() -> {
+                try {
+                    sysDone(id, true, HeartRate.statusJson(MainActivity.this));
+                } catch (Throwable t) {
+                    sysDone(id, false, "状态查询失败");
+                }
+            });
+        }
+
+        /** 自动重连已绑定设备（进入健康页时调用） */
+        @JavascriptInterface
+        public void heartReconnect() {
+            runOnUiThread(() -> new Thread(() -> HeartRate.reconnectIfBound(MainActivity.this), "dsfc-hr").start());
+        }
+
+        /** Turbo：调用系统相机拍照，结果以本地路径回传 */
+        @JavascriptInterface
+        public void camera(final String id) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+                    i.putExtra("turbo_id", id);
+                    cameraCallback = new ValueCallback<String>() {
+                        @Override public void onReceiveValue(String s) {
+                            sysDone(id, true, s == null ? "" : s);
+                        }
+                    };
+                    startActivityForResult(i, REQ_CAMERA_PHOTO);
+                } catch (Throwable t) {
+                    sysDone(id, false, "无法打开相机：" + t.getMessage());
+                }
+            });
         }
 
         public String info() {
@@ -1469,7 +2011,7 @@ public class MainActivity extends Activity {
 
     void deliver(final String id, final int status, final String headersJson,
                  final String bodyB64, final boolean binary) {
-        String js = "window.__dsfcBridgeDone(" + jsStr(id) + "," + status + "," +
+        String js = "window.__dsfcBridgeDone&&window.__dsfcBridgeDone(" + jsStr(id) + "," + status + "," +
                 jsStr(headersJson) + "," + jsStr(bodyB64 == null ? "" : bodyB64) + "," + binary + ")";
         web.evaluateJavascript(js, null);
     }

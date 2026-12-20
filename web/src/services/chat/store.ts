@@ -8,6 +8,7 @@ import { cancelUpload, describeUploadError, uploadAttachment, useUploads } from 
 import { useSettings } from '../settings.js'
 import { getEnhancePrompt, type EnhanceScene } from '../enhance.js'
 import { getTurboPrompt, extractTurboBlocks, type TurboFeatureId } from '../turbo.js'
+import { isWebOnlyRuntime } from '../webPlatform.js'
 import { findPausableTurboBlock, performTurboStep } from '../turboLoop.js'
 import { cancelAllTurboPermissions } from '../turboSystem.js'
 import { clearTurboCss } from '../turboRuntime.js'
@@ -1431,13 +1432,15 @@ const withGlobalPreference = (base: string, sessionId?: string): string => {
   const settings = useSettings.getState()
   const extra = (settings.globalPreference || '').trim()
   // 会话级 Enhance 优先；未选时回退到全局 Enhance（general）
-  const scene = sessionId
-    ? (getSession(sessionId)?.enhance as EnhanceScene | undefined) ?? (settings.enhance ? 'general' : undefined)
-    : settings.enhance ? 'general' : undefined
+  const scene = isWebOnlyRuntime()
+    ? undefined
+    : sessionId
+      ? (getSession(sessionId)?.enhance as EnhanceScene | undefined) ?? (settings.enhance ? 'general' : undefined)
+      : settings.enhance ? 'general' : undefined
   const enhance = scene ? getEnhancePrompt(scene as EnhanceScene) : ''
   // Turbo：会话级优先，undefined 跟随全局
   const sessionTurbo = sessionId ? getSession(sessionId)?.turbo : undefined
-  const turboOn = sessionTurbo ?? settings.turbo
+  const turboOn = isWebOnlyRuntime() ? false : (sessionTurbo ?? settings.turbo)
   const turbo = turboOn
     ? getTurboPrompt(
         (settings.turboFeatures || []) as TurboFeatureId[],

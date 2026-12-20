@@ -198,3 +198,33 @@
   color: var(--dsw-static-neutral-bluish-00);
 }
 .doneIcon svg { width: 26px; height: 26px; }
+
+/* 添加到主屏幕步骤 */
+.homeSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+.homeStep {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dsw-alias-label-primary);
+}
+.stepBadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background-color: var(--dsw-alias-brand-bg);
+  color: var(--dsw-alias-button-primary-bg);
+  font-size: 12px;
+  font-weight: 600;
+}

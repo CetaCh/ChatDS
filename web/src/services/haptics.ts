@@ -17,7 +17,8 @@ export const haptic = (kind: HapticKind = 'tick'): void => {
       return
     }
     // 没有原生桥（网页版）：轻微震动兜底
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    // iOS Safari 不支持 navigator.vibrate，触感由系统在用户手势中自带；能震就震
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       const ms = kind === 'tick' ? 6 : kind === 'click' ? 10 : kind === 'long' ? 18 : 24
       navigator.vibrate(ms)
     }

@@ -178,6 +178,60 @@ export const TurboOverlay = () => {
                     </tbody>
                   </table>
                 )
+              if (item.kind === 'slider')
+                return (
+                  <div key={idx} className={styles.cardSlider}>
+                    <input type="range" min={0} max={100} defaultValue={item.value} className={styles.sliderInput} />
+                  </div>
+                )
+              if (item.kind === 'select')
+                return (
+                  <select key={idx} className={styles.widgetInput} defaultValue={item.options[0] ?? ''}>
+                    {item.options.map((o, oi) => (<option key={oi} value={o}>{o}</option>))}
+                  </select>
+                )
+              if (item.kind === 'radio')
+                return (
+                  <div key={idx} className={styles.widgetGroup}>
+                    {item.options.map((o, oi) => (
+                      <label key={oi}><input type="radio" name={`turbo-radio-${idx}`} /> {o}</label>
+                    ))}
+                  </div>
+                )
+              if (item.kind === 'checkbox')
+                return (
+                  <div key={idx} className={styles.widgetGroup}>
+                    {item.options.map((o, oi) => (
+                      <label key={oi}><input type="checkbox" /> {o}</label>
+                    ))}
+                  </div>
+                )
+              if (item.kind === 'input')
+                return <input key={idx} className={styles.widgetInput} placeholder={item.placeholder} />
+              if (item.kind === 'toggle')
+                return (
+                  <div key={idx} className={styles.widgetGroup}>
+                    <label><input type="checkbox" defaultChecked={item.on} /> 开关</label>
+                  </div>
+                )
+              if (item.kind === 'timer')
+                return <div key={idx} className={styles.cardText}>计时器：{item.seconds} 秒</div>
+              if (item.kind === 'counter')
+                return <div key={idx} className={styles.cardText}>计数器初始值：{item.start}</div>
+              if (item.kind === 'rating')
+                return <div key={idx} className={styles.widgetGroup}>{Array.from({ length: item.max }).map((_, i) => (<span key={i} style={{ fontSize: 24 }}>☆</span>))}</div>
+              if (item.kind === 'gauge')
+                return <div key={idx} className={styles.cardText}>仪表值：{item.value}</div>
+              if (item.kind === 'spinner')
+                return <div key={idx} className={styles.widgetGroup}><span className={styles.spinner} /></div>
+              if (item.kind === 'button')
+                return (
+                  <div key={idx} className={styles.widgetGroup}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.widgetBtn}>{item.label}</a>
+                  </div>
+                )
+              if (item.kind === 'battery')
+                return <div key={idx} className={styles.cardText}>电量</div>
               if (item.kind === 'tabs')
                 return (
                   <div key={idx} className={styles.cardTabs}>

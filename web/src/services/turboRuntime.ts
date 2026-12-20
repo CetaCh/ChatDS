@@ -7,6 +7,7 @@
  */
 import { create } from 'zustand'
 import type { TurboEffect } from './turbo.js'
+import { haptic } from './haptics.js'
 import {
   fetchWeather,
   listDirectory,
@@ -48,6 +49,19 @@ export type TurboCardItem =
   | { kind: 'tabs'; tabs: { label: string; content: string }[] }
   | { kind: 'key'; text: string }
   | { kind: 'shortcut'; text: string }
+  | { kind: 'slider'; value: number }
+  | { kind: 'select'; options: string[] }
+  | { kind: 'radio'; options: string[] }
+  | { kind: 'checkbox'; options: string[] }
+  | { kind: 'input'; placeholder: string }
+  | { kind: 'toggle'; on: boolean }
+  | { kind: 'timer'; seconds: number }
+  | { kind: 'counter'; start: number }
+  | { kind: 'rating'; max: number }
+  | { kind: 'gauge'; value: number }
+  | { kind: 'spinner' }
+  | { kind: 'button'; label: string; url: string }
+  | { kind: 'battery' }
 
 type TurboRuntimeState = {
   /** 每个对话当前注入的 CSS */
@@ -130,6 +144,47 @@ export const scopeTurboCss = (sessionId: string, css: string): string => {
   return out
 }
 
+/** CSS 持久化：按会话存 localStorage，重启/刷新后恢复 */
+const CSS_STORE_KEY = 'chat-demo:turbo-css'
+const readStoredCss = (): Record<string, string> => {
+  try {
+    const raw = localStorage.getItem(CSS_STORE_KEY)
+    const data = raw ? JSON.parse(raw) : null
+    return data && typeof data === 'object' ? data : {}
+  } catch {
+    return {}
+  }
+}
+const persistCss = (map: Record<string, string>) => {
+  try {
+    localStorage.setItem(CSS_STORE_KEY, JSON.stringify(map))
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 刷新/启动时恢复已保存的会话 CSS */
+export const restoreTurboCss = () => {
+  if (typeof document === 'undefined') return
+  const saved = readStoredCss()
+  const sessions = Object.keys(saved)
+  if (sessions.length === 0) return
+  useTurboRuntime.setState({ sessionCss: saved })
+  for (const sid of sessions) {
+    const css = saved[sid]
+    if (!css) continue
+    const id = `turbo-css-${sid}`
+    let el = document.getElementById(id) as HTMLStyleElement | null
+    if (!el) {
+      el = document.createElement('style')
+      el.id = id
+      el.setAttribute('data-turbo-scope', sid)
+      document.head.appendChild(el)
+    }
+    el.textContent = scopeTurboCss(sid, css)
+  }
+}
+
 export const injectTurboCss = (sessionId: string, css: string) => {
   if (typeof document === 'undefined') return
   const id = `turbo-css-${sessionId}`
@@ -140,10 +195,13 @@ export const injectTurboCss = (sessionId: string, css: string) => {
     el.setAttribute('data-turbo-scope', sessionId)
     document.head.appendChild(el)
   }
-  el.textContent = scopeTurboCss(sessionId, css)
-  useTurboRuntime.setState((state) => ({
-    sessionCss: { ...state.sessionCss, [sessionId]: css },
-  }))
+  // 追加合并同会话的旧样式，再作用域化写入 <style>，并持久化到 localStorage
+  const state = useTurboRuntime.getState()
+  const merged = (state.sessionCss[sessionId] ? state.sessionCss[sessionId] + '\n' : '') + css
+  el.textContent = scopeTurboCss(sessionId, merged)
+  const next = { ...state.sessionCss, [sessionId]: merged }
+  useTurboRuntime.setState({ sessionCss: next })
+  persistCss(next)
 }
 
 /** 移除某个对话注入的 CSS（关闭 Turbo 或删除对话时调用） */
@@ -153,6 +211,7 @@ export const clearTurboCss = (sessionId: string) => {
   useTurboRuntime.setState((state) => {
     const next = { ...state.sessionCss }
     delete next[sessionId]
+    persistCss(next)
     return { sessionCss: next }
   })
 }
@@ -163,6 +222,7 @@ export const clearAllTurboCss = () => {
     document.querySelectorAll('style[data-turbo-scope]').forEach((el) => el.remove())
   }
   useTurboRuntime.setState({ sessionCss: {} })
+  persistCss({})
 }
 
 /** 执行一条效果（由消息渲染时触发） */
@@ -265,6 +325,9 @@ export const runTurboEffect = (sessionId: string, effect: TurboEffect) => {
         () => showTurboToast('已拒绝读取心率')
       )
       break
+    case 'vibrate':
+      haptic('strong')
+      break
     case 'particle':
       useTurboRuntime.setState((st) => ({
         particleTick: st.particleTick + 1,
@@ -287,6 +350,23 @@ export const runTurboEffect = (sessionId: string, effect: TurboEffect) => {
     case 'shortcut':
       useTurboRuntime.setState((st) => ({
         card: { id: st.particleTick + Date.now(), items: [effect as TurboCardItem] },
+      }))
+      break
+    case 'slider':
+    case 'select':
+    case 'radio':
+    case 'checkbox':
+    case 'input':
+    case 'toggle':
+    case 'timer':
+    case 'counter':
+    case 'rating':
+    case 'gauge':
+    case 'spinner':
+    case 'button':
+    case 'battery':
+      useTurboRuntime.setState((st) => ({
+        card: { id: st.particleTick + Date.now(), items: [effect as unknown as TurboCardItem] },
       }))
       break
     case 'cssTheme':

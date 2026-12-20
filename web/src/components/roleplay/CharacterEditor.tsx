@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslate } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
 import { saveCharacter, deleteCharacter, buildShareText } from '../../services/roleplay/store.js'
@@ -13,6 +14,7 @@ export const CharacterEditor = ({
   onClose: () => void
   onSaved: (created?: Character) => void
 }) => {
+  const t = useTranslate()
   const [draft, setDraft] = useState<Character>(value)
   const fileRef = useRef<HTMLInputElement>(null)
   const set = <K extends keyof Character>(k: K, v: Character[K]) =>

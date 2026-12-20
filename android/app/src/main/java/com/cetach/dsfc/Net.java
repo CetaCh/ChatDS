@@ -149,13 +149,13 @@ final class Net {
             while ((n = in.read(buf)) > 0) {
                 all.write(buf, 0, n);
                 final String chunk = Base64.encodeToString(buf, 0, n, Base64.NO_WRAP);
-                // 分批推送：每 24ms 一批，避免所有数据在同一帧涌入，页面才有逐字效果
-                final long sendAt = android.os.SystemClock.uptimeMillis() + (pushCount * 24L);
-                pushCount++;
-                main.postAtTime(new Runnable() {
+                // 直接推送（不再每 24ms 节流）：24ms 分批会让长回复的播放速度严重受限，
+                // 逐字感由页面的动画帧刷新提供。
+                main.post(new Runnable() {
                     @Override
                     public void run() { act.deliverChunk(id, chunk); }
-                }, sendAt);
+                });
+                pushCount++;
             }
         } catch (Exception readErr) {
             // 用户点了停止 / 连接被断开：正常收尾，不当作错误
@@ -163,11 +163,10 @@ final class Net {
         try { in.close(); } catch (Exception ignored) { }
         // 把完整内容也回传（桥按行切块喂给页面解析）
         final String wholeB64 = Base64.encodeToString(all.toByteArray(), Base64.NO_WRAP);
-        // 关键：等所有排队的分块都送达后再收尾，否则末尾会被截断
-        main.postAtTime(new Runnable() {
+        main.post(new Runnable() {
             @Override
             public void run() { act.deliver(id, status, hjson, wholeB64, false); }
-        }, android.os.SystemClock.uptimeMillis() + (pushCount * 24L) + 40L);
+        });
     }
 
     /** 查询账户余额：只认 /user/balance 返回的 is_available 与 balance_infos */

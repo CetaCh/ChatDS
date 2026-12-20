@@ -33,7 +33,12 @@ public final class FileDown {
             final long total = conn.getContentLengthLong();
             File dir = new File(act.getCacheDir(), "imports");
             if (!dir.exists()) dir.mkdirs();
-            File out = new File(dir, fileName);
+            // 文件名来自导出包的 Content-Disposition，不能允许 ../ 或绝对路径逃出缓存目录
+            String safeName = fileName == null ? "import.zip" : fileName;
+            safeName = safeName.replaceAll("[\\/\u0000-\u001f]", "_");
+            safeName = safeName.replace("..", "_");
+            if (safeName.trim().isEmpty()) safeName = "import.zip";
+            File out = new File(dir, safeName);
             FileOutputStream fos = new FileOutputStream(out);
             InputStream in = conn.getInputStream();
             byte[] buf = new byte[65536];

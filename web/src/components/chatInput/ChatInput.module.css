@@ -168,6 +168,20 @@
   width: 100%;
 }
 
+/* 网页版：按住说话的外壳占位，点击提示下载 App */
+.holdShell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin: 0 12px;
+  border-radius: 22px;
+  background: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-caption);
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .textarea,
 .mirror {
   display: block;

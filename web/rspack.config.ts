@@ -33,7 +33,7 @@ export const createConfig = ({
   output: {
     path: path.resolve(root, 'dist'),
     // 运行时按当前脚本地址推导资源路径，file:// 下异步 chunk、字体都按相对位置加载
-    publicPath: 'auto',
+    publicPath: process.env.WEB_ONLY === '1' ? 'webapp/' : 'auto',
     filename: 'static/js/[name].[contenthash:8].js',
     chunkFilename: 'static/js/async/[name].[contenthash:8].js',
     cssFilename: 'static/css/[name].[contenthash:8].css',
@@ -78,17 +78,34 @@ export const createConfig = ({
     // 经典 defer 脚本支持 file:// 页面的资源加载
     new rspack.HtmlRspackPlugin({
       template: './src/index.html',
+      filename: process.env.WEB_ONLY === '1' ? 'webapp.html' : 'index.html',
       scriptLoading: 'defer',
       meta: { 'application-version': version },
     }),
+    ...(process.env.WEB_ONLY === '1'
+      ? [
+          new rspack.HtmlRspackPlugin({
+            template: './src/index-webkit.html',
+            filename: 'webkitapp.html',
+            scriptLoading: 'defer',
+            meta: { 'application-version': version },
+          }),
+        ]
+      : []),
     new rspack.DefinePlugin({
       __API_ORIGIN__: JSON.stringify(apiOrigin),
       __DEBUG_LOG__: JSON.stringify(process.env.DEBUG_LOG === '1'),
-      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || '1.0.1-rc1'),
-      __APP_VERSION_CODE__: JSON.stringify(Number(process.env.APP_VERSION_CODE || 176)),
+      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || '1.0.1-rc3'),
+      __APP_VERSION_CODE__: JSON.stringify(Number(process.env.APP_VERSION_CODE || 178)),
+      __WEB_ONLY__: JSON.stringify(process.env.WEB_ONLY === '1'),
     }),
     new rspack.CopyRspackPlugin({
-      patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' }],
+      patterns: [
+        { from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' },
+        ...(process.env.WEB_ONLY === '1'
+          ? [{ from: path.resolve(root, 'public/icons'), to: 'webapp/icons' }]
+          : []),
+      ],
     }),
   ],
   performance: { hints: false },

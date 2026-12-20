@@ -192,3 +192,27 @@ body.change-theme *::after {
 .turbo-lockup-compact .turbo-lockup-main { font-size: 20px; }
 .turbo-lockup-compact .turbo-lockup-top { font-size: 9px; letter-spacing: 0.02em; }
 .turbo-lockup-compact .turbo-lockup-sub { font-size: 8px; }
+
+/* WebKit 完整版（webkitapp.html）：禁止橡皮筋/整页拖动，但不影响输入框聚焦与内部滚动 */
+html[data-web-entry="webkitapp"],
+html[data-web-entry="webkitapp"] body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-web-entry="webkitapp"] #root {
+  height: 100%;
+  overflow: hidden;
+}
+/* 输入控件与可滚动区域保持正常交互（能聚焦、能弹出键盘、能滚动） */
+html[data-web-entry="webkitapp"] input,
+html[data-web-entry="webkitapp"] textarea,
+html[data-web-entry="webkitapp"] select,
+html[data-web-entry="webkitapp"] [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}

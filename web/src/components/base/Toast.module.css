@@ -44,6 +44,7 @@
 
 /* 整条提示不拦截点击，只有链接可点 */
 .link {
+  margin-left: 6px;
   color: var(--dsw-static-blue-400);
   text-decoration: none;
   pointer-events: auto;

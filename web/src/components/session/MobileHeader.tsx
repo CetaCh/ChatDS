@@ -6,6 +6,8 @@ import { IconButton } from '../base/IconButton.js'
 import { openMobileSider } from '../sider/mobileSiderState.js'
 import styles from './MobileHeader.module.css'
 import { TurboEnhancerMenu } from './TurboEnhancerMenu.js'
+import { showAppOnlyToast } from '../../services/webAppOnly.js'
+import { isWebOnlyRuntime } from '../../services/webPlatform.js'
 
 /**
  * 移动端顶栏（官方 App 同款）：
@@ -25,8 +27,8 @@ export const MobileHeader = ({ title, enhance, sessionId }: { title?: string; en
       />
       {title === undefined ? (
         <div className={styles.rightIcons}>
-          <IconButton size="xl" tone="primary" icon={<IconMicOutline16 />} aria-label={t('voiceInput')} onClick={() => undefined} />
-          <IconButton size="xl" tone="primary" icon={<IconSpeakerOutline16 />} aria-label={t('ttsPlay')} onClick={() => undefined} />
+          <IconButton size="xl" tone="primary" icon={<IconMicOutline16 />} aria-label={t('voiceInput')} onClick={() => { if (isWebOnlyRuntime()) showAppOnlyToast() }} />
+          <IconButton size="xl" tone="primary" icon={<IconSpeakerOutline16 />} aria-label={t('ttsPlay')} onClick={() => { if (isWebOnlyRuntime()) showAppOnlyToast() }} />
           <IconButton size="xl" tone="primary" icon={<IconNewChatOutline20 />} aria-label={t('newChat')} onClick={newChat} />
         </div>
       ) : (

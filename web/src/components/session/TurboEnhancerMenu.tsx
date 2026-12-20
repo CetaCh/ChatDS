@@ -18,6 +18,8 @@ import {
 import { EnhancerLockup } from '../base/EnhancerMark.js'
 import { TurboLockup } from '../base/TurboMark.js'
 import { pushBack } from '../../app/backStack.js'
+import { showAppOnlyToast } from '../../services/webAppOnly.js'
+import { isWebOnlyRuntime } from '../../services/webPlatform.js'
 import styles from './EnhancePicker.module.css'
 import menuStyles from './TurboEnhancerMenu.module.css'
 
@@ -59,6 +61,10 @@ export const TurboEnhancerMenu = ({
         type="button"
         className={menuStyles.trigger}
         onClick={() => {
+          if (isWebOnlyRuntime()) {
+            showAppOnlyToast()
+            return
+          }
           setPane(enhance ? 'enhance' : 'turbo')
           setOpen(true)
         }}

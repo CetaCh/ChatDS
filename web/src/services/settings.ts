@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isWebOnlyRuntime } from './webPlatform.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
 
@@ -173,7 +174,7 @@ export const useSettings = create<Settings>(() => ({
   fontScaleMode: read(KEYS.fontScaleMode) === 'system' ? 'system' : 'manual',
   enhance: read(KEYS.enhance) === 'true',
   enhanceScene: read(KEYS.enhanceScene) ?? 'general',
-  turbo: read(KEYS.turbo) === 'true',
+  turbo: (() => (isWebOnlyRuntime() ? false : read(KEYS.turbo) === 'true'))(),
   contextLimit: (() => {
     const v = Number(read(KEYS.contextLimit))
     return Number.isFinite(v) && v >= 8000 ? Math.floor(v) : 1000000

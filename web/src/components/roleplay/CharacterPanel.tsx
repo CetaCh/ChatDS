@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslate } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
 import {
@@ -123,6 +124,7 @@ export const CharacterPanel = () => {
 
 /** 导入：粘贴 ChatDS:// 分享串 */
 const ImportButton = () => {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   if (!open) {
@@ -166,6 +168,7 @@ const ImportButton = () => {
 
 /** 群组管理 */
 const GroupPanel = () => {
+  const t = useTranslate()
   const chars = useCharacters((s) => s.list)
   const groups = useGroups((s) => s.list)
   const [name, setName] = useState('')

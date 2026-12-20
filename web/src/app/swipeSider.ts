@@ -67,6 +67,16 @@ export const useSwipeSider = (enabled: boolean) => {
       startY = t.clientY
       startT = performance.now()
       fromOpen = useMobileSider.getState().open
+      // WebKit 版（webkitapp.html）：仅允许从左边缘向右滑出抽屉（侧滑返回）
+      if (!fromOpen && __WEB_ONLY__ && document.documentElement.getAttribute('data-web-entry') === 'webkitapp') {
+        const EDGE_START = 32
+        const nearLeft = t.clientX <= EDGE_START
+        if (!nearLeft) {
+          tracking = false
+          return
+        }
+        // 不在 touchstart 里 preventDefault：避免阻断点击聚焦（输入框弹不出键盘）
+      }
       startProgress = fromOpen ? 1 : 0
       width = Math.max(1, getDrawerWidth())
       lastProgress = startProgress
@@ -119,7 +129,7 @@ export const useSwipeSider = (enabled: boolean) => {
       }
     }
 
-    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchstart', onStart, { passive: false })
     document.addEventListener('touchmove', onMove, { passive: false })
     document.addEventListener('touchend', onEnd, { passive: true })
     document.addEventListener('touchcancel', onEnd, { passive: true })

@@ -29,7 +29,9 @@ import { Onboarding } from '../components/onboarding/Onboarding.js'
 import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
 import { Toast } from '../components/base/Toast.js'
 import { TurboOverlay } from '../components/turbo/TurboOverlay.js'
+import { restoreTurboCss } from '../services/turboRuntime.js'
 import { showToast } from '../components/base/toastState.js'
+import { decideEntry, entryHref, getWebEntry, isWebKitDevice, isWebOnlyRuntime } from '../services/webPlatform.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
@@ -185,7 +187,21 @@ export const App = () => {
     void initChat()
     // 首次打开先在设置里输入 API Key
     ensureApiKey()
+    // 恢复之前持久化的 Turbo CSS
+    try { restoreTurboCss() } catch { /* ignore */ }
   }, [])
+
+  // 网页版入口分流：WebKit 设备提示前往完整版，非 WebKit 进了 WebKit 页则跳回并提示
+  useEffect(() => {
+    if (!__WEB_ONLY__) return
+    const decision = decideEntry(getWebEntry(), isWebKitDevice())
+    if (decision.action !== 'redirect') return
+    showToast(t(decision.toast === 'webkitOnly' ? 'webKitOnlyHint' : 'webKitSuggestHint'))
+    const timer = setTimeout(() => {
+      location.replace(entryHref(decision.to))
+    }, 900)
+    return () => clearTimeout(timer)
+  }, [t])
 
   return (
     <>
@@ -247,9 +263,9 @@ export const App = () => {
         <SearchPanel />
       </div>
       <SettingsDialog />
-      <Onboarding />
+      {!isWebOnlyRuntime() ? <Onboarding /> : null}
       <ImportProgressBar />
-      <NewChatPicker />
+      {!isWebOnlyRuntime() ? <NewChatPicker /> : null}
       <LogPanel />
       {update ? (
         <UpdateDialog
@@ -266,7 +282,7 @@ export const App = () => {
         />
       ) : null}
       <Toast />
-      <TurboOverlay />
+      {!isWebOnlyRuntime() ? <TurboOverlay /> : null}
     </>
   )
 }

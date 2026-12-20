@@ -37,6 +37,8 @@ import { useProviders } from '../../services/providers/index.js'
 import { Spectrum } from './Spectrum.js'
 import { HoldToTalk } from './HoldToTalk.js'
 import { useTranslate } from '../../i18n/index.js'
+import { showAppOnlyToast } from '../../services/webAppOnly.js'
+import { isWebOnlyRuntime } from '../../services/webPlatform.js'
 import styles from './ChatInput.module.css'
 
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
@@ -181,6 +183,11 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
       {isMobile && holdMode ? (
         <div className={styles.textareaWrapper}>
+          {isWebOnlyRuntime() ? (
+            <div className={styles.holdShell} onClick={() => showAppOnlyToast()}>
+              {t('voiceHoldToTalk')}
+            </div>
+          ) : (
           <HoldToTalk
             disabled={asrDisabled || !voice.available || importingHistory}
             recording={recording}
@@ -200,6 +207,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             }}
             onCancel={() => voice.cancelHold()}
           />
+          )}
         </div>
       ) : null}
       <div className={styles.textareaWrapper} style={isMobile && holdMode ? { display: 'none' } : undefined}>
@@ -216,6 +224,10 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           onChange={(event) => setText(event.target.value)}
           onMouseDown={(event) => {
             // 首次点击时手动聚焦，避免 Safari 把整个页面滚到输入框位置。
+            // WebKit 完整版不能用 preventDefault（iOS 会因此不弹出键盘），交给浏览器原生聚焦。
+            if (__WEB_ONLY__ && document.documentElement.getAttribute('data-web-entry') === 'webkitapp') {
+              return
+            }
             if (isMobile && event.button === 0 && document.activeElement !== event.currentTarget) {
               event.preventDefault()
               event.currentTarget.focus({ preventScroll: true })
@@ -231,6 +243,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             }
           }}
           onPaste={(event) => {
+            if (isWebOnlyRuntime()) return
             const files = Array.from(event.clipboardData.files)
             if (files.length > 0) {
               event.preventDefault()
@@ -278,15 +291,25 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               tone="primary"
               icon={<IconMicOutline16 />}
               tooltip={t('voiceHoldToTalk')}
-              onClick={() => setHoldMode(true)}
+              onClick={() => {
+                if (isWebOnlyRuntime()) {
+                  showAppOnlyToast()
+                  return
+                }
+                setHoldMode(true)
+              }}
             />
           ) : null}
-          {isMobile ? null : asrDisabled ? null : (
+          {isMobile || asrDisabled ? null : (
             <VoiceButton
               status={voice.status}
-              disabled={!voice.available}
+              disabled={isWebOnlyRuntime() ? false : !voice.available}
               seconds={voice.seconds}
               onClick={() => {
+                if (isWebOnlyRuntime()) {
+                  showAppOnlyToast()
+                  return
+                }
                 if (
                   voice.status !== 'idle' ||
                   (!useChatStore.getState().importingHistory && ensureApiKey())
@@ -302,7 +325,13 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             icon={isMobile && holdMode ? <IconPlusOutline16 /> : <IconPaperclipOutline16 />}
             tooltip={t('uploadFile')}
             disabled={importingHistory}
-            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+            onClick={() => {
+              if (isWebOnlyRuntime()) {
+                showAppOnlyToast()
+                return
+              }
+              ensureApiKey() && fileInputRef.current?.click()
+            }}
           />
           {isMobile && holdMode ? (
             <IconButton

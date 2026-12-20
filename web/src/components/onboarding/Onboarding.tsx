@@ -14,9 +14,19 @@ import {
 } from '../base/icons.js'
 import styles from './Onboarding.module.css'
 import logoUrl from '../../assets/logo.png'
+import { getWebEntry } from '../../services/webPlatform.js'
 
-type Step = 'welcome' | 'method' | 'apikey' | 'done'
-const STEPS: Step[] = ['welcome', 'method', 'apikey', 'done']
+type Step = 'welcome' | 'method' | 'apikey' | 'done' | 'addhome'
+const isWebkitEntry = (): boolean => {
+  try {
+    return typeof __WEB_ONLY__ === 'boolean' && __WEB_ONLY__ && getWebEntry() === 'webkitapp'
+  } catch {
+    return false
+  }
+}
+const STEPS: Step[] = isWebkitEntry()
+  ? ['welcome', 'method', 'apikey', 'addhome', 'done']
+  : ['welcome', 'method', 'apikey', 'done']
 
 /** 仿 demo 设计风格的开箱引导：仅首次启动出现；可完成设置或跳过 */
 export const Onboarding = () => {
@@ -150,7 +160,7 @@ export const Onboarding = () => {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && keyInput.trim()) {
                   setApiKey(keyInput.trim())
-                  setStep('done')
+                  setStep(isWebkitEntry() ? 'addhome' : 'done')
                 }
               }}
             />
@@ -162,13 +172,31 @@ export const Onboarding = () => {
                 disabled={!keyInput.trim()}
                 onClick={() => {
                   setApiKey(keyInput.trim())
-                  setStep('done')
+                  setStep(isWebkitEntry() ? 'addhome' : 'done')
                 }}
               >
                 保存并继续
               </Button>
               <Button variant="outlined" size="l" block onClick={() => setStep('method')}>
                 返回
+              </Button>
+            </div>
+          </div>
+        ) : step === 'addhome' ? (
+          <div className={styles.body}>
+            <div className={styles.doneIcon}>
+              <IconUploadOutline14 />
+            </div>
+            <h1 className={styles.title}>添加到主屏幕</h1>
+            <p className={styles.sub}>添加到主屏幕后，ChatDS 将以全屏方式打开，支持左侧边缘侧滑返回，体验更接近 App。</p>
+            <div className={styles.homeSteps}>
+              <div className={styles.homeStep}><span className={styles.stepBadge}>1</span><span>点击 Safari 底部的「分享」按钮</span></div>
+              <div className={styles.homeStep}><span className={styles.stepBadge}>2</span><span>在菜单中找到「添加到主屏幕」</span></div>
+              <div className={styles.homeStep}><span className={styles.stepBadge}>3</span><span>点击右上角「添加」，从主屏幕图标打开即可</span></div>
+            </div>
+            <div className={styles.actions}>
+              <Button variant="primary" size="l" block onClick={() => setStep('done')}>
+                知道了
               </Button>
             </div>
           </div>

@@ -27,8 +27,8 @@ const ANDROID_JAR = process.env.AAPT_ANDROID_JAR
   || path.join(SDK, 'android-34-ext12/android.jar')
   || path.join(SDK, 'android.jar');
 
-const VERSION_NAME = process.env.DSFC_VERSION || '1.0.1-rc1';
-const VERSION_CODE = parseInt(process.env.DSFC_CODE || '176', 10);
+const VERSION_NAME = process.env.DSFC_VERSION || '1.0.1-rc3';
+const VERSION_CODE = parseInt(process.env.DSFC_CODE || '178', 10);
 const MIN_SDK = 23;
 const TARGET_SDK = 34;
 

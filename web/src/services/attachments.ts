@@ -71,6 +71,20 @@ export const describeUploadError = (error: unknown): TranslationMessage => {
   return { key: 'uploadFileStatusFailed' }
 }
 
+
+/**
+ * 上传失败的完整原因（用于 toast 提示，不截断服务端原文）。
+ * 返回字符串：优先服务端 message，其次网络错误信息。
+ */
+export const describeUploadErrorDetail = (error: unknown): string => {
+  if (error && typeof error === 'object' && 'message' in error) {
+    const msg = String((error as { message?: unknown }).message ?? '').trim()
+    if (msg) return msg
+  }
+  if (error instanceof Error && error.message) return error.message
+  return String(error ?? '')
+}
+
 type NoticeListener = (notice: LinkedMessage) => void
 const noticeListeners = new Set<NoticeListener>()
 
@@ -195,6 +209,13 @@ export const uploadAttachment = (
         if (notice) {
           for (const listener of noticeListeners) {
             listener(notice)
+          }
+        } else {
+          const detail = describeUploadErrorDetail(error)
+          if (detail) {
+            for (const listener of noticeListeners) {
+              listener({ key: 'uploadFailedDetail', params: { detail } })
+            }
           }
         }
       }

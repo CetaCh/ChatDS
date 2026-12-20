@@ -31,6 +31,7 @@ import { PersonalizeSetting } from './PersonalizeSetting.js'
 import { TurboSetting } from './TurboSetting.js'
 import { HealthPage } from './HealthPage.js'
 import { ContextLimitPage } from './ContextLimitPage.js'
+import { AddToHomePage } from './AddToHomePage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -58,11 +59,14 @@ import { regionCodes, getRegionName, provinces } from '../../services/location.j
 import { setLocation, setDeviceType } from '../../services/settings.js'
 import styles from './SettingsPage.module.css'
 import { haptic } from '../../services/haptics.js'
+import { showAppOnlyToast } from '../../services/webAppOnly.js'
+import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'addhome'
 
 const SUB_TITLE_KEYS = {
+  addhome: 'addToHomeTitle',
   roles: 'setRolesGroups',
   fontSize: 'setLabelFontSize',
   data: 'setSubData',
@@ -81,17 +85,24 @@ const RowButton = ({
   title,
   value,
   onClick,
+  appOnly,
 }: {
   icon: ReactNode
   title: string
   value?: string
   onClick: () => void
+  /** App 独占功能：网页版只保留入口，点开提示下载 App */
+  appOnly?: boolean
 }) => (
   <button
     type="button"
     className={styles.row}
     onClick={() => {
       haptic('click')
+      if (appOnly && isWebOnlyRuntime()) {
+        showAppOnlyToast()
+        return
+      }
       onClick()
     }}
   >
@@ -222,7 +233,7 @@ const SettingsPage = () => {
           <div className={styles.sub}>
             <PersonalizeSetting />
           </div>
-        ) : sub === 'turbo' ? (
+        ) : (sub === 'turbo' && !isWebOnlyRuntime()) ? (
           <div className={styles.sub}>
             <TurboSetting onOpenHealth={() => setSub('health')} />
           </div>
@@ -244,6 +255,8 @@ const SettingsPage = () => {
           </div>
         ) : sub === 'fontSize' ? (
           <FontSizePage />
+        ) : (__WEB_ONLY__ && getWebEntry() === 'webkitapp' && sub === 'addhome') ? (
+          <AddToHomePage />
         ) : sub === 'data' ? (
           <DataSub />
         ) : null}
@@ -363,6 +376,7 @@ const MainList = ({
           <RowButton
             icon={<IconZapOutline16 />}
             title={t('setTurboTitle')}
+            appOnly
             onClick={() => onOpen('turbo')}
           />
         ) : null}
@@ -386,6 +400,10 @@ const MainList = ({
           className={styles.row}
           onClick={() => {
             haptic('click')
+            if (isWebOnlyRuntime()) {
+              showAppOnlyToast()
+              return
+            }
             setPickingVoice(true)
           }}
         >
@@ -414,7 +432,10 @@ const MainList = ({
           />
         ) : null}
         {match(t('setRolesGroups')) ? (
-          <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} onClick={() => onOpen('roles')} />
+          <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} appOnly onClick={() => onOpen('roles')} />
+        ) : null}
+        {match(t('addToHomeTitle')) && __WEB_ONLY__ && getWebEntry() === 'webkitapp' ? (
+          <RowButton icon={<IconSettingsOutline16 />} title={t('addToHomeTitle')} onClick={() => onOpen('addhome')} />
         ) : null}
         {match(t('setAboutTitle')) ? (
           <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />

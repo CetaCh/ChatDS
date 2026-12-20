@@ -5,7 +5,8 @@ import { useTranslate } from '../../i18n/index.js'
 import { IconPanelLeftOutline16, IconSearchOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
-import { removeSession, useChatStore } from '../../services/chat/store.js'
+import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
+import { isWebOnlyRuntime } from '../../services/webPlatform.js'
 import { openNewChatPicker } from '../roleplay/newChatState.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
@@ -84,6 +85,11 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         type="button"
         className={styles.newChat}
         onClick={() => {
+          if (isWebOnlyRuntime()) {
+            newChat()
+            closeMobileSider()
+            return
+          }
           openNewChatPicker()
           closeMobileSider()
         }}
