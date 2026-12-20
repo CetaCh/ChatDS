@@ -73,7 +73,7 @@ html[data-theme="light"] body,html[data-theme="light"] :root{
 }
 html{height:100%;-webkit-text-size-adjust:100%;}
 body{
-  margin:0;min-height:100vh;padding:0 16px env(safe-area-inset-bottom,0);
+  margin:0;min-height:100vh;padding:0 16px env(safe-area-inset-bottom,0);padding-top:calc(112px + 10px);
   background:var(--bg-base);color:var(--text);
   background-image:
     radial-gradient(900px 520px at 15% -5%, rgba(120,150,255,.10), transparent 60%),
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .atom{display:block;width:100%;height:100%;}
 
 /* 顶栏 */
-.nav{position:sticky;top:0;z-index:20;margin:0 -16px;padding:0 16px;
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;margin:0;padding:0 16px;
   background:color-mix(in srgb,var(--bg-base) 78%,transparent);
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   border-bottom:1px solid var(--line);}
@@ -211,7 +211,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 #snackbar.show{opacity:1;transform:translate(-50%,0);}
 
 @media (max-width:640px){
-  body{padding:0 14px env(safe-area-inset-bottom,0);}
+  body{padding:0 14px env(safe-area-inset-bottom,0);padding-top:calc(112px + 10px);}
   .nav{margin:0 -14px;padding:0 14px;}
   .hero{padding:32px 0 4px;}
   .hero-title{font-size:24px;}
@@ -292,6 +292,11 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .readme-card blockquote{margin:10px 0;padding:10px 14px;border-radius:12px;background:var(--brand-soft);border-left:3px solid var(--brand-line)}
 .readme-card hr{border:none;border-top:1px solid var(--line);margin:16px 0}
 .readme-card img[src*="shields.io"]{display:inline-block;margin:2px 4px 2px 0;border-radius:4px}
+
+/* 标题栏内嵌 Tab：与状态栏融为一体 */
+.nav{padding-top:env(safe-area-inset-top,0);}
+.header-tabs{padding:0 0 10px;}
+.tabbar{display:flex;gap:6px;justify-content:center;padding:4px;background:var(--bg-layer-2);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;margin:0 auto;}
 </style>
 </head>
 <body>
@@ -308,16 +313,20 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     </button>
   </div>
-</header>
+
+  <div class="header-tabs">
 <div class="tabbar" role="tablist" aria-label="页面分区">
-  <button type="button" role="tab" data-tab="download" class="on" aria-selected="true">下载</button>
-  <button type="button" role="tab" data-tab="intro" aria-selected="false">介绍</button>
+  <button type="button" role="tab" data-tab="intro" class="on" aria-selected="true">介绍</button>
+  <button type="button" role="tab" data-tab="download" aria-selected="false">下载</button>
   <button type="button" role="tab" data-tab="github" aria-selected="false">GitHub</button>
 </div>
+  </div>
+</header>
+
 
 
 <div class="wrap">
-<div class="tabpane on" id="pane-download">
+<div class="tabpane" id="pane-download">
 
   <section class="hero">
     <div class="hero-logo"><svg class="atom" viewBox="0 0 256 256" aria-hidden="true">
@@ -382,7 +391,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
           <b>方式 2：使用 WebKit 网页版</b>
           <small>完整功能，支持 Safari 添加到主屏幕全屏、左侧边缘侧滑返回。</small>
           <div class="row">
-            <a class="btn-web" href="webkitapp.html">打开 WebKit 版</a>
+            <a class="btn-web" href="webkitapp.html" id="webkitLink">打开 WebKit 版</a>
           </div>
         </div>
       </div>
@@ -400,7 +409,10 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     </div>
   </section>
 </div>
-<div class="tabpane" id="pane-intro">
+<div class="tabpane on" id="pane-intro">
+  <section class="section" style="text-align:center">
+    <button type="button" class="btn primary" id="goDownload" style="border:none;cursor:pointer">下载 ChatDS</button>
+  </section>
   <section class="section">
     <p class="section-label">角色卡</p>
     <div class="char-card">
@@ -417,6 +429,43 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   <section class="section">
     <p class="section-label">项目介绍（来自 GitHub README）</p>
     <div class="readme-card card" id="readmeBox"><div class="log-empty">正在加载 README…</div></div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">界面预览</p>
+    <div class="gallery">
+      <figure><img data-light="docs/shot-chat.png" data-dark="docs/shot-dark.png" src="docs/shot-chat.png" alt="对话界面"><figcaption>对话</figcaption></figure>
+      <figure><img data-light="docs/shot-drawer.png" data-dark="docs/shot-drawer.png" src="docs/shot-drawer.png" alt="会话列表"><figcaption>会话列表</figcaption></figure>
+      <figure><img data-light="docs/shot-settings.png" data-dark="docs/shot-settings-dark.png" src="docs/shot-settings.png" alt="设置"><figcaption>设置</figcaption></figure>
+      <figure><img data-light="docs/shot-roles.png" data-dark="docs/shot-roles.png" src="docs/shot-roles.png" alt="角色卡"><figcaption>角色卡</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">版本与更新</p>
+    <div class="ver-card">
+      <div class="ver-head">
+        <div class="ver-badge">
+          <span id="verText">版本读取中</span>
+          <span class="ver-code" id="verCode"></span>
+        </div>
+      </div>
+      <div class="ver-log" id="updateLog">
+        <div class="log-empty">正在获取更新信息</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">交流群</p>
+    <div class="group-card" id="groupCard">
+      <div class="group-row">
+        <div class="group-left">
+          <div class="group-label">群信息</div>
+          <div class="group-value group-empty">正在获取 group.txt</div>
+        </div>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -654,6 +703,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     var verText = $('#verText');
     var verCode = $('#verCode');
     var logBox = $('#updateLog');
+    if (!verText || !logBox) return;
     var dlBtn = $('#downloadBtn');
     var dlBtn2 = $('#downloadBtn2');
     var dlNote = $('#dlNote');
@@ -828,6 +878,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       window.scrollTo(0,0);
     }
     btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
+    var go = document.getElementById('goDownload');
+    if (go) go.addEventListener('click', function(){ show('download'); });
   })();
 
   /* ---------- README 渲染（介绍 Tab） ---------- */
@@ -893,6 +945,21 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     var box=document.getElementById('readmeBox'); if(box) box.innerHTML=renderReadmeMd(t);
   }).catch(function(){
     var box=document.getElementById('readmeBox'); if(box) box.innerHTML='<div class="log-empty">无法加载 README.md</div>';
+  });
+
+  /* ---------- WebKit 入口设备检测 ---------- */
+  function isWebKitDevice(){
+    var ua = navigator.userAgent || '';
+    var apple = /iPhone|iPad|iPod/i.test(ua);
+    var safari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua);
+    var webkit = /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR/i.test(ua);
+    return apple || safari || webkit;
+  }
+  var wl = document.getElementById('webkitLink');
+  if (wl) wl.addEventListener('click', function(e){
+    if (isWebKitDevice()) return;
+    e.preventDefault();
+    toast('当前设备不是 WebKit，不支持 WebKit 完整版，请使用通用网页版或下载 App');
   });
 })();
 </script>
