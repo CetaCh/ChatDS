@@ -92,11 +92,24 @@ pre code{background:none;color:var(--text)}
 mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2px}
 .hit-snippet{font-size:12.5px;color:var(--text3);margin-top:4px;padding-left:20px}
 .hit-snippet b{color:var(--brand)}
+
+.toc-toggle{display:none;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;margin-right:6px}
+@media (max-width:760px){
+  .toc-toggle{display:inline-flex;align-items:center}
+  .toc{display:block;position:fixed;left:0;top:0;bottom:0;width:min(78vw,300px);max-height:none;z-index:60;border-radius:0;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .25s ease;margin:0}
+  .toc.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.35)}
+  .toc-mask{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35);display:none}
+  .toc-mask.show{display:block}
+  .wrap{padding-top:12px}
+  .qa-q{font-size:13.5px}
+  .qa-a{font-size:13px}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
+    <button id="tocToggle" class="toc-toggle" type="button" aria-label="目录">目录</button>
     <a href="index.html" class="top-title" style="color:var(--text);font-weight:700">ChatDS 文档</a>
     <span class="top-sp"></span>
     <span id="verLabel" style="font-size:12px;color:var(--text3)"></span>
@@ -105,6 +118,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
   </div>
 </header>
 
+<div class="toc-mask" id="tocMask"></div>
 <div class="wrap">
   <aside class="toc" id="toc"><h3>目录</h3></aside>
   <main>
@@ -120,7 +134,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
 <script>
 (function(){
   'use strict';
-  var doc = null, flatQa = [], sections = [], current = 0, page = 1, PER = 40, qFilter = '';
+  var doc = null, flatQa = [], sections = [], current = 0, page = 1, PER = (window.innerWidth < 600 ? 25 : 40), qFilter = '';
   var $ = function(s){ return document.querySelector(s); };
   var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); };
 
@@ -173,6 +187,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
   }
 
   function go(i, skipHash){
+    if (window.closeTocDrawer) window.closeTocDrawer();
     current = i; page = 1;
     document.querySelectorAll('.toc button').forEach(function(b){ b.classList.remove('on'); });
     var on = document.querySelector('.toc button[data-id="'+sections[i].id+'"]');
@@ -279,6 +294,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
       // 搜索模式：跨全部章节搜索
       var h = '<div class="h2">搜索「' + esc(rawQ) + '」</div>';
       var total = 0;
+      var LIMIT = 60;
       sections.forEach(function(sec){
         sec.blocks.forEach(function(b){
           if (b.type === 'qa') {
@@ -287,6 +303,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
               .sort(function(a,bnd){ return bnd.sc-a.sc; });
             hits.forEach(function(o){
               total++;
+              if (total > LIMIT) return;
               h += '<div class="qa-item hit" data-id="'+esc(o.x.id)+'">' +
                 '<button class="qa-q" type="button"><span class="mark">问</span><span style="flex:1">'+highlight(o.x.q, terms)+'</span><span style="color:var(--text3);font-size:12px">'+esc(sec.title)+' · '+esc(o.x.section||'')+'</span></button>' +
                 '<div class="qa-a">'+highlight(o.x.a, terms)+ (snippet(o.x, terms)?'<div class="hit-snippet">命中位置：'+highlight(snippet(o.x, terms), terms)+'</div>':'') +'</div></div>';
@@ -302,12 +319,13 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
             var matched = terms.some(function(t){ return tl.indexOf(t)>=0; });
             if (matched) {
               total++;
+              if (total > LIMIT) return;
               h += '<div class="qa-item hit"><div class="qa-a" style="display:block;padding:12px 14px"><div style="font-size:12px;color:var(--text3);margin-bottom:4px">'+esc(sec.title)+'</div>'+highlight(text, terms)+'</div></div>';
             }
           }
         });
       });
-      $('#cnt').textContent = '共 ' + total + ' 条命中';
+      $('#cnt').textContent = '共 ' + total + ' 条命中' + (total > LIMIT ? '（仅显示前 ' + LIMIT + ' 条，请用更精确的关键词）' : '');
       $('#content').innerHTML = h;
       bindItems();
       var sh0 = document.getElementById('shareNow'); if (sh0) sh0.addEventListener('click', shareSection);
@@ -378,7 +396,8 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
     }
   }
 
-  $('#search').addEventListener('input', function(){ page = 1; render(); });
+  var searchTimer = null, searchCache = {};
+  $('#search').addEventListener('input', function(){ clearTimeout(searchTimer); searchTimer = setTimeout(function(){ page = 1; render(); }, 180); });
   $('#search').addEventListener('keydown', function(e){ if (e.key === 'Enter') { page = 1; render(); } });
 
   // 主题
@@ -391,6 +410,19 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
   $('#themeToggle').textContent = curTheme()==='dark'?'浅色':'深色';
 
   window.addEventListener('hashchange', function(){ var h=(location.hash||'').replace(/^#/,''); var i=sections.findIndex(function(s){return s.id===h;}); if(i>=0) go(i, true); });
+
+
+  // 手机端目录抽屉
+  (function(){
+    var btn=document.getElementById('tocToggle'), toc=document.getElementById('toc'), mask=document.getElementById('tocMask');
+    if(!btn||!toc||!mask) return;
+    function open(){ toc.classList.add('open'); mask.classList.add('show'); }
+    function close(){ toc.classList.remove('open'); mask.classList.remove('show'); }
+    btn.addEventListener('click', function(){ toc.classList.contains('open')?close():open(); });
+    mask.addEventListener('click', close);
+    toc.addEventListener('click', function(e){ if(e.target.closest('button')) close(); });
+    window.closeTocDrawer = close;
+  })();
 
   load();
 })();
