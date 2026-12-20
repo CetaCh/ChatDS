@@ -4,7 +4,17 @@ log_md:true
 dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.1-rc1/ChatDS-1.0.1-rc1.apk
 update_log:"# ChatDS 1.0.1-rc1 更新说明
 
-从 18.7 到 1.0.0-rc2
+## 1.0.1-rc1 更新要点
+- ChatDS Turbo 130+ 能力：压缩指令、CSS 注入与 CSS 区块、可交互 HTML（完整 HTML 文档）、静态/动态 SVG（可指定尺寸、可作字符插入）
+- 跨会话大记忆 memory(days; depth)：弹窗同意 + 可选会话 + 时间范围/深度，超出预算自动截断
+- 上下文管理：默认 1M 可改、顶栏圆环占比、点击查看 token 明细/余额、本地压缩
+- 行内工具标签可展开详情；stop() 指令；工具步数策略与截断
+- Apple 风格超椭圆弹窗；卡片毛玻璃；手势提示线适配
+- 定位权限主动申请、坐标校验、WebView 定位开启
+- 修复工具结果重复回传/刷屏循环、更新弹窗缺少引用导致的崩溃
+
+
+从 18.7 到 1.0.1-rc1
 
 ## 1. 任意 OpenAI 兼容 API
 - 支持任何兼容 OpenAI Chat Completions 的接口：OpenAI、硅基流动、Kimi、智谱、百炼、火山方舟、Ollama、LM Studio 或自定义地址
