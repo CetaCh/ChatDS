@@ -1,12 +1,20 @@
 # ChatDS
 
-![ChatDS](promo.png)
+![Downloads](https://img.shields.io/github/downloads/CetaCh/ChatDS/total?style=flat-square)
+![Release](https://img.shields.io/github/v/release/CetaCh/ChatDS?style=flat-square)
+![License](https://img.shields.io/github/license/CetaCh/ChatDS?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-blue?style=flat-square)
 
-> 面向 DeepSeek API 的 AI 对话客户端 · 基于 DeepSeek 官方开源 chat-demo 构建
+![ChatDS](docs/promo-8-landscape/01-welcome.png)
 
-ChatDS 是一款轻量、专注的 AI 对话客户端。它直接使用 DeepSeek 官方开源的 chat-demo 作为对话内核，复刻 DeepSeek App 的界面风格，支持 Android、iOS 与网页版，填补了官方 Demo 在移动端的空白。
+**装到手机上就能用的 DeepSeek 客户端。** 支持任意 OpenAI 兼容 API（DeepSeek、OpenAI、硅基流动、Kimi、智谱、Ollama……），内置角色卡、语音、ChatDS Turbo 与 1M 上下文管理。所有对话、文件与密钥只保存在本机，不上传任何第三方服务器。
 
-填入 API Key 即可开始对话，无需繁琐配置，开箱即用。所有对话、文件与密钥仅保存在本机，不上传任何第三方服务器。
+> 基于 DeepSeek 官方开源的 chat-demo 构建，界面风格与官方 App 一致。
+
+**下载 Android 版：**
+[![下载 APK](https://img.shields.io/badge/下载-最新版%20APK-2ea043?style=for-the-badge&logo=android&logoColor=white)](https://github.com/CetaCh/ChatDS/releases/latest)
+
+填入 API Key 即可开始对话，无需繁琐配置，开箱即用。
 
 ## 目录
 
