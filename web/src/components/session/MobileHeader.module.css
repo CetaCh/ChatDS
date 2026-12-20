@@ -45,3 +45,21 @@
   margin-left: auto;
 }
 
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0 12px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.pickers > * {
+  margin: 0 0 0 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}

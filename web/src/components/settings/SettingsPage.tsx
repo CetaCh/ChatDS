@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   IconShieldOutline16,
+  IconZapOutline16,
   IconSpeakerOutline16,
   IconChevronRightOutline14,
   IconDarkOutline16,
@@ -27,6 +28,9 @@ import { closeSettings, useSettingsDialog } from './settingsDialogState.js'
 import { AboutCard } from './AboutCard.js'
 import { FontSizePage } from './FontSizePage.js'
 import { PersonalizeSetting } from './PersonalizeSetting.js'
+import { TurboSetting } from './TurboSetting.js'
+import { HealthPage } from './HealthPage.js'
+import { ContextLimitPage } from './ContextLimitPage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -56,7 +60,7 @@ import styles from './SettingsPage.module.css'
 import { haptic } from '../../services/haptics.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context'
 
 const SUB_TITLE_KEYS = {
   roles: 'setRolesGroups',
@@ -67,6 +71,9 @@ const SUB_TITLE_KEYS = {
   moderation: 'setSubModeration',
   personalize: 'setSubPersonalize',
   about: 'setSubAbout',
+  turbo: 'setTurboTitle',
+  health: 'setHealthTitle',
+  context: 'setContextTitle',
 } as const
 
 const RowButton = ({
@@ -166,11 +173,17 @@ const SettingsPage = () => {
 
   return createPortal(
     <div
-      className={clsx(styles.page, shown && styles.pageIn, closing && styles.pageOut)}
+      className={clsx(
+        styles.page,
+        sub === 'turbo' && styles.pageDark,
+        sub && sub !== 'turbo' && styles.pageSubLight,
+        shown && styles.pageIn,
+        closing && styles.pageOut
+      )}
       role="dialog"
       aria-modal="true"
     >
-      <div className={styles.head}>
+      <div className={clsx(styles.head, sub === 'turbo' && styles.headDark)}>
         <button
           type="button"
           className={clsx(styles.back, sub ? styles.backArrow : '')}
@@ -182,7 +195,7 @@ const SettingsPage = () => {
         <div className={styles.title}>{sub ? t(SUB_TITLE_KEYS[sub]) : t('setTitle')}</div>
         <div className={styles.headSpacer} />
       </div>
-      <div className={clsx(styles.body, sub ? styles.bodyForward : styles.bodyBack)} key={sub ?? 'root'}>
+      <div className={clsx(styles.body, sub === 'turbo' && 'settings-sub-dark', sub ? styles.bodyForward : styles.bodyBack)} key={sub ?? 'root'}>
         {sub === null ? (
           <MainList
             theme={theme}
@@ -199,17 +212,27 @@ const SettingsPage = () => {
           <ProvidersSub onBack={() => setSub(null)} />
         ) : sub === 'raw' ? (
           <div className={styles.sub}>
-            <div className={styles.groupTitle}>{t('setSubRaw')}</div>
             <RawRequestSetting />
           </div>
         ) : sub === 'moderation' ? (
           <div className={styles.sub}>
-            <div className={styles.groupTitle}>{t('setSubModeration')}</div>
             <ModerationSetting />
           </div>
         ) : sub === 'personalize' ? (
           <div className={styles.sub}>
             <PersonalizeSetting />
+          </div>
+        ) : sub === 'turbo' ? (
+          <div className={styles.sub}>
+            <TurboSetting onOpenHealth={() => setSub('health')} />
+          </div>
+        ) : sub === 'health' ? (
+          <div className={styles.sub}>
+            <HealthPage />
+          </div>
+        ) : sub === 'context' ? (
+          <div className={styles.sub}>
+            <ContextLimitPage />
           </div>
         ) : sub === 'about' ? (
           <div className={styles.sub}>
@@ -254,24 +277,48 @@ const MainList = ({
 }) => {
   const t = useTranslate()
   const [pickingVoice, setPickingVoice] = useState(false)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const match = (text: string) => !q || text.toLowerCase().includes(q)
   const fontScale = useSettings((st) => st.fontScale)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
   return (
     <>
-      <div className={styles.groupTitle}>{t('setGroupModel')}</div>
-      <div className={styles.card}>
-        <RowButton
-          icon={<IconLinkOutline16 />}
-          title={t('setProvidersTitle')}
-          value={''}
-          onClick={() => onOpen('providers')}
+      <div className={styles.searchBar}>
+        <input
+          className={styles.searchInput}
+          type="search"
+          placeholder={t('settingsSearchPlaceholder')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
-        <RowButton icon={<IconRefreshOutline16 />} title={t('setRawTitle')} onClick={() => onOpen('raw')} />
-        <RowButton icon={<IconShieldOutline16 />} title={t('setModerationTitle')} onClick={() => onOpen('moderation')} />
       </div>
+      {!q || match(t('setProvidersTitle')) || match(t('setRawTitle')) || match(t('setModerationTitle')) ? (
+        <>
+          <div className={styles.groupTitle}>{t('setGroupModel')}</div>
+          <div className={styles.card}>
+            {match(t('setProvidersTitle')) ? (
+              <RowButton
+                icon={<IconLinkOutline16 />}
+                title={t('setProvidersTitle')}
+                value={''}
+                onClick={() => onOpen('providers')}
+              />
+            ) : null}
+            {match(t('setRawTitle')) ? (
+              <RowButton icon={<IconRefreshOutline16 />} title={t('setRawTitle')} onClick={() => onOpen('raw')} />
+            ) : null}
+            {match(t('setModerationTitle')) ? (
+              <RowButton icon={<IconShieldOutline16 />} title={t('setModerationTitle')} onClick={() => onOpen('moderation')} />
+            ) : null}
+          </div>
+        </>
+      ) : null}
 
+      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle'))) && (
+      <>
       <div className={styles.groupTitle}>{t('setGroupUi')}</div>
       <div className={styles.card}>
         <div className={styles.cellCol}>
@@ -305,13 +352,33 @@ const MainList = ({
           value={t(fontSizeLabel)}
           onClick={() => onOpen('fontSize')}
         />
-        <RowButton
-          icon={<IconPersonOutline16 />}
-          title={t('setPersonalizeTitle')}
-          onClick={() => onOpen('personalize')}
-        />
+        {match(t('setPersonalizeTitle')) ? (
+          <RowButton
+            icon={<IconPersonOutline16 />}
+            title={t('setPersonalizeTitle')}
+            onClick={() => onOpen('personalize')}
+          />
+        ) : null}
+        {match(t('setTurboTitle')) ? (
+          <RowButton
+            icon={<IconZapOutline16 />}
+            title={t('setTurboTitle')}
+            onClick={() => onOpen('turbo')}
+          />
+        ) : null}
+        {match(t('setContextTitle')) ? (
+          <RowButton
+            icon={<IconSettingsOutline16 />}
+            title={t('setContextTitle')}
+            onClick={() => onOpen('context')}
+          />
+        ) : null}
       </div>
+      </>
+      )}
 
+      {(!q || match(t('setGroupVoice')) || match(t('setLabelVoice'))) && (
+      <>
       <div className={styles.groupTitle}>{t('setGroupVoice')}</div>
       <div className={styles.card}>
         <button
@@ -332,17 +399,29 @@ const MainList = ({
           </span>
         </button>
       </div>
+      </>
+      )}
 
+      {(!q || match(t('setGroupData')) || match(t('setDataTitle')) || match(t('setRolesGroups')) || match(t('setAboutTitle'))) && (
+      <>
       <div className={styles.groupTitle}>{t('setGroupData')}</div>
       <div className={styles.card}>
-        <RowButton
-          icon={<IconStorageOutline16 />}
-          title={t('setDataTitle')}
-          onClick={() => onOpen('data')}
-        />
-        <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} onClick={() => onOpen('roles')} />
-        <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
+        {match(t('setDataTitle')) ? (
+          <RowButton
+            icon={<IconStorageOutline16 />}
+            title={t('setDataTitle')}
+            onClick={() => onOpen('data')}
+          />
+        ) : null}
+        {match(t('setRolesGroups')) ? (
+          <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} onClick={() => onOpen('roles')} />
+        ) : null}
+        {match(t('setAboutTitle')) ? (
+          <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
+        ) : null}
       </div>
+      </>
+      )}
 
       <button type="button" className={styles.exitBtn} onClick={onClose}>
         {t('setExitSettings')}
@@ -372,14 +451,18 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
       {advanced ? null : (
         <>
           <div className={styles.groupTitle}>{t('setLabelAccount')}</div>
-          <ApiKeyField editor={apiKeyEditor} />
+          <div className={styles.card}>
+            <ApiKeyField editor={apiKeyEditor} />
+          </div>
         </>
       )}
       <div className={styles.groupTitle}>{t('setLabelProviders')}</div>
       <ProviderPanel />
       <div className={styles.groupTitle}>{t('setLabelLocationDevice')}</div>
-      <LocationSetting />
-      <DeviceTypeSetting />
+      <div className={styles.card}>
+        <LocationSetting />
+        <DeviceTypeSetting />
+      </div>
       <Button variant="outlined" size="m" onClick={onBack}>
         {t('setBack')}
       </Button>

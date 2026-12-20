@@ -4,6 +4,7 @@ import {
   useAdvancedProviders,
   setAdvancedProviders,
   PROVIDER_LABELS,
+  fetchModels,
   type Capability,
   type ProviderKind,
 } from '../../services/providers/index.js'
@@ -24,6 +25,22 @@ const KINDS: ProviderKind[] = ['deepseek', 'openai', 'anthropic', 'siliconflow',
 
 export const ProviderPanel = () => {
   const [loginOpen, setLoginOpen] = useState(false)
+  const [models, setModels] = useState<string[]>([])
+  const [loadingModels, setLoadingModels] = useState(false)
+  const [modelError, setModelError] = useState('')
+  const loadModels = async () => {
+    setLoadingModels(true)
+    setModelError('')
+    try {
+      const list = await fetchModels('chat')
+      setModels(list)
+      if (list.length === 0) setModelError('服务商没有返回模型列表')
+    } catch (e) {
+      setModelError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setLoadingModels(false)
+    }
+  }
   const providers = useProviders()
   const advanced = useAdvancedProviders((s) => s.enabled)
   const globalKey = useSettings((s) => s.apiKey)
@@ -101,7 +118,21 @@ export const ProviderPanel = () => {
               <select
                 className={styles.select}
                 value={cfg.kind}
-                onChange={(e) => setProvider(cap.key, { kind: e.target.value as ProviderKind })}
+                onChange={(e) => {
+                  const kind = e.target.value as ProviderKind
+                  // 切回 DeepSeek/禁用时清掉第三方的地址、Key、模型等字段，避免残留配置继续生效
+                  if (kind === 'deepseek' || kind === 'disabled') {
+                    setProvider(cap.key, {
+                      kind,
+                      baseUrl: '',
+                      apiKey: '',
+                      model: '',
+                      voice: '',
+                    })
+                  } else {
+                    setProvider(cap.key, { kind })
+                  }
+                }}
               >
                 {KINDS.map((k) => (
                   <option key={k} value={k}>
@@ -154,7 +185,33 @@ export const ProviderPanel = () => {
                         value={cfg.model}
                         onChange={(e) => setProvider(cap.key, { model: e.target.value })}
                       />
+                      <Button
+                        variant="outlined"
+                        size="s"
+                        onClick={() => void loadModels()}
+                        disabled={loadingModels}
+                      >
+                        {loadingModels ? '获取中…' : '获取模型'}
+                      </Button>
                     </label>
+                    {models.length > 0 ? (
+                      <label className={styles.row}>
+                        <span className={styles.label}>选择</span>
+                        <select
+                          className={styles.input}
+                          value={cfg.model}
+                          onChange={(e) => setProvider(cap.key, { model: e.target.value })}
+                        >
+                          <option value="">（手动输入）</option>
+                          {models.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : null}
+                    {modelError ? <div className={styles.hint}>{modelError}</div> : null}
                     <label className={styles.row}>
                       <span className={styles.label}>流式输出</span>
                       <button

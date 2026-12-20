@@ -28,6 +28,7 @@ import { Onboarding } from '../components/onboarding/Onboarding.js'
 
 import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
 import { Toast } from '../components/base/Toast.js'
+import { TurboOverlay } from '../components/turbo/TurboOverlay.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
@@ -265,6 +266,7 @@ export const App = () => {
         />
       ) : null}
       <Toast />
+      <TurboOverlay />
     </>
   )
 }

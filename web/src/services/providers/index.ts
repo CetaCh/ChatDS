@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useSettings } from '../settings.js'
 
 /** 能力类型 */
 export type Capability = 'chat' | 'tts' | 'asr'
@@ -113,6 +114,21 @@ export const setProvider = (cap: Capability, patch: Partial<ProviderConfig>) => 
   }
 }
 
+/** 从服务商的 /models 接口获取模型列表（DeepSeek 官方也支持） */
+export const fetchModels = async (cap: Capability): Promise<string[]> => {
+  const base = resolveBaseUrl(cap)
+  const key = resolveApiKey(cap, useSettings.getState().apiKey)
+  const url = base.replace(/\/$/, '') + '/models'
+  const res = await fetch(url, {
+    headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
+  })
+  if (!res.ok) throw new Error('获取模型失败：' + res.status)
+  const json = (await res.json()) as { data?: { id?: string }[] }
+  const ids = (json.data ?? []).map((m) => m?.id).filter((x): x is string => !!x)
+  if (ids.length === 0) throw new Error('服务商没有返回模型列表')
+  return ids
+}
+
 /** 该能力是否被禁用 */
 export const isDisabled = (cap: Capability) => useProviders.getState()[cap].kind === 'disabled'
 
@@ -126,5 +142,7 @@ export const resolveBaseUrl = (cap: Capability): string => {
 /** 解析出该能力实际使用的 API Key（留空则回落到全局 DeepSeek Key） */
 export const resolveApiKey = (cap: Capability, fallback: string | null): string => {
   const cfg = useProviders.getState()[cap]
+  // DeepSeek 官方能力只用全局 DeepSeek Key，不采用第三方供应商遗留的 Key
+  if (cfg.kind === 'deepseek') return fallback || ''
   return cfg.apiKey.trim() || fallback || ''
 }

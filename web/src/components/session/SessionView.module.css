@@ -66,6 +66,24 @@
     flex-shrink: 0;
     margin: 0 auto;
     padding-bottom: var(--safe-bottom, 0px);
+    /* 手势提示线区域透明：让页面背景（含渐变/皮肤）透出来，不再纯色填充 */
+    background: transparent;
+  }
+  .inputContainer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--safe-bottom, 0px);
+    top: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 30%,
+      var(--dsw-alias-bg-base) 30%,
+      var(--dsw-alias-bg-base) 100%
+    );
   }
 }
 
@@ -75,4 +93,16 @@
   font-size: calc(11px * var(--app-font-scale, 1));
   line-height: 14px;
   white-space: nowrap;
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0 12px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.pickers > * {
+  margin: 0 0 0 0;
 }

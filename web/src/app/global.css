@@ -1,5 +1,6 @@
 /* MiSans（小米字体，可商用）界面字体，子集化后体积较小 */
 @font-face {
+  font-family: 'MiSans';
   src: url('../assets/fonts/misans-subset.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
@@ -148,3 +149,46 @@ body.change-theme *::after {
 .enhancer-lockup-compact .enhancer-lockup-main { font-size: 20px; }
 .enhancer-lockup-compact .enhancer-lockup-top { font-size: 9px; letter-spacing: 0.02em; }
 .enhancer-lockup-compact .enhancer-lockup-sub { font-size: 8px; }
+
+/* ChatDS Turbo 品牌锁屏：与 Enhancer 同级，闪电速度线 + 冰蓝渐变 */
+.turbo-mark { vertical-align: -2px; flex-shrink: 0; }
+.turbo-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.turbo-lockup-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  min-width: 0;
+}
+.turbo-lockup-top {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dsw-alias-label-tertiary);
+}
+.turbo-lockup-main {
+  font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  background: linear-gradient(90deg, #B8F2FF 0%, #4DC4FF 50%, #2563FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.turbo-lockup-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--dsw-alias-label-secondary);
+  margin-top: 2px;
+}
+.turbo-lockup-compact .turbo-lockup-main { font-size: 20px; }
+.turbo-lockup-compact .turbo-lockup-top { font-size: 9px; letter-spacing: 0.02em; }
+.turbo-lockup-compact .turbo-lockup-sub { font-size: 8px; }

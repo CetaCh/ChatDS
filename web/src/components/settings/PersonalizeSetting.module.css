@@ -9,7 +9,8 @@
   min-height: 58px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
 
 .label { flex: 1; font-size: calc(14.5px * var(--app-font-scale, 1)); }
@@ -38,7 +39,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--dsw-alias-bg-layer-3);
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
   cursor: pointer;
   transition: background-color .2s ease;
 }
@@ -90,7 +91,8 @@
   overflow: auto;
   border-radius: 12px;
   border: 1px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
   color: var(--dsw-alias-label-secondary);
   font-size: calc(12px * var(--app-font-scale, 1));
   line-height: 1.7;
@@ -108,7 +110,8 @@
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
   color: var(--dsw-alias-label-secondary);
   font-size: calc(12px * var(--app-font-scale, 1));
   cursor: pointer;
@@ -117,4 +120,55 @@
   border-color: var(--dsw-alias-button-ghost-active-border);
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-brand-text);
+}
+
+.toggleCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.toggleCardOn {
+  border-color: var(--dsw-alias-button-ghost-active-border);
+}
+.toggleText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.toggleTitle {
+  font-size: calc(14.5px * var(--app-font-scale, 1));
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+.toggleDesc {
+  font-size: calc(12px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  line-height: 1.5;
+}
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dsw-alias-border-l2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.radioOn {
+  border-color: var(--dsw-alias-brand-text);
+  background: var(--dsw-alias-brand-text);
+  box-shadow: inset 0 0 0 4px var(--dsw-alias-bg-base);
 }

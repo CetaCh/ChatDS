@@ -21,20 +21,20 @@ export const PersonalizeSetting = () => {
 
   return (
     <div className={styles.block}>
-      <div className={styles.cell}>
-        <span className={styles.label + ' ' + styles.labelBrand}>
-          <EnhancerLockup compact />
+      <button
+        type="button"
+        className={enhance ? `${styles.toggleCard} ${styles.toggleCardOn}` : styles.toggleCard}
+        onClick={() => setEnhance(!enhance)}
+        aria-pressed={enhance}
+      >
+        <span className={styles.toggleText}>
+          <span className={styles.label + ' ' + styles.labelBrand}>
+            <EnhancerLockup compact />
+          </span>
+          <span className={styles.toggleDesc}>{t('enhanceToggleDesc')}</span>
         </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enhance}
-          className={enhance ? `${styles.switch} ${styles.on}` : styles.switch}
-          onClick={() => setEnhance(!enhance)}
-        >
-          <span className={styles.knob} />
-        </button>
-      </div>
+        <span className={enhance ? `${styles.radio} ${styles.radioOn}` : styles.radio} aria-hidden="true" />
+      </button>
       <p className={styles.hint}>
         {enhance
           ? t('enhanceOn')
@@ -75,22 +75,22 @@ export const PersonalizeSetting = () => {
           </Button>
         </>
       ) : null}
-      <div className={styles.cell}>
-        <span className={styles.label}>{t('setThoughtCollapse')}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          className={on ? `${styles.switch} ${styles.on}` : styles.switch}
-          onClick={() => {
-            const next = !on
-            setOn(next)
-            setAutoCollapseThinking(next)
-          }}
-        >
-          <span className={styles.knob} />
-        </button>
-      </div>
+      <button
+        type="button"
+        className={on ? `${styles.toggleCard} ${styles.toggleCardOn}` : styles.toggleCard}
+        onClick={() => {
+          const next = !on
+          setOn(next)
+          setAutoCollapseThinking(next)
+        }}
+        aria-pressed={on}
+      >
+        <span className={styles.toggleText}>
+          <span className={styles.toggleTitle}>{t('setThoughtCollapse')}</span>
+          <span className={styles.toggleDesc}>{t('setThoughtCollapseHint')}</span>
+        </span>
+        <span className={on ? `${styles.radio} ${styles.radioOn}` : styles.radio} aria-hidden="true" />
+      </button>
       <p className={styles.hint}>{t('setThoughtCollapseHint')}</p>
 
       <div className={styles.cell}>

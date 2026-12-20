@@ -378,3 +378,57 @@
   color: var(--dsw-alias-label-secondary);
   font-size: calc(14px * var(--app-font-scale, 1));
 }
+
+/* 行内 Turbo 工具标签：紧跟在正文里的小标签（图标 + 名称） */
+.ds-markdown-tooltag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(11.5px * var(--app-font-scale, 1));
+  line-height: 1.6;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.ds-markdown-tooltag svg {
+  width: 12px;
+  height: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* 可交互 HTML 区块（沙箱 iframe） */
+.ds-markdown-htmlblock {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  margin: 8px 0;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+/* 行内 SVG：作为“字符”嵌在句子里，可随字号缩放 */
+.ds-markdown-inline-svg {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.15em;
+  line-height: 1;
+  margin: 0 2px;
+}
+.ds-markdown-inline-svg > svg {
+  display: block;
+  height: 1.1em;
+  width: auto;
+  max-width: 100%;
+}
+/* AI 指定尺寸时覆盖默认的内联字号缩放 */
+.ds-markdown-inline-svg > svg[width],
+.ds-markdown-inline-svg > svg[height] {
+  height: auto;
+  max-height: 60vh;
+}

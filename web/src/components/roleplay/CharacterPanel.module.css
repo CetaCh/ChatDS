@@ -1,20 +1,20 @@
 .panel { display: flex; flex-direction: column; gap: 10px; }
 
-.tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 6px; padding: 3px; border-radius: 14px; background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)); }
 .tab {
-  flex: 1; padding: 9px; border-radius: 10px; cursor: pointer;
-  border: 1px solid rgba(255,255,255,.1); background: transparent;
-  color: var(--dsw-alias-label-secondary); font-size: calc(13px * var(--app-font-scale, 1));
+  flex: 1; height: 36px; border-radius: 11px; cursor: pointer; border: 0;
+  background: transparent; color: var(--dsw-alias-label-secondary);
+  font-size: calc(13.5px * var(--app-font-scale, 1));
 }
-.tabOn { background: rgba(91,140,255,.16); border-color: rgba(91,140,255,.4); color: #5B8CFF; font-weight: 600; }
+.tabOn { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 
 .toolbar { display: flex; gap: 8px; margin-bottom: 6px; }
 
 .row {
   display: flex; align-items: center; gap: 12px;
-  padding: 10px; border-radius: 12px;
-  background: rgba(255,255,255,.035);
-  border: 1px solid rgba(255,255,255,.06);
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
 .rowText { flex: 1; min-width: 0; }
 .rowName { font-size: calc(14px * var(--app-font-scale, 1)); color: var(--dsw-alias-label-primary); }
@@ -47,8 +47,9 @@
   box-sizing: border-box;
   width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
   padding: 20px; border-radius: 20px;
-  background: var(--dsw-alias-bg-layer-2, #1C1C1E);
-  border: 1px solid rgba(255,255,255,.08);
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  border: 1px solid var(--dsw-alias-border-l1);
 }
 .editorTitle { font-size: calc(16px * var(--app-font-scale, 1)); font-weight: 650; text-align: center; margin-bottom: 16px; color: var(--dsw-alias-label-primary); }
 
@@ -59,12 +60,12 @@
 .input, .textarea {
   box-sizing: border-box;       /* 不加会被 padding+border 撑出容器 */
   width: 100%; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06);
+  border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
   color: var(--dsw-alias-label-primary); font-size: calc(13.5px * var(--app-font-scale, 1)); font-family: inherit;
   outline: none; resize: vertical;
   max-width: 100%;
 }
-.input:focus, .textarea:focus { border-color: #5B8CFF; }
+.input:focus, .textarea:focus { border-color: var(--dsw-alias-brand-primary); }
 
 .avatarRow { display: flex; align-items: center; gap: 14px; }
 .avatarBig { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; }
@@ -82,15 +83,16 @@
 .groupForm {
   display: flex; flex-direction: column; gap: 10px;
   padding: 14px; border-radius: 14px;
-  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06);
+  background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
 .memberList { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: calc(12.5px * var(--app-font-scale, 1));
-  border: 1px solid rgba(255,255,255,.14); background: transparent;
+  border: 1px solid var(--dsw-alias-border-l2); background: transparent;
   color: var(--dsw-alias-label-secondary);
 }
-.chipOn { background: rgba(91,140,255,.18); border-color: rgba(91,140,255,.5); color: #5B8CFF; }
+.chipOn { background: var(--dsw-alias-button-ghost-active-fill); border-color: var(--dsw-alias-button-ghost-active-border); color: var(--dsw-alias-brand-text); }
 
 /* 我的形象 */
 .meRow {
@@ -100,8 +102,8 @@
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 12px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.07);
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
+  border: 1px solid var(--dsw-alias-border-l1);
 }
 .meAvatar { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex: none; }
 .meAvatarFallback {
@@ -113,14 +115,14 @@
 .meNameInput {
   width: 100%; padding: 5px 8px;
   border: 0; border-radius: 6px;
-  background: rgba(255,255,255,.07);
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
   color: var(--dsw-alias-label-primary);
   font: inherit; font-size: calc(14px * var(--app-font-scale, 1)); outline: none;
 }
 .meHint { font-size: calc(11.5px * var(--app-font-scale, 1)); color: var(--dsw-alias-label-tertiary); }
 .ghostBtn {
   flex: none; padding: 7px 12px;
-  border: 1px solid rgba(255,255,255,.16); border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px;
   background: transparent; color: #c8c8c8;
   font-size: calc(12.5px * var(--app-font-scale, 1)); cursor: pointer;
 }

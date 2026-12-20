@@ -31,6 +31,10 @@ export const describeReply = (reply: AssistantMessage): Notice | null => {
     if (kind === 'network') {
       return { text: translate('commonNetworkErrorToast') }
     }
+    if (kind === 'interrupted') {
+      // 流在完成前断开：统一用本地化提示，不把底层英文网络错误直接抛给用户
+      return { text: translate('replyTruncated') }
+    }
     switch (classifyStatus(status)) {
       case 'unauthorized':
         return { text: translate('replyInvalidApiKey'), action: 'apiKey' }
@@ -48,6 +52,13 @@ export const describeReply = (reply: AssistantMessage): Notice | null => {
   // 归档不带结构化错误，错误文案保存在模板中，仍按错误提示展示。
   if (reply.status === 'error' && template) {
     return { text: template }
+  }
+  // 出错但没有任何可展示文案：也要给兜底提示，不能静默显示空白
+  if (reply.status === 'error') {
+    return { text: translate('replyUnknownError') }
+  }
+  if (reply.truncated) {
+    return { text: translate('replyTruncated') }
   }
   if (reply.stopReason === 'refusal') {
     // 导入的拒绝回复优先展示归档中的模板，普通正文仍不可展示。

@@ -7,6 +7,10 @@ import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/er
 import { cancelUpload, describeUploadError, uploadAttachment, useUploads } from '../attachments.js'
 import { useSettings } from '../settings.js'
 import { getEnhancePrompt, type EnhanceScene } from '../enhance.js'
+import { getTurboPrompt, extractTurboBlocks, type TurboFeatureId } from '../turbo.js'
+import { findPausableTurboBlock, performTurboStep } from '../turboLoop.js'
+import { cancelAllTurboPermissions } from '../turboSystem.js'
+import { clearTurboCss } from '../turboRuntime.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
 import {
@@ -22,6 +26,7 @@ import {
   applyEvent,
   canContinueReply,
   getContextRounds,
+  getReplyText,
   settleReply,
   toRequestMessages,
 } from './reply.js'
@@ -477,6 +482,21 @@ export const selectSession = (id: string) => {
   }
 }
 
+/** 会话级 Turbo 开关：true/false 覆盖全局，undefined 跟随全局 */
+export const setSessionTurbo = (id: string, turbo: boolean | undefined) => {
+  if (get().importingHistory || deletingSessions.has(id)) return
+  if (getSession(id)) {
+    updateSession(id, (session) => ({ ...session, turbo }))
+    persist(id)
+  } else {
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === id ? { ...session, turbo } : session
+      ),
+    }))
+  }
+}
+
 export const setEnhanceScene = (id: string, scene: string | undefined) => {
   if (get().importingHistory || deletingSessions.has(id)) return
   if (getSession(id)) {
@@ -531,6 +551,8 @@ const removeSessionData = async (id: string): Promise<boolean> => {
   deletingSessions.add(id)
   try {
     getStreamController(id)?.abort()
+    // 删除会话时一并清掉它注入过的 Turbo CSS
+    clearTurboCss(id)
     // 等本会话的流收尾，避免删除之后又被收尾保存写回来。
     await waitForIdle(id)
     if (epoch !== historyEpoch) {
@@ -575,7 +597,11 @@ const removeSessionData = async (id: string): Promise<boolean> => {
   }
 }
 
-export const stopReply = (sessionId: string) => getStreamController(sessionId)?.abort()
+export const stopReply = (sessionId: string) => {
+  // 停止时一并取消正在等待用户确认的 Turbo 权限请求，避免工具调用一直挂起
+  cancelAllTurboPermissions()
+  getStreamController(sessionId)?.abort()
+}
 
 /**
  * 提交指定会话的最新草稿；null 表示新建会话。
@@ -834,7 +860,13 @@ export const retryUpload = (sessionId: string, messageId: string) => {
   void streamReply(sessionId, reply, { history: path.slice(0, index - 1), question })
 }
 
-type Request = { history: Message[]; question: UserMessage; prefix?: AssistantMessage }
+type Request = {
+  history: Message[]
+  question: UserMessage
+  prefix?: AssistantMessage
+  /** Turbo 步数循环：已执行工具的结果，会在下一轮请求里回传给 AI */
+  toolResults?: string[]
+}
 
 /** 把补传得到的 serverId 写回会话里所有引用同一附件的消息（编辑、重新生成会共用附件） */
 const saveServerIds = (sessionId: string, serverIds: Map<string, string>) => {
@@ -1040,6 +1072,75 @@ const waitForRetry = (attempt: number, signal: AbortSignal) =>
   })
 
 /**
+ * Turbo 步数循环单轮处理：从本轮回复文本里找出指令块并执行工具。
+ * 返回 { reply, prefix, toolResults, continue }；没有工具指令时返回 null。
+ *
+ * 为避免重复执行：每个工具步骤记录到 reply.toolSteps，已执行过的同名+参数+结果不会再次执行。
+ */
+const runTurboTurn = async (
+  sessionId: string,
+  reply: AssistantMessage
+): Promise<{
+  reply: AssistantMessage
+  prefix: AssistantMessage
+  toolResults: string[]
+  continue: boolean
+} | null> => {
+  const text = getReplyText(reply)
+  const { blocks } = extractTurboBlocks(text)
+  if (blocks.length === 0) return null
+
+  const already = new Map((reply.toolSteps ?? []).map((s) => [`${s.name}(${s.args})`, s]))
+  const pending: { name: string; args: string }[] = []
+  const repeated: ToolStep[] = []
+  for (const block of blocks) {
+    for (const d of block.directives) {
+      const key = `${d.name}(${d.args})`
+      if (!already.has(key)) {
+        pending.push(d)
+        already.set(key, null as never)
+      } else {
+        // 同名的步骤已经执行过：不重复执行，但要把已有结果回传给 AI（否则它会以为没结果）
+        const prev = already.get(key)
+        if (prev) repeated.push(prev)
+      }
+    }
+  }
+  if (pending.length === 0) {
+    // 本轮的指令都已执行过：只回传一次当前步骤的结果，不再触发续写循环
+    if (repeated.length === 0) return null
+    const last = repeated[repeated.length - 1]
+    return {
+      reply,
+      prefix: reply,
+      toolResults: [`${last.name} → ${last.result ?? '已执行'}`],
+      continue: false,
+    }
+  }
+
+  const result = await performTurboStep(sessionId, pending)
+  const newSteps = [...(reply.toolSteps ?? []), ...result.steps]
+  const nextReply: AssistantMessage = { ...reply, toolSteps: newSteps }
+  // AI 主动结束：本回复里出现过 stop() 指令时，无论前面执行了什么，都不再回传、不再续写
+  const sawStop =
+    result.stopped ||
+    blocks.some((b) => b.directives.some((d) => d.name === 'stop'))
+  if (sawStop) {
+    return { reply: nextReply, prefix: nextReply, toolResults: [], continue: false }
+  }
+  if (!result.toolFeedback) {
+    // 只有 repeat/echo 等文本展开，不需要继续
+    return { reply: nextReply, prefix: nextReply, toolResults: [], continue: false }
+  }
+  return {
+    reply: nextReply,
+    prefix: nextReply,
+    toolResults: [result.toolFeedback],
+    continue: true,
+  }
+}
+
+/**
  * 请求并消费流：先补齐附件的 serverId，再发请求；流式增量按动画帧刷新内存，完成、失败或停止后落盘。
  * 补传失败时回复记为 upload 错误，可重试。
  * 服务端判定 file_id 失效时重新补传后重发，退避重试且次数有上限，超过则按原始报错收尾。
@@ -1069,6 +1170,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
   streamFlushes.set(sessionId, flush)
 
   try {
+    let turboStepsDone = 0
+    const TURBO_STEP_MAX = 6
     for (let attempt = 0; ; attempt += 1) {
       /** 附件补齐前出错属于上传失败，请求还没有发出 */
       let preparing = true
@@ -1088,7 +1191,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           prepared.question,
           prepared.prefix,
           initial.thinking ?? false,
-          latestReminder
+          latestReminder,
+          request.toolResults
         )
         // 内容审查：只有自定义屏蔽词需要本地拦截，其余交给官方 safety_check
         if (useSettings.getState().moderationEnabled) {
@@ -1116,6 +1220,11 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           controller.signal
         )
         const blockIndexes = new Map<number, number>()
+        let toolStepReached = false
+        // 本轮开始前已有文本：之后只检查新追加部分里的工具指令
+        const existingText = getReplyText(reply)
+        const freshStart = existingText.length
+        let sawStartBlock = false
         for await (const event of events) {
           receivedContent ||= event.type === 'content_block_start'
           if (
@@ -1136,8 +1245,98 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           } else {
             frame ||= requestAnimationFrame(flush)
           }
+          // 步数策略兜底：一旦出现完整的 Turbo 工具指令块，就停止这次流，
+          // 先执行工具并把结果回传，再让 AI 继续下一步（不依赖模型自己停下）
+          if (useSettings.getState().turbo || getSession(sessionId)?.turbo) {
+            // 只看本轮新生成的文本（已有前缀里的历史指令块不算）
+            const fullNow = getReplyText(reply)
+            const fresh = fullNow.slice(freshStart)
+            const block = findPausableTurboBlock(fresh)
+            if (block) {
+              toolStepReached = true
+              // 把指令块之后模型继续写的内容截掉（本轮只保留到工具指令为止）
+              const full = getReplyText(reply)
+              const cutAt = full.indexOf(block.raw) + block.raw.length
+              if (cutAt > 0) {
+                let seen = 0
+                reply = {
+                  ...reply,
+                  blocks: reply.blocks.map((b) => {
+                    if (b.type !== 'text') return b
+                    const start = seen
+                    seen += b.text.length
+                    if (start >= cutAt) return { ...b, text: '' }
+                    if (seen > cutAt) return { ...b, text: b.text.slice(0, cutAt - start) }
+                    return b
+                  }),
+                }
+              }
+              break
+            }
+          }
+        }
+        // 为执行工具而主动截断的流不算用户停止，状态仍按正常结束处理
+        // 续写去重：模型若重复输出了已有正文的开头，把重复部分裁掉
+        if (existingText && existingText.trim()) {
+          const after = getReplyText(reply).slice(freshStart)
+          const head = existingText.trimStart()
+          if (after && head.startsWith(after.slice(0, Math.min(after.length, 40)))) {
+            const dup = after.slice(0, head.length)
+            if (head.startsWith(dup)) {
+              // 把本轮追加的重复文本从末尾清掉
+              let drop = after.length
+              reply = {
+                ...reply,
+                blocks: reply.blocks.map((b) => {
+                  if (b.type !== 'text' || drop <= 0) return b
+                  if (b.text.length <= drop) {
+                    drop -= b.text.length
+                    return { ...b, text: '' }
+                  }
+                  const keep = b.text.slice(0, b.text.length - drop)
+                  drop = 0
+                  return { ...b, text: keep }
+                }),
+              }
+            }
+          }
         }
         reply = settleReply(reply, 'done', Date.now())
+        // Turbo 步数策略：本轮结束后检查是否有工具指令；有则执行并把结果回传给 AI 继续下一轮。
+        // 模型被提示词要求一次只输出一个工具指令并停下，因此这里不需要主动中断流。
+        // 用户点了停止：不再执行工具、不再续写下一轮
+        if (controller.signal.aborted) {
+          reply = settleReply(reply, 'stopped', Date.now())
+          break
+        }
+        if (
+          (useSettings.getState().turbo || getSession(sessionId)?.turbo) &&
+          turboStepsDone < TURBO_STEP_MAX
+        ) {
+          const turn = await runTurboTurn(sessionId, reply)
+          // 工具执行期间用户可能点了停止，执行完也要再检查一次
+          if (controller.signal.aborted) {
+            reply = settleReply(reply, 'stopped', Date.now())
+            break
+          }
+          if (turn) {
+            reply = turn.reply
+            updateReply(sessionId, reply)
+            if (turn.continue) {
+              turboStepsDone += 1
+              request = {
+                ...request,
+                prefix: turn.prefix,
+                toolResults: [...(request.toolResults ?? []), ...turn.toolResults],
+              }
+              attempt = -1
+              continue
+            }
+          }
+        } else if (turboStepsDone >= TURBO_STEP_MAX && (useSettings.getState().turbo || getSession(sessionId)?.turbo)) {
+          // 达到步数上限：停止继续调用工具（不再标记 truncated，避免误显示“回答被中断”）
+          updateReply(sessionId, reply)
+        }
         // 群组对话：把 JSON 响应拆成多条带 speakerId 的消息
         try {
           const ctx = roleContext(sessionId)
@@ -1229,13 +1428,23 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
 /** 会话的系统提示：角色卡/群组优先，否则用默认提示 */
 /** 个人偏好（全局附加提示词）：追加到系统提示词之后 */
 const withGlobalPreference = (base: string, sessionId?: string): string => {
-  const extra = (useSettings.getState().globalPreference || '').trim()
+  const settings = useSettings.getState()
+  const extra = (settings.globalPreference || '').trim()
   // 会话级 Enhance 优先；未选时回退到全局 Enhance（general）
   const scene = sessionId
-    ? (getSession(sessionId)?.enhance as EnhanceScene | undefined) ?? (useSettings.getState().enhance ? 'general' : undefined)
-    : useSettings.getState().enhance ? 'general' : undefined
+    ? (getSession(sessionId)?.enhance as EnhanceScene | undefined) ?? (settings.enhance ? 'general' : undefined)
+    : settings.enhance ? 'general' : undefined
   const enhance = scene ? getEnhancePrompt(scene as EnhanceScene) : ''
-  const tail = [extra, enhance].filter(Boolean).join('\n\n')
+  // Turbo：会话级优先，undefined 跟随全局
+  const sessionTurbo = sessionId ? getSession(sessionId)?.turbo : undefined
+  const turboOn = sessionTurbo ?? settings.turbo
+  const turbo = turboOn
+    ? getTurboPrompt(
+        (settings.turboFeatures || []) as TurboFeatureId[],
+        (settings.turboDisabled || []) as TurboFeatureId[]
+      )
+    : ''
+  const tail = [extra, enhance, turbo].filter(Boolean).join('\n\n')
   return tail ? `${base}\n\n${tail}` : base
 }
 

@@ -38,6 +38,15 @@ type Settings = {
   enhance: boolean
   /** 全局 Enhance 场景 */
   enhanceScene: string
+  /** ChatDS Turbo：输出编排与压缩 */
+  turbo: boolean
+  /** Turbo 启用的能力 id；空表示全部 */
+  turboFeatures: string[]
+  /** Turbo 禁用的能力 id；优先级高于启用列表 */
+  turboDisabled: string[]
+  /** Turbo：兼容旧字段，会话级由 session.turbo 覆盖 */
+  /** 上下文窗口上限（token），默认 1M，可用户修改 */
+  contextLimit: number
 }
 
 const KEYS = {
@@ -54,6 +63,10 @@ const KEYS = {
   fontScaleMode: 'chat-demo:font-scale-mode',
   enhance: 'chat-demo:enhance',
   enhanceScene: 'chat-demo:enhance-scene',
+  turbo: 'chat-demo:turbo',
+  turboFeatures: 'chat-demo:turbo-features',
+  turboDisabled: 'chat-demo:turbo-disabled',
+  contextLimit: 'chat-demo:context-limit',
   autoCollapseThinking: 'chat-demo:auto-collapse-thinking',
   globalPreference: 'chat-demo:global-preference',
   rawRequest: 'chat-demo:raw-request',
@@ -160,6 +173,31 @@ export const useSettings = create<Settings>(() => ({
   fontScaleMode: read(KEYS.fontScaleMode) === 'system' ? 'system' : 'manual',
   enhance: read(KEYS.enhance) === 'true',
   enhanceScene: read(KEYS.enhanceScene) ?? 'general',
+  turbo: read(KEYS.turbo) === 'true',
+  contextLimit: (() => {
+    const v = Number(read(KEYS.contextLimit))
+    return Number.isFinite(v) && v >= 8000 ? Math.floor(v) : 1000000
+  })(),
+  turboFeatures: (() => {
+    try {
+      const raw = read(KEYS.turboFeatures)
+      if (!raw) return []
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : []
+    } catch {
+      return []
+    }
+  })(),
+  turboDisabled: (() => {
+    try {
+      const raw = read(KEYS.turboDisabled)
+      if (!raw) return []
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : []
+    } catch {
+      return []
+    }
+  })(),
 }))
 
 export const setDeviceType = (deviceType: 'auto' | 'phone' | 'tablet') => {
@@ -186,6 +224,29 @@ export const setThemePreference = (themePreference: ThemePreference) => {
 export const setTtsVoice = (ttsVoice: TtsVoice) => {
   write(KEYS.ttsVoice, ttsVoice)
   useSettings.setState({ ttsVoice })
+}
+
+export const setContextLimit = (limit: number) => {
+  const value = Number.isFinite(limit) && limit >= 8000 ? Math.floor(limit) : 1000000
+  useSettings.setState({ contextLimit: value })
+  write(KEYS.contextLimit, String(value))
+}
+
+/** 非 AI 压缩一段文本：去空行/去重复行/压缩空白，保留语义骨架 */
+export const compressTextLocally = (text: string): { text: string; before: number; after: number } => {
+  const before = text.length
+  const lines = text.split(/\r?\n/)
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of lines) {
+    const line = raw.replace(/[ \t]+/g, ' ').trimEnd()
+    if (!line.trim()) continue
+    if (seen.has(line)) continue
+    seen.add(line)
+    out.push(line)
+  }
+  const result = out.join('\n')
+  return { text: result, before, after: result.length }
 }
 
 export const setApiKey = (apiKey: string | null) => {
@@ -332,6 +393,21 @@ export const setEnhance = (enhance: boolean) => {
 export const setEnhanceScene = (enhanceScene: string) => {
   write(KEYS.enhanceScene, enhanceScene)
   useSettings.setState({ enhanceScene })
+}
+
+export const setTurbo = (turbo: boolean) => {
+  write(KEYS.turbo, String(turbo))
+  useSettings.setState({ turbo })
+}
+
+export const setTurboFeatures = (turboFeatures: string[]) => {
+  write(KEYS.turboFeatures, JSON.stringify(turboFeatures))
+  useSettings.setState({ turboFeatures })
+}
+
+export const setTurboDisabled = (turboDisabled: string[]) => {
+  write(KEYS.turboDisabled, JSON.stringify(turboDisabled))
+  useSettings.setState({ turboDisabled })
 }
 
 export const setModerationEnabled = (moderationEnabled: boolean) => {

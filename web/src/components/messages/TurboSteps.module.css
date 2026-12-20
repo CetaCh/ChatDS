@@ -1,0 +1,101 @@
+/* Turbo 工具卡片：标题行 + 圆角卡片列表 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(11.5px * var(--app-font-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+}
+.headIcon {
+  display: inline-flex;
+  color: var(--dsw-alias-label-tertiary);
+}
+.headText {
+  color: var(--dsw-alias-label-secondary);
+}
+.chev {
+  display: inline-flex;
+  color: var(--dsw-alias-label-tertiary);
+  transition: transform .18s ease;
+}
+.chevOpen { transform: rotate(0deg); }
+.chev:not(.chevOpen) { transform: rotate(-90deg); }
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 80%, transparent);
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+}
+.cardIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-3);
+  color: var(--dsw-alias-label-secondary);
+}
+.cardBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cardTitle {
+  font-size: calc(12px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardArgs {
+  margin-left: 4px;
+  font-size: calc(10.5px * var(--app-font-scale, 1));
+  font-weight: 400;
+  color: var(--dsw-alias-label-tertiary);
+}
+.cardResult {
+  font-size: calc(10.5px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

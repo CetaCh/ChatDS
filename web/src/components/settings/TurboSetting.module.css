@@ -1,0 +1,239 @@
+/* ChatDS Turbo 设置：卡片式开关与能力，不用半圆开关按钮 */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+}
+.heroHint {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(12.5px * var(--app-font-scale, 1));
+  line-height: 1.6;
+}
+
+.toggleCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.toggleCardOn {
+  border-color: var(--dsw-alias-button-ghost-active-border);
+}
+.toggleText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.toggleTitle {
+  font-size: calc(15px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+.toggleDesc {
+  font-size: calc(12.5px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  line-height: 1.5;
+}
+
+/* 选中标记：实心圆点，不是半圆开关 */
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dsw-alias-border-l2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.radioOn {
+  border-color: var(--dsw-alias-brand-text);
+  background: var(--dsw-alias-brand-text);
+  box-shadow: inset 0 0 0 4px var(--dsw-alias-bg-base);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: calc(13px * var(--app-font-scale, 1));
+  outline: none;
+}
+.search:focus {
+  border-color: var(--dsw-alias-brand-primary);
+}
+.count {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.categoryTitle {
+  margin: 4px 0 0 4px;
+  font-size: calc(12.5px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  letter-spacing: .3px;
+}
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.featureCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.featureCardOn {
+  border-color: var(--dsw-alias-button-ghost-active-border);
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+}
+.featureText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.featureIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #c7d2e5;
+  transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.22,.9,.25,1);
+}
+.featureCardOn .featureIcon {
+  background: rgba(77, 107, 254, 0.18);
+  color: #9fc2ff;
+}
+.featureCard:active .featureIcon { transform: scale(.9); }
+.featureName {
+  font-size: calc(14px * var(--app-font-scale, 1));
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+.featureDesc {
+  font-size: calc(12px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  line-height: 1.5;
+}
+
+.radioSmall {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--dsw-alias-border-l2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin-top: 2px;
+}
+.radioSmall.radioOn {
+  border-color: var(--dsw-alias-brand-text);
+  background: var(--dsw-alias-brand-text);
+  box-shadow: inset 0 0 0 3.5px var(--dsw-alias-bg-base);
+}
+
+.empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+}
+
+.toggleLink {
+  display: block;
+  margin: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-brand-text);
+  font-size: calc(12.5px * var(--app-font-scale, 1));
+  text-align: left;
+  cursor: pointer;
+}
+.promptView {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.healthEntry {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.healthEntryText { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.healthEntryTitle { font-size: calc(14.5px * var(--app-font-scale, 1)); font-weight: 600; color: var(--dsw-alias-label-primary); }
+.healthEntryDesc { font-size: calc(12px * var(--app-font-scale, 1)); color: var(--dsw-alias-label-tertiary); line-height: 1.5; }
+.healthEntryChev { flex: none; color: var(--dsw-alias-label-caption); font-size: 18px; }

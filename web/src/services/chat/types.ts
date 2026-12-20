@@ -67,6 +67,15 @@ export type TextPart = {
 /** 服务端工具调用与结果块按协议原样保存；历史请求只回传 read_link 调用与结果 */
 export type ReplyBlock = ThinkingPart | TextPart | ServerToolBlock
 
+/** Client-side Turbo tool execution step (recorded for display) */
+export type ToolStep = {
+  id: string
+  name: string
+  args: string
+  status: 'running' | 'done' | 'error' | 'denied'
+  result?: string
+}
+
 /**
  * pending：已发出请求，还没收到事件；streaming：正在接收；
  * done：收到 message_stop；stopped：用户停止或页面关闭；error：请求或流出错
@@ -94,8 +103,14 @@ export type AssistantMessage = MessageBranch & {
   blocks: ReplyBlock[]
   stopReason?: StopReason
   stopDetails?: StopDetails
+  /** 流在 message_stop 之前被截断，但已收到结束原因：内容可能不完整 */
+  truncated?: boolean
+  /** Turbo 客户端工具执行记录（按发生顺序） */
+  toolSteps?: ToolStep[]
   /** 最近一次请求的用量，续写后更新 */
   usage?: MessageUsage
+  /** 回放结束时间（用于估算输出速度） */
+  finishedAt?: number
   error?: {
     /** upload：发送前补传附件失败，请求没有发出 */
     kind: ApiErrorKind | 'upload'
@@ -120,11 +135,14 @@ export type Session = {
   rootMessageId?: string | null
   /** Enhance 场景（会话级）；undefined 表示未启用 */
   enhance?: string
+  /** ChatDS Turbo 会话级开关：true/false 覆盖全局，undefined 跟随全局 */
+  turbo?: boolean
 }
 
 /** 会话列表元数据；消息只在打开会话时加载。 */
 export type SessionSummary = Pick<Session, 'id' | 'title' | 'createdAt' | 'updatedAt'> & {
   enhance?: string
+  turbo?: boolean
 }
 
 /** 显式提取字段，避免将完整会话的消息带进列表。 */
@@ -134,4 +152,5 @@ export const toSessionSummary = (session: SessionSummary): SessionSummary => ({
   createdAt: session.createdAt,
   updatedAt: session.updatedAt,
   ...(session.enhance ? { enhance: session.enhance } : {}),
+  ...(session.turbo !== undefined ? { turbo: session.turbo } : {}),
 })

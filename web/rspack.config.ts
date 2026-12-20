@@ -84,8 +84,8 @@ export const createConfig = ({
     new rspack.DefinePlugin({
       __API_ORIGIN__: JSON.stringify(apiOrigin),
       __DEBUG_LOG__: JSON.stringify(process.env.DEBUG_LOG === '1'),
-      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || '1.0.0-rc2'),
-      __APP_VERSION_CODE__: JSON.stringify(Number(process.env.APP_VERSION_CODE || 175)),
+      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || '1.0.1-rc1'),
+      __APP_VERSION_CODE__: JSON.stringify(Number(process.env.APP_VERSION_CODE || 176)),
     }),
     new rspack.CopyRspackPlugin({
       patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' }],

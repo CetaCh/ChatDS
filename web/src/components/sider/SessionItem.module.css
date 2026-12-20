@@ -84,3 +84,10 @@
     font-size: calc(16px * var(--app-font-scale, 1));
   }
 }
+
+.ringWrap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 2px;
+}

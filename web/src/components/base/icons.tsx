@@ -703,3 +703,14 @@ export const IconPlusOutline16 = () => (
     <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
   </svg>
 )
+/** 闪电（Turbo，16） */
+export const IconZapOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8.8 1.6 3.4 8.6h3.4L6.4 14.4l5.6-7.2H8.6l.2-5.6Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+  </svg>
+)

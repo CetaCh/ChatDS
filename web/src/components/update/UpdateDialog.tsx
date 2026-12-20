@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pushBack } from '../../app/backStack.js'
 import { renderLog } from './renderLog.js'
 import { createPortal } from 'react-dom'
 import { Button } from '../base/Button.js'

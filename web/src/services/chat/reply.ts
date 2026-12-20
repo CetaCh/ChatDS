@@ -149,6 +149,7 @@ export const settleReply = (
   ...reply,
   status,
   error,
+  finishedAt: now,
   blocks: reply.blocks.flatMap((block): ReplyBlock[] => {
     if (reply.stopReason === 'refusal' && (block.type === 'thinking' || block.type === 'text')) {
       return []
@@ -305,7 +306,8 @@ export const toRequestMessages = (
   question: UserMessage,
   prefix?: AssistantMessage,
   thinking = prefix?.thinking ?? false,
-  latestReminder?: string
+  latestReminder?: string,
+  toolResults?: string[]
 ): MessageParam[] => {
   const messages: MessageParam[] = []
   let previousReminder: string | undefined
@@ -328,6 +330,22 @@ export const toRequestMessages = (
   messages.push(toUserParam(question))
   if (prefix?.prefix) {
     const assistant = toAssistantParam(prefix, true, thinking)
+    // Turbo 步数循环：把已执行工具的结果作为独立的「工具结果」消息回传，
+    // 不拼进 assistant 自己的话里，避免模型以为是它说的、又把结果复述一遍。
+    if (toolResults && toolResults.length > 0) {
+      const notes = toolResults.join('\n')
+      messages.push(assistant)
+      messages.push({
+        role: 'user',
+        content: [
+          {
+            type: 'text',
+            text: `[Turbo tool result]\n${notes}\n\n（以上是客户端执行工具后返回的真实结果，请直接据此回答，不要把这段文本原样输出。）`,
+          },
+        ],
+      })
+      return [...messages]
+    }
     // 没有非空白正文或有效思考时直接重发原问题，避免服务端拒绝空 Prefill。
     if (
       assistant.content.some(

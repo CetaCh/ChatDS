@@ -1,7 +1,9 @@
 :root {
   --dsw-font-family:
     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
-    'Open Sans', 'Helvetica Neue', sans-serif;
+    'Open Sans', 'Helvetica Neue', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC',
+    'PingFang SC', 'Microsoft YaHei', 'MiSans', sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Noto Color Emoji';
   font-variant-ligatures: no-contextual;
 }
 
@@ -250,4 +252,45 @@ body {
   --dsw-font-s-strong-14: 500 14px/22px var(--dsw-font-family);
 
   --dsw-font-xs-13: 13px/20px var(--dsw-font-family);
+}
+/* 设置卡片：浅色下用淡灰底 + 细描边区分白色页面 */
+body {
+  --dsw-settings-card-bg: var(--dsw-static-neutral-bluish-75);
+  --dsw-settings-card-border: rgba(0, 0, 0, 0.07);
+  --dsw-settings-input-bg: var(--dsw-static-neutral-bluish-00);
+}
+body[data-ds-dark-theme] {
+  --dsw-settings-card-bg: var(--dsw-static-neutral-bluish-850);
+  --dsw-settings-card-border: rgba(255, 255, 255, 0.06);
+  --dsw-settings-input-bg: var(--dsw-static-neutral-bluish-800);
+}
+/* 设置二级页强制深色：不依赖系统深浅色 */
+.settings-sub-dark {
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);
+  --dsw-alias-brand-primary: var(--dsw-static-blue-450);
+  --dsw-alias-brand-text: var(--dsw-static-blue-400);
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-300);
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-button-ghost-active-border: var(--dsw-static-blue-600);
+  --dsw-alias-button-ghost-active-fill: var(--dsw-static-blue-900);
+  --dsw-alias-button-ghost-active-hover: var(--dsw-static-blue-800);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.14);
+  --dsw-settings-card-bg: var(--dsw-static-neutral-bluish-850);
+  --dsw-settings-card-border: rgba(255, 255, 255, 0.06);
+  --dsw-settings-input-bg: var(--dsw-static-neutral-bluish-800);
+  color-scheme: dark;
+  color: var(--dsw-alias-label-primary);
+  background:
+    radial-gradient(120% 80% at 85% -10%, rgba(77, 107, 254, 0.28) 0%, rgba(77, 107, 254, 0) 60%),
+    radial-gradient(90% 70% at -10% 100%, rgba(37, 99, 255, 0.20) 0%, rgba(37, 99, 255, 0) 65%),
+    linear-gradient(165deg, #0b1020 0%, #111725 45%, #0a0d16 100%);
+  background-attachment: local;
 }

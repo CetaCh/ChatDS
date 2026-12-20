@@ -2,12 +2,13 @@
   --overlay-opacity: 0.36;
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1300;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: rgba(0, 0, 0, var(--overlay-opacity));
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   animation: overlayIn 0.2s ease both;
 
   [data-ds-dark-theme] & {
@@ -19,19 +20,24 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: 380px;
-  max-width: calc(100vw - 32px);
-  padding: 22px 24px;
-  border-radius: 24px;
+  width: 340px;
+  max-width: calc(100vw - 36px);
+  padding: 26px 22px 22px;
+  border-radius: 30px;
+  /* Apple 风格超椭圆（squircle）圆角：支持时生效，不支持则回退普通圆角 */
+  corner-shape: squircle;
   font-size: calc(14px * var(--app-font-scale, 1));
   line-height: 22px;
   color: var(--dsw-alias-label-primary);
-  background-color: var(--dsw-alias-bg-layer-2);
+  /* Apple 风格：半透明毛玻璃 + 细描边 + 柔和阴影 */
+  background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 86%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
   box-shadow:
-    inset 0 0 0 1px var(--dsw-alias-border-inverted),
-    0 0 1px 0 rgba(0, 0, 0, 0.2),
-    0 0 4px 0 rgba(0, 0, 0, 0.02),
-    0 12px 32px 0 rgba(0, 0, 0, 0.08);
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.22),
+    0 40px 80px rgba(0, 0, 0, 0.12);
   animation: modalIn 0.32s cubic-bezier(0.22, 0.92, 0.24, 1) both;
 }
 
@@ -54,19 +60,26 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
-  margin-bottom: var(--modal-header-gap, 12px);
+  margin-bottom: var(--modal-header-gap, 10px);
+  position: relative;
 }
 
 .title {
-  font-size: calc(16px * var(--app-font-scale, 1));
-  line-height: 24px;
-  font-weight: 500;
+  font-size: calc(21px * var(--app-font-scale, 1));
+  line-height: 28px;
+  font-weight: 600;
+  text-align: left;
+  flex: 1;
+  letter-spacing: -0.2px;
 }
 
 .close {
-  margin-right: -10px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 
   svg {
     width: 14px;
@@ -76,13 +89,33 @@
 
 .main {
   color: var(--dsw-alias-label-secondary);
+  text-align: left;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 1.55;
 }
 
 .footer {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 22px;
+}
+.footer > * {
+  min-width: 96px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  font-weight: 500;
+}
+.footer > :first-child {
+  background: rgba(120, 120, 128, 0.24);
+  color: var(--dsw-alias-label-primary);
+  border: 0;
+}
+.footer > :last-child {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
 }
 
 /* 关闭动画：从上方滑回 */

@@ -89,7 +89,10 @@
 
 .card {
   border-radius: 18px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
   overflow: hidden;
 }
 
@@ -110,15 +113,32 @@
   text-align: left;
   cursor: pointer;
   user-select: none;
-  transition: background-color .16s ease;
+  transition: background-color .18s ease, transform .12s ease;
 }
+.row:active { transform: scale(.988); }
 .row:last-child { border-bottom: 0; }
 .row:active { background: var(--dsw-alias-interactive-bg-active); }
 @media (hover: hover) {
   .row:hover { background: var(--dsw-alias-interactive-bg-hover); }
 }
-.rowIcon { display: inline-flex; color: var(--dsw-alias-label-secondary); flex-shrink: 0; }
-.rowIcon svg { width: 20px; height: 20px; }
+.rowIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-3);
+  flex-shrink: 0;
+  transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.22,.9,.25,1);
+}
+.rowIcon svg { width: 19px; height: 19px; }
+.row:active .rowIcon { transform: scale(.9); }
+@media (hover: hover) {
+  .row:hover .rowIcon { background: var(--dsw-alias-button-ghost-active-fill); color: var(--dsw-alias-brand-text); }
+  .row:hover .rowChev { transform: translateX(3px); }
+}
 .rowTitle { flex: 1; min-width: 0; }
 .rowValue {
   font-size: calc(14px * var(--app-font-scale, 1));
@@ -129,7 +149,7 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.rowChev { display: inline-flex; color: var(--dsw-alias-label-caption); flex-shrink: 0; }
+.rowChev { display: inline-flex; color: var(--dsw-alias-label-caption); flex-shrink: 0; transition: transform .18s cubic-bezier(.22,.9,.25,1), color .18s ease; }
 .rowChev svg { width: 18px; height: 18px; }
 
 /* 内联单元格（语言 / 外观分段 / 字体折叠） */
@@ -248,8 +268,69 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
+/* 卡片内的行：不再自绘画背景与圆角，只保留分隔线 */
+.card > .cell {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  background: transparent;
+  padding: 14px 0;
+}
+.card > .cell:last-child { border-bottom: 0; }
+.card > .cell:first-child { padding-top: 2px; }
 .cellLabel { font-size: calc(15px * var(--app-font-scale, 1)); }
 .cellActions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .sel { min-width: 110px; }
+/* 二级页标题栏与深色渐变二级页一致 */
+.headDark {
+  background: transparent;
+  color: #f5f6f8;
+  border-bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.headDark .back {
+  background: rgba(255, 255, 255, 0.10);
+  color: #f5f6f8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.headDark .title {
+  color: #f5f6f8;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+/* 设置主页搜索栏 */
+.searchBar {
+  padding: 8px 0 2px;
+}
+.searchInput {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
+  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: calc(14px * var(--app-font-scale, 1));
+  outline: none;
+  box-sizing: border-box;
+}
+.searchInput:focus { border-color: var(--dsw-alias-brand-primary); }
+/* 二级页：整页深色渐变，标题栏与内容共用同一背景 */
+.pageDark {
+  background:
+    radial-gradient(120% 80% at 85% -10%, rgba(77, 107, 254, 0.28) 0%, rgba(77, 107, 254, 0) 60%),
+    radial-gradient(90% 70% at -10% 100%, rgba(37, 99, 255, 0.20) 0%, rgba(37, 99, 255, 0) 65%),
+    linear-gradient(165deg, #0b1020 0%, #111725 45%, #0a0d16 100%);
+  color: #f5f6f8;
+}
+/* 非 Turbo 二级页：维持原来的普通背景 */
+.pageSubLight {
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+}

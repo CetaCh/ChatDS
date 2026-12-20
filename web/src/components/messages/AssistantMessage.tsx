@@ -4,7 +4,7 @@ import { memo } from 'react'
 import { IconRefreshOutline16, IconWarningOutline16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
-import { continueReply, regenerateReply } from '../../services/chat/store.js'
+import { continueReply, regenerateReply, useChatStore } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { AssistantMessage as AssistantMessageType } from '../../services/chat/types.js'
 import { openSettings } from '../settings/settingsDialogState.js'
@@ -18,6 +18,8 @@ import { useProviders } from '../../services/providers/index.js'
 import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
 import { useReplyView } from './useReplyView.js'
+import { parseTurboResponse, type TurboFeatureId } from '../../services/turbo.js'
+import { useSettings } from '../../services/settings.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -75,6 +77,15 @@ export const AssistantMessage = memo(function AssistantMessage({
     .join('\n\n')
   const copyText = responseText || notice?.text
   const waiting = streaming && view.steps.length === 0 && !view.answer && !message.thinking
+  // ChatDS Turbo：只把正文里的 ///chatds_ai_turbo:.../// 指令块隐藏并展开文本；
+  // 界面效果（弹窗、toast、CSS 等）统一由步数循环执行并记录，渲染层不再执行，
+  // 避免每次进入会话/组件重挂载时重复弹窗和 toast。
+  const session = useChatStore((state) => state.sessionCache[sessionId])
+  const globalTurbo = useSettings((state) => state.turbo)
+  const turboOn = session?.turbo ?? globalTurbo
+  const turboDisabled = useSettings((state) => state.turboDisabled) as TurboFeatureId[]
+  const turboParsed = answer && turboOn ? parseTurboResponse(answer.markdown, turboDisabled) : null
+  const turboText = turboParsed?.cleanText ?? answer?.markdown ?? ''
   const summaryEntry = `${message.id}-summary`
   const speaker = speakerOf(sessionId, message)
   // 只有群组对话才显示名字，单角色对话只显示头像
@@ -107,7 +118,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           )}
         >
           <Markdown
-            content={answer.markdown}
+            content={turboOn ? turboText : answer.markdown}
             loading={streaming}
             cacheKey={message.id}
             disableLink={false}

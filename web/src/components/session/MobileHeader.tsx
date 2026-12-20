@@ -1,10 +1,11 @@
 import { IconMenuOutline20, IconNewChatOutline20, IconMicOutline16, IconSpeakerOutline16 } from '../base/icons.js'
 import { useTranslate } from '../../i18n/index.js'
 import { newChat } from '../../services/chat/store.js'
+import { ContextRing } from '../base/ContextRing.js'
 import { IconButton } from '../base/IconButton.js'
 import { openMobileSider } from '../sider/mobileSiderState.js'
 import styles from './MobileHeader.module.css'
-import { EnhancePicker } from './EnhancePicker.js'
+import { TurboEnhancerMenu } from './TurboEnhancerMenu.js'
 
 /**
  * 移动端顶栏（官方 App 同款）：
@@ -33,18 +34,23 @@ export const MobileHeader = ({ title, enhance, sessionId }: { title?: string; en
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
             {sessionId ? (
-              <EnhancePicker sessionId={sessionId} current={enhance} />
+              <div className={styles.pickers}>
+                <TurboEnhancerMenu sessionId={sessionId} enhance={enhance} />
+              </div>
             ) : enhance !== undefined ? (
               <div className={styles.enhanceHint}>{enhance || 'Enhance off'}</div>
             ) : null}
           </div>
-          <IconButton
-            size="xl"
-            tone="primary"
-            icon={<IconNewChatOutline20 />}
-            aria-label={t('newChat')}
-            onClick={newChat}
-          />
+          <div className={styles.headerRight}>
+            <ContextRing sessionId={sessionId} />
+            <IconButton
+              size="xl"
+              tone="primary"
+              icon={<IconNewChatOutline20 />}
+              aria-label={t('newChat')}
+              onClick={newChat}
+            />
+          </div>
         </>
       )}
     </div>

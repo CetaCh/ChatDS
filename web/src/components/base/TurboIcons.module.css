@@ -1,0 +1,22 @@
+/* 动态 SVG 图标：给部分能力加轻量动画 */
+.spin {
+  animation: turbo-icon-spin 1.6s linear infinite;
+}
+.pulse {
+  animation: turbo-icon-pulse 1.8s ease-in-out infinite;
+}
+.wobble {
+  animation: turbo-icon-wobble 2.2s ease-in-out infinite;
+}
+@keyframes turbo-icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes turbo-icon-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes turbo-icon-wobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
