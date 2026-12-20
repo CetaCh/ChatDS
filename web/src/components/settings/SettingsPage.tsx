@@ -32,6 +32,7 @@ import { TurboSetting } from './TurboSetting.js'
 import { HealthPage } from './HealthPage.js'
 import { ContextLimitPage } from './ContextLimitPage.js'
 import { AddToHomePage } from './AddToHomePage.js'
+import { HelpPage } from './HelpPage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -60,12 +61,14 @@ import { setLocation, setDeviceType } from '../../services/settings.js'
 import styles from './SettingsPage.module.css'
 import { haptic } from '../../services/haptics.js'
 import { showAppOnlyToast } from '../../services/webAppOnly.js'
+import { setImportProgress } from '../import/importState.js'
 import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'addhome'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'addhome' | 'help'
 
 const SUB_TITLE_KEYS = {
+  help: 'helpTitle',
   addhome: 'addToHomeTitle',
   roles: 'setRolesGroups',
   fontSize: 'setLabelFontSize',
@@ -245,6 +248,8 @@ const SettingsPage = () => {
           <div className={styles.sub}>
             <ContextLimitPage />
           </div>
+        ) : sub === 'help' ? (
+          <HelpPage onBack={() => setSub(null)} />
         ) : sub === 'about' ? (
           <div className={styles.sub}>
             <AboutCard />
@@ -437,6 +442,9 @@ const MainList = ({
         {match(t('addToHomeTitle')) && __WEB_ONLY__ && getWebEntry() === 'webkitapp' ? (
           <RowButton icon={<IconSettingsOutline16 />} title={t('addToHomeTitle')} onClick={() => onOpen('addhome')} />
         ) : null}
+        {match(t('helpTitle')) ? (
+          <RowButton icon={<IconSettingsOutline16 />} title={t('helpTitle')} onClick={() => onOpen('help')} />
+        ) : null}
         {match(t('setAboutTitle')) ? (
           <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
         ) : null}
@@ -575,7 +583,10 @@ const DataSub = () => {
   const onFile = async (file: File) => {
     setImporting(true)
     try {
-      const count = await importHistory(file)
+      const count = await importHistory(file, (done, total) => {
+        const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0
+        setImportProgress({ phase: 'parsing', percent })
+      })
       showToast({
         key: count === 1 ? 'historyImportedOne' : 'historyImported',
         params: { count },
@@ -584,6 +595,7 @@ const DataSub = () => {
       showToast({ key: 'historyImportFailed', type: 'error' })
     } finally {
       setImporting(false)
+      setImportProgress(null)
     }
   }
   const onExport = async () => {
