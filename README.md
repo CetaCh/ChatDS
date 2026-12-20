@@ -2,7 +2,7 @@
 
 ![Downloads](https://img.shields.io/github/downloads/CetaCh/ChatDS/total?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/CetaCh/ChatDS?style=flat-square)
-![License](https://img.shields.io/github/license/CetaCh/ChatDS?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-2ea043?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-blue?style=flat-square)
 
 ![ChatDS](docs/promo-8-landscape/01-welcome.png)
