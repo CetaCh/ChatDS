@@ -430,7 +430,9 @@ ChatDS Turbo 与 Enhancer 同级：提示词里约定 `///chatds_ai_turbo:...///
 
 ## 下载
 
-- **Android**：见 [Releases](https://github.com/CetaCh/ChatDS/releases)（APK 约 3.5 MB）
+[![下载最新 APK](https://img.shields.io/badge/下载-最新版%20APK-2ea043?style=for-the-badge&logo=android&logoColor=white)](https://github.com/CetaCh/ChatDS/releases/latest)
+
+- **Android**：[下载最新版 APK](https://github.com/CetaCh/ChatDS/releases/latest)（约 3.5 MB）
 - **iOS**：在 Actions 里下载未签名 ipa，用爱思助手 / AltStore / Sideloadly 自签
 - **网页版**：<https://cetach.github.io/ChatDS/>
 
@@ -801,7 +803,9 @@ pnpm build
 - 交流群：见 `group.txt`
 - 官网：<https://cetach.github.io/ChatDS/>
 
-如果你觉得 ChatDS 有用，欢迎给仓库点一个 Star。
+如果你觉得 ChatDS 有用，欢迎给仓库点一个 **Star** —— 这会让更多人发现它：
+
+[![Star](https://img.shields.io/github/stars/CetaCh/ChatDS?style=social)](https://github.com/CetaCh/ChatDS)
 
 ## 更新说明
 
