@@ -167,17 +167,7 @@ ChatDS 使用 DeepSeek 官方开源的 chat-demo 作为对话内核与界面基�
 
 ## 界面一览
 
-### 浅色
-
-| 欢迎页 | 会话页 |
-| --- | --- |
-| ![欢迎页](docs/shot-welcome.png) | ![会话](docs/shot-chat.png) |
-
-| 设置 | 个性化 |
-| --- | --- |
-| ![设置](docs/shot-settings.png) | ![个性化](docs/shot-personalize.png) |
-
-### 深色
+### 界面（深色）
 
 | 欢迎页 | 会话页 |
 | --- | --- |
@@ -186,6 +176,18 @@ ChatDS 使用 DeepSeek 官方开源的 chat-demo 作为对话内核与界面基�
 | 设置 | 个性化 |
 | --- | --- |
 | ![深色设置](docs/shot-settings-dark.png) | ![深色个性化](docs/shot-personalize-dark.png) |
+
+### 宣传图
+
+![ChatDS 宣传图](docs/promo-8-portrait/01-welcome.png)
+
+| 对话与 Turbo | 设置中心 |
+| --- | --- |
+| ![对话与 Turbo](docs/promo-8-portrait/02-chat.png) | ![设置中心](docs/promo-8-portrait/03-settings.png) |
+
+| ChatDS Turbo | 上下文上限 |
+| --- | --- |
+| ![Turbo](docs/promo-8-portrait/04-turbo.png) | ![上下文](docs/promo-8-portrait/05-context.png) |
 
 ### 设置各页
 
