@@ -1,0 +1,254 @@
+/* App 内帮助与反馈：原生界面风格（数据来自 GitHub Pages 的 doc.json） */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 16px 24px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.headTitle {
+  font-size: calc(17px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+  flex: 1;
+  min-width: 0;
+}
+.headBtn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.headBtn:active { background: var(--dsw-alias-bg-hover); }
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search {
+  flex: 1;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-skeleton);
+  color: var(--dsw-alias-label-primary);
+  padding: 0 14px;
+  font-size: 14px;
+  outline: none;
+}
+.clearBtn {
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-button-primary-bg);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.tab {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-second);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.tabOn {
+  background: var(--dsw-alias-button-primary-bg);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.body { display: flex; flex-direction: column; gap: 8px; }
+
+.p {
+  margin: 0;
+  font-size: calc(14px * var(--app-font-scale, 1));
+  line-height: 1.75;
+  color: var(--dsw-alias-label-second);
+}
+.h2 {
+  font-size: calc(15px * var(--app-font-scale, 1));
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+  margin-top: 6px;
+}
+.ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: calc(14px * var(--app-font-scale, 1));
+  line-height: 1.8;
+  color: var(--dsw-alias-label-second);
+}
+.pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-skeleton);
+  overflow: auto;
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-family: var(--ds-font-family-code);
+  color: var(--dsw-alias-label-primary);
+}
+.imgs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.img {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+}
+.tutorial {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--dsw-alias-bg-skeleton);
+  margin-bottom: 10px;
+}
+
+.qaItem {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-skeleton);
+  overflow: hidden;
+}
+.qaQ {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 12px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(14px * var(--app-font-scale, 1));
+  cursor: pointer;
+}
+.qaQ:active { background: var(--dsw-alias-bg-hover); }
+.qMark {
+  flex: none;
+  color: var(--dsw-alias-button-primary-bg);
+  font-weight: 700;
+}
+.qText { flex: 1; min-width: 0; }
+.qSection {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-caption);
+}
+.qaA {
+  padding: 0 12px 12px 28px;
+  font-size: calc(13.5px * var(--app-font-scale, 1));
+  line-height: 1.75;
+  color: var(--dsw-alias-label-second);
+  border-top: 1px dashed var(--dsw-alias-border-l2);
+  padding-top: 10px;
+}
+.mark {
+  background: var(--dsw-alias-button-primary-bg);
+  color: #fff;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+.resultHead {
+  font-size: 13px;
+  color: var(--dsw-alias-label-caption);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.pg { font-size: 13px; color: var(--dsw-alias-label-caption); }
+
+.empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--dsw-alias-label-caption);
+  font-size: 14px;
+}
+
+/* 目录抽屉 */
+.tocMask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.42);
+}
+.tocDrawer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(78vw, 300px);
+  background: var(--dsw-alias-bg-base);
+  border-right: 1px solid var(--dsw-alias-border-l2);
+  padding: 16px 12px calc(16px + var(--safe-bottom, 0px));
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tocTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-caption);
+  padding: 4px 8px 8px;
+}
+.tocItem {
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+.tocItemOn {
+  background: var(--dsw-alias-brand-bg);
+  color: var(--dsw-alias-button-primary-bg);
+  font-weight: 600;
+}
+.tocSubs { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; }
+.tocSub {
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-second);
+  font-size: 13px;
+  cursor: pointer;
+}
