@@ -6,9 +6,10 @@ import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
 import styles from './HelpPage.module.css'
 
-/** 文档数据与版本号地址：GitHub Pages。先查 docver.txt，版本没变就用本地缓存 */
-const DOC_JSON = 'https://cetach.github.io/ChatDS/doc.json'
-const DOC_VER = 'https://cetach.github.io/ChatDS/docver.txt'
+/** 文档数据与版本号地址：经 gh-proxy 走 GitHub Pages（国内直连 GitHub 常超时）。先查 docver.txt，版本没变就用本地缓存 */
+const GH_DOC_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/CetaCh/ChatDS/main/'
+const DOC_JSON = GH_DOC_BASE + 'doc.json'
+const DOC_VER = GH_DOC_BASE + 'docver.txt'
 const DOC_CACHE_KEY = 'chat-demo:doc:json'
 const DOC_VER_KEY = 'chat-demo:doc:ver'
 
