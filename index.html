@@ -319,6 +319,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   <button type="button" role="tab" data-tab="intro" class="on" aria-selected="true">介绍</button>
   <button type="button" role="tab" data-tab="download" aria-selected="false">下载</button>
   <button type="button" role="tab" data-tab="github" aria-selected="false">GitHub</button>
+  <button type="button" role="tab" data-tab="help" aria-selected="false">帮助与反馈</button>
 </div>
   </div>
 </header>
@@ -480,6 +481,22 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       <div class="dl-note2">ChatDS 的源码、版本更新与问题反馈都在 GitHub 上。</div>
       <div class="dl-actions">
         <a class="btn primary" href="https://github.com/CetaCh/ChatDS" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库</a>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="tabpane" id="pane-help">
+  <section class="section">
+    <p class="section-label">帮助与反馈</p>
+    <div class="dl-card" style="max-width:560px;margin:0 auto;text-align:center;align-items:center">
+      <div class="dl-card-head" style="justify-content:center">
+        <div class="dl-platform-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/></svg></div>
+        <div><h3>使用帮助</h3><div class="dl-sub">1500+ 问答 · 教程 · 二次开发</div></div>
+      </div>
+      <div class="dl-note2">帮助文档包含详细介绍、使用帮助、操作教程与二次开发引导，支持搜索。</div>
+      <div class="dl-actions">
+        <a class="btn primary" href="doc.html">打开帮助文档</a>
+        <a class="btn ghost" href="https://github.com/CetaCh/ChatDS/issues" target="_blank" rel="noopener noreferrer">在 GitHub 反馈问题</a>
       </div>
     </div>
   </section>
@@ -871,7 +888,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   /* ---------- 分区 Tab ---------- */
   (function initTabs(){
     var btns = document.querySelectorAll('.tabbar [data-tab]');
-    var panes = { download: $('#pane-download'), intro: $('#pane-intro'), github: $('#pane-github') };
+    var panes = { download: $('#pane-download'), intro: $('#pane-intro'), github: $('#pane-github'), help: $('#pane-help') };
     function show(t){
       btns.forEach(function(b){ var on = b.getAttribute('data-tab')===t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on?'true':'false'); });
       Object.keys(panes).forEach(function(k){ var p=panes[k]; if(p) p.classList.toggle('on', k===t); });
