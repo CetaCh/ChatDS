@@ -29,16 +29,16 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .top-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top-title{font-size:16px;font-weight:600}
 .top-sp{flex:1}
-.top a,.top button{color:var(--text2);font-size:13px;background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:10px}
-.top a:hover,.top button:hover{background:var(--brand-soft);color:var(--brand)}
+.top a,.top button{-webkit-tap-highlight-color:transparent;color:var(--text2);font-size:13px;background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:10px}
+.top a:hover,.top button:hover{background:var(--bg2);color:var(--text)}
 
 .wrap{max-width:900px;margin:0 auto;padding:16px 16px 0;display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
 @media (max-width:760px){ .wrap{grid-template-columns:1fr} .toc{display:none} }
 
-.toc{position:sticky;top:62px;max-height:calc(100vh - 80px);overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.toc{position:sticky;top:62px;max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px}
 .toc h3{font-size:12px;color:var(--text3);margin:0 0 8px;font-weight:600}
 .toc button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text2);font-size:13.5px;padding:6px 8px;border-radius:8px;cursor:pointer}
-.toc button:hover{background:var(--brand-soft);color:var(--brand)}
+.toc button:hover{background:var(--bg2);color:var(--text)}
 .toc button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
 .toc button.sub{padding-left:18px;font-size:13px;color:var(--text3)}
 
@@ -68,7 +68,7 @@ pre code{background:none;color:var(--text)}
 .qa-group-title{font-size:14px;font-weight:700;color:var(--text);margin:16px 0 8px}
 .qa-item{border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-bottom:8px;overflow:hidden}
 .qa-q{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:14px;padding:12px 14px;cursor:pointer}
-.qa-q:hover{background:var(--brand-soft)}
+.qa-q:hover{background:var(--bg2)}
 .qa-q .mark{color:var(--brand);font-weight:700;flex:none}
 .qa-a{display:none;padding:0 14px 12px 30px;color:var(--text2);font-size:13.5px;line-height:1.75;border-top:1px dashed var(--line)}
 .qa-item.open .qa-a{display:block}
@@ -85,7 +85,7 @@ pre code{background:none;color:var(--text)}
 .pager button:disabled{opacity:.4;cursor:default}
 .pager .pg{font-size:13px;color:var(--text3)}
 .share-btn{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--text2);font-size:12.5px;cursor:pointer;margin-left:6px}
-.share-btn:hover{color:var(--brand);border-color:var(--brand)}
+.share-btn:hover{color:var(--text);border-color:var(--line2)}
 .empty{color:var(--text3);font-size:14px;padding:20px 0}
 
 /* 搜索高亮 */
@@ -104,6 +104,9 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
   .qa-q{font-size:13.5px}
   .qa-a{font-size:13px}
 }
+
+*:focus{outline:none}
+*:focus-visible{outline:2px solid var(--brand-soft)}
 </style>
 </head>
 <body>
@@ -168,7 +171,14 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
         subs.forEach(function(su){
           var sb = document.createElement('button');
           sb.className = 'sub'; sb.textContent = su.t;
-          sb.addEventListener('click', function(){ go(i); setTimeout(function(){ $('#search').value = su.t; qFilter = su.t; render(); }, 30); });
+          sb.addEventListener('click', function(){
+            // 直接跳转到该分组（不经过搜索）
+            go(i);
+            setTimeout(function(){
+              var el = document.querySelector('.qa-group[data-group="' + su.t.replace(/"/g,'\\"') + '"]');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+          });
           toc.appendChild(sb);
         });
       }
@@ -354,7 +364,7 @@ mark.search-hit{background:var(--brand);color:#fff;border-radius:4px;padding:0 2
         var groups = [];
         slice.forEach(function(x){ var g = groups.find(function(g){return g.t===x.section;}); if(!g){ g={t:x.section, items:[]}; groups.push(g);} g.items.push(x); });
         html += groups.map(function(g){
-          return '<div class="qa-group"><div class="qa-group-title">'+esc(g.t)+'（'+(g.items.length)+'）</div>' + g.items.map(function(x){
+          return '<div class="qa-group" data-group="'+esc(g.t)+'"><div class="qa-group-title">'+esc(g.t)+'（'+(g.items.length)+'）</div>' + g.items.map(function(x){
             return '<div class="qa-item" data-id="'+esc(x.id)+'">' +
               '<button class="qa-q" type="button"><span class="mark">问</span><span style="flex:1">'+esc(x.q)+'</span></button>' +
               '<div class="qa-a">'+esc(x.a)+'</div></div>';
