@@ -238,11 +238,14 @@ export const HelpPage = ({ onBack }: { onBack: () => void }) => {
     if (sec.id === 'help') {
       const qaBlock = sec.blocks.find((b): b is Extract<DocBlock, { type: 'qa' }> => b.type === 'qa')
       const all = qaBlock?.items ?? []
-      const shown = searchResults ? searchResults.slice(0, 60) : all
+      // 统一成 {item} 形状：非搜索时把 QaItem 包装进来
+      const shown = searchResults
+        ? searchResults.slice(0, 60)
+        : all.map((it) => ({ item: it, sectionTitle: sec.title }))
       const total = searchResults ? searchResults.length : all.length
-      const pages = Math.max(1, Math.ceil((searchResults ? 60 : all.length) / PER))
+      const pages = Math.max(1, Math.ceil(shown.length / PER))
       const safePage = Math.min(page, pages)
-      const slice = searchResults ? shown.slice((safePage - 1) * PER, safePage * PER) : all.slice((safePage - 1) * PER, safePage * PER)
+      const slice = shown.slice((safePage - 1) * PER, safePage * PER)
       return (
         <>
           {query.trim() ? (
@@ -428,12 +431,9 @@ export const HelpPage = ({ onBack }: { onBack: () => void }) => {
 
   return (
     <div className={styles.page} ref={contentRef}>
-      {/* 顶部：返回 + 标题 + 目录抽屉按钮 + 分享 */}
+      {/* 外层设置页已有返回与标题，这里只放目录与分享操作 */}
       <div className={styles.head}>
-        <button type="button" className={styles.headBtn} onClick={closeDoc} aria-label={t('setBack')}>
-          ‹ {t('setBack')}
-        </button>
-        <div className={styles.headTitle}>{t('helpTitle')}</div>
+        <div className={styles.headSpacer} />
         <button type="button" className={styles.headBtn} onClick={() => setTocOpen(true)}>
           {t('helpToc')}
         </button>

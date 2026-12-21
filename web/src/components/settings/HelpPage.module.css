@@ -11,6 +11,7 @@
   align-items: center;
   gap: 8px;
 }
+.headSpacer { flex: 1; }
 .headTitle {
   font-size: calc(17px * var(--app-font-scale, 1));
   font-weight: 600;
