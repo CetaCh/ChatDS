@@ -297,6 +297,16 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .nav{padding-top:env(safe-area-inset-top,0);}
 .header-tabs{padding:0 0 10px;}
 .tabbar{display:flex;gap:6px;justify-content:center;padding:4px;background:var(--bg-layer-2);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;margin:0 auto;}
+.tabbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbar button{padding:0 14px;}
+@media (max-width:400px){.tabbar button{padding:0 11px;font-size:13.5px;}}
+.tabbar{max-width:100%;}
+
+/* 角色卡 tab：内嵌 cards.html */
+.cards-embed{border-radius:var(--radius-card);overflow:hidden;border:1px solid var(--line);background:var(--bg-layer-2)}
+.cards-embed iframe{display:block;width:100%;height:calc(100vh - 147px);min-height:560px;border:0}
+@media (max-width:640px){.cards-embed iframe{min-height:520px}}
 </style>
 </head>
 <body>
@@ -319,6 +329,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   <button type="button" role="tab" data-tab="intro" class="on" aria-selected="true">介绍</button>
   <button type="button" role="tab" data-tab="download" aria-selected="false">下载</button>
   <button type="button" role="tab" data-tab="github" aria-selected="false">GitHub</button>
+  <button type="button" role="tab" data-tab="cards" aria-selected="false">角色卡</button>
   <button type="button" role="tab" data-tab="help" aria-selected="false">帮助与反馈</button>
 </div>
   </div>
@@ -422,9 +433,9 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       </div>
       <div class="char-info">
         <h3 class="char-title">ChatDS 角色卡</h3>
-        <p class="char-desc">10 个女性向角色，含完整人设、时间线与互动规则。支持一键复制导入码，粘贴到 App 即可开聊。</p>
+        <p class="char-desc">女性向 100 张 + 男性向 100 张，含人设、开场白、说话风格与永久记忆。支持搜索、筛选与一键复制导入码。</p>
       </div>
-      <a class="char-btn" href="cards.html">查看</a>
+      <button type="button" class="char-btn" id="goCards">查看</button>
     </div>
   </section>
   <section class="section">
@@ -482,6 +493,14 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       <div class="dl-actions">
         <a class="btn primary" href="https://github.com/CetaCh/ChatDS" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库</a>
       </div>
+    </div>
+  </section>
+</div>
+<div class="tabpane" id="pane-cards">
+  <section class="section">
+    <p class="section-label">角色卡</p>
+    <div class="cards-embed">
+      <iframe src="cards.html" title="ChatDS 角色卡" loading="lazy"></iframe>
     </div>
   </section>
 </div>
@@ -888,7 +907,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   /* ---------- 分区 Tab ---------- */
   (function initTabs(){
     var btns = document.querySelectorAll('.tabbar [data-tab]');
-    var panes = { download: $('#pane-download'), intro: $('#pane-intro'), github: $('#pane-github'), help: $('#pane-help') };
+    var panes = { download: $('#pane-download'), intro: $('#pane-intro'), github: $('#pane-github'), cards: $('#pane-cards'), help: $('#pane-help') };
     function show(t){
       btns.forEach(function(b){ var on = b.getAttribute('data-tab')===t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on?'true':'false'); });
       Object.keys(panes).forEach(function(k){ var p=panes[k]; if(p) p.classList.toggle('on', k===t); });
@@ -897,6 +916,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
     var go = document.getElementById('goDownload');
     if (go) go.addEventListener('click', function(){ show('download'); });
+    var gc = document.getElementById('goCards');
+    if (gc) gc.addEventListener('click', function(){ show('cards'); });
   })();
 
   /* ---------- README 渲染（介绍 Tab） ---------- */

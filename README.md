@@ -772,7 +772,9 @@ pnpm build
 ```
 .
 ├── index.html          # 官网首页（GitHub Pages）
-├── cards.html          # 角色卡合集
+├── cards.html          # 角色卡合集（搜索/筛选/详情）
+├── cards.json          # 角色卡数据（女性向 100 + 男性向 100）
+├── cardsver.txt        # 角色卡数据版本号
 ├── version.txt         # 版本与更新日志
 ├── group.txt           # 交流群信息
 ├── android/            # Android 客户端源码
