@@ -61,25 +61,41 @@ export const readCardsCache = (): { ver: string | null; data: RemoteCardsData | 
   }
 }
 
-/** 拉取网站角色卡：有缓存先返回，版本号变了再下载；返回 { data, fromCache } */
-export const fetchRemoteCards = async (): Promise<RemoteCardsData> => {
+export type RemoteCardsFetchResult = {
+  data: RemoteCardsData
+  /** 本次是否拿到了新版本（版本号变化） */
+  updated: boolean
+  /** 相比上次缓存，角色卡总数变化（正数=新增） */
+  countDelta: number
+}
+
+const countCards = (d: RemoteCardsData | null): number =>
+  (d?.female?.length ?? 0) + (d?.male?.length ?? 0)
+
+/** 拉取网站角色卡：有缓存先返回，版本号变了再下载；并告知是否更新 */
+export const fetchRemoteCards = async (): Promise<RemoteCardsFetchResult> => {
   const ver = (await fetchText(CARDS_VER)).trim()
   const cached = readCardsCache()
   if (cached.data && cached.ver === ver) {
-    return cached.data
+    return { data: cached.data, updated: false, countDelta: 0 }
   }
   const r = await fetch(CARDS_JSON, { cache: 'no-store' })
   if (!r.ok) {
     throw new Error(`HTTP ${r.status}`)
   }
   const data = (await r.json()) as RemoteCardsData
+  const prevCount = countCards(cached.data)
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(data))
     localStorage.setItem(VER_KEY, ver)
   } catch {
     /* 存储满时忽略 */
   }
-  return data
+  return {
+    data,
+    updated: cached.ver !== null && cached.ver !== ver,
+    countDelta: countCards(data) - prevCount,
+  }
 }
 
 /** 合并 female/male，补 orient 与索引（与网站 applyData 一致） */
@@ -203,3 +219,6 @@ export const remoteAuthorCounts = (
     .map(([name, v]) => ({ name, count: v.count, avatar: v.avatar }))
     .sort((a, b) => b.count - a.count)
 }
+
+/** 角色卡总数 */
+export const remoteCardCount = (d: RemoteCardsData | null): number => countCards(d)

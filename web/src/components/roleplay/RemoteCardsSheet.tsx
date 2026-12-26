@@ -19,6 +19,14 @@ import {
   readCardsCache,
   type RemoteCard,
 } from '../../services/roleplay/remoteCards.js'
+import {
+  fetchOccCards,
+  fetchOccCardData,
+  occCardToCharacter,
+  occCardImageUrl,
+  type OccCard,
+  type OccCardData,
+} from '../../services/roleplay/occCards.js'
 import styles from './RemoteCardsSheet.module.css'
 
 /** 角色卡市场：与官网 cards.html 同一套数据与筛选逻辑，点开卡片可一键添加到本地角色库 */
@@ -41,6 +49,12 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     author: '',
   })
   const [tab, setTab] = useState<'recommend' | 'cards' | 'creators' | 'tags'>('cards')
+  const [source, setSource] = useState<'own' | 'occ'>('own')
+  const [occCards, setOccCards] = useState<OccCard[]>([])
+  const [occLoading, setOccLoading] = useState(false)
+  const [occError, setOccError] = useState('')
+  const [occCur, setOccCur] = useState<OccCard | null>(null)
+  const [occDetail, setOccDetail] = useState<OccCardData | null>(null)
   const [submitOpen, setSubmitOpen] = useState(false)
   const [cur, setCur] = useState<RemoteCard | null>(null)
   const [added, setAdded] = useState<Set<string>>(new Set())
@@ -60,12 +74,22 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     let alive = true
     fetchRemoteCards()
-      .then((data) => {
+      .then((res) => {
         if (!alive) {
           return
         }
-        setCards(flattenCards(data))
+        setCards(flattenCards(res.data))
         setLoading(false)
+        if (res.updated) {
+          const delta = res.countDelta
+          showToast(
+            delta > 0
+              ? `角色卡已更新，新增 ${delta} 张`
+              : delta < 0
+                ? `角色卡已更新，减少 ${-delta} 张`
+                : '角色卡已更新'
+          )
+        }
       })
       .catch((e) => {
         if (!alive) {
@@ -78,6 +102,65 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
       alive = false
     }
   }, [])
+
+  // OCC 源：切换到该来源时按需加载
+  useEffect(() => {
+    if (source !== 'occ' || occCards.length > 0) {
+      return undefined
+    }
+    let alive = true
+    setOccLoading(true)
+    fetchOccCards()
+      .then((list) => {
+        if (!alive) {
+          return
+        }
+        setOccCards(list)
+        setOccLoading(false)
+      })
+      .catch((e) => {
+        if (!alive) {
+          return
+        }
+        setOccLoading(false)
+        setOccError(e instanceof Error ? e.message : String(e))
+      })
+    return () => {
+      alive = false
+    }
+  }, [source, occCards.length])
+
+  const occFiltered = useMemo(() => {
+    const q = state.q.trim().toLowerCase()
+    return occCards.filter((c) => {
+      if (!q) {
+        return true
+      }
+      const hay = [c.name, c.author || '', c.summary, c.world || '', (c.tags || []).join(' ')]
+        .join(' ')
+        .toLowerCase()
+      return hay.includes(q)
+    })
+  }, [occCards, state.q])
+
+  const openOccCard = async (c: OccCard) => {
+    setOccCur(c)
+    setOccDetail(null)
+    const data = await fetchOccCardData(c)
+    setOccDetail(data)
+  }
+
+  const addOccCard = async (c: OccCard) => {
+    const data = occDetail ?? (await fetchOccCardData(c))
+    if (!data) {
+      showToast('解析角色卡数据失败')
+      return
+    }
+    const char = occCardToCharacter(data, c.name)
+    importShare({ v: 1, type: 'char', chars: [{ ...char, id: 'occ-' + c.id }] })
+    setAdded((prev) => new Set(prev).add('occ:' + c.id))
+    showToast(`已添加角色：${char.name}`)
+  }
 
   const filtered = useMemo(() => filterRemoteCards(cards, state), [cards, state])
   const tags = useMemo(
@@ -116,6 +199,80 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     } catch {
       showToast('复制失败')
     }
+  }
+
+  if (occCur) {
+    const d = occDetail
+    return createPortal(
+      <div className={styles.overlay} onClick={onClose}>
+        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.head}>
+            <button type="button" className={styles.back} onClick={() => setOccCur(null)}>‹</button>
+            <span className={styles.title}>{occCur.name}</span>
+            <button type="button" className={styles.close} onClick={onClose}>×</button>
+          </div>
+          <div className={styles.body}>
+            <div className={styles.detailHead}>
+              <span className={styles.avatar} style={{ background: remoteColorOf(occCur.name) }}>{occCur.name.slice(0, 1)}</span>
+              <div className={styles.detailTitle}>
+                <div className={styles.name}>{occCur.name}</div>
+                <div className={styles.detailSub}>{occCur.summary}</div>
+              </div>
+            </div>
+            <div className={styles.pills}>
+              {occCur.world ? <span className={styles.pill}>{occCur.world}</span> : null}
+              {(occCur.tags || []).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
+            </div>
+            {d ? (
+              <>
+                <div className={styles.block}>
+                  <div className={styles.label}>人设设定</div>
+                  <div className={styles.content}>{d.description || '（无）'}</div>
+                </div>
+                {d.personality ? (
+                  <div className={styles.block}>
+                    <div className={styles.label}>性格</div>
+                    <div className={styles.content}>{d.personality}</div>
+                  </div>
+                ) : null}
+                {d.scenario ? (
+                  <div className={styles.block}>
+                    <div className={styles.label}>场景</div>
+                    <div className={styles.content}>{d.scenario}</div>
+                  </div>
+                ) : null}
+                {d.first_mes ? (
+                  <div className={styles.block}>
+                    <div className={styles.label}>开场白</div>
+                    <div className={styles.content}>{d.first_mes}</div>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div className={styles.empty}>正在解析角色卡数据…</div>
+            )}
+            <div className={styles.block}>
+              <div className={styles.label}>作者与版权</div>
+              <div className={styles.content}>
+                <div>作者：{occCur.author || '佚名'}</div>
+                <div>许可：{occCur.license || 'CC BY-SA 4.0'}</div>
+              </div>
+            </div>
+          </div>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              disabled={added.has('occ:' + occCur.id)}
+              onClick={() => void addOccCard(occCur)}
+            >
+              {added.has('occ:' + occCur.id) ? '已添加' : '添加到我的角色'}
+            </button>
+          </div>
+        </div>
+      </div>,
+      document.body
+    )
   }
 
   if (cur) {
@@ -223,6 +380,22 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
             </button>
           ))}
         </div>
+        <div className={styles.sourceRow}>
+          <button
+            type="button"
+            className={source === 'own' ? `${styles.tag} ${styles.tagOn}` : styles.tag}
+            onClick={() => setSource('own')}
+          >
+            本站角色卡
+          </button>
+          <button
+            type="button"
+            className={source === 'occ' ? `${styles.tag} ${styles.tagOn}` : styles.tag}
+            onClick={() => setSource('occ')}
+          >
+            Open Character Cards
+          </button>
+        </div>
 
         {tab === 'recommend' ? (
           <div className={styles.list}>
@@ -255,7 +428,40 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           </div>
         ) : null}
 
-        {tab === 'cards' ? (
+        {tab === 'cards' && source === 'occ' ? (
+          <div className={styles.list}>
+            {occLoading ? <div className={styles.empty}>正在加载角色卡…</div> : null}
+            {occError ? (
+              <div className={styles.empty}>
+                加载失败：{occError}
+                <br />
+                <button type="button" className={styles.tag} onClick={() => window.location.reload()}>重新加载</button>
+              </div>
+            ) : null}
+            {!occLoading && !occError && occFiltered.length === 0 ? (
+              <div className={styles.empty}>没有找到匹配的角色</div>
+            ) : null}
+            {occFiltered.map((c) => (
+              <button key={c.id} type="button" className={styles.card} onClick={() => void openOccCard(c)}>
+                <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
+                <span className={styles.cardMain}>
+                  <span className={styles.cardTop}>
+                    <span className={styles.name}>{c.name}</span>
+                    {c.world ? <span className={styles.pill}>{c.world}</span> : null}
+                    {added.has('occ:' + c.id) ? <span className={styles.addedBadge}>已添加</span> : null}
+                  </span>
+                  <span className={styles.cardTag}>{c.summary}</span>
+                  <span className={styles.cardTags}>
+                    {(c.tags || []).slice(0, 4).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
+                  </span>
+                  <span className={styles.cardAuthor}>{c.author || '佚名'} · {c.license || 'CC BY-SA 4.0'}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {tab === 'cards' && source === 'own' ? (
           <>
             <div className={styles.filterRow}>
               {([['all', '全部'], ['f', '女性向'], ['m', '男性向']] as const).map(([k, label]) => (
