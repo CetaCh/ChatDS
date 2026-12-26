@@ -1,21 +1,22 @@
-version:1.0.1-rc3
-version:code:178
+version:Release 1.0.3
+version:code:186
 log_md:true
-dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.1-rc3/ChatDS-1.0.1-rc3.apk
-update_log:"# ChatDS 1.0.1-rc3 更新说明
+dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3/ChatDS-1.0.3.apk
+update_log:"# ChatDS Release 1.0.3 更新说明
 
-## 1.0.1-rc3 更新要点（1.0.1-rc2 → 1.0.1-rc3）
-
-### 修复
-- WebKit 版输入框无法弹出键盘
-- WebKit 版整页可拖动、手势失效
-- iOS 主屏幕图标黑边
-- 网页版上传失败显示完整错误原因
+## 修复
+- 修复图片/文件无法导入的问题（图片压缩、格式校验与查看）
+- 修复 Turbo 工具执行失败的问题（图片工具解析、系统工具权限）
+- 修复新建对话残留角色的问题（选择普通对话会清掉待选角色）
+- 修复 ＋ 菜单缺少动画、对齐错位的问题（改为输入框下方三张卡片）
+- 修复部分弹窗/提示/抽屉没有入场动画的问题
 
 ### 新增
-- WebKit 完整版检测与添加到主屏幕引导
-- Turbo 交互控件补全（滑块/下拉/评分等）
-- Turbo CSS 样式持久化
-- 震动反馈
-- 官网三个 Tab 下载站（介绍内嵌 README）
+- 全局应用日志：记录界面操作、工具调用（含结果与耗时）与 AI 请求
+- 设置 → 调试：日志按 界面/工具/AI 请求 分类，支持逐条或整体复制
+- 调试页工具测试（不调用 AI）：逐项测试全部 Turbo 工具，单次失败可标记，可复制本次测试日志
+- 添加附件支持拍照 / 相册 / 文件三种方式
+
+### 其他
+- AI 调用 stop 主动结束输出时不再弹出工具步骤标签，静默结束
 "

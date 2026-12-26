@@ -1,7 +1,7 @@
 # ChatDS
 
 ![Downloads](https://img.shields.io/github/downloads/CetaCh/ChatDS/total?style=flat-square)
-![Release](https://img.shields.io/badge/release-1.0.1--rc1-blue?style=flat-square)
+![Release](https://img.shields.io/badge/release-1.0.3-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-2ea043?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-blue?style=flat-square)
 
