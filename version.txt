@@ -1,22 +1,16 @@
-version:Release 1.0.3
-version:code:186
+version:Release 1.0.3.01
+version:code:187
 log_md:true
-dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3/ChatDS-1.0.3.apk
-update_log:"# ChatDS Release 1.0.3 更新说明
+dl_link:https://gh-proxy.com/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.01/ChatDS-Release-1.0.3.01.apk
+update_log:"# ChatDS Release 1.0.3.01 更新说明
+
+## 新增
+- 角色卡市场：通过 gh-proxy 获取官网角色卡，支持搜索/筛选/详情，一键添加到本地角色库
+- 新建 / 编辑角色改为全屏页面
 
 ## 修复
-- 修复图片/文件无法导入的问题（图片压缩、格式校验与查看）
-- 修复 Turbo 工具执行失败的问题（图片工具解析、系统工具权限）
-- 修复新建对话残留角色的问题（选择普通对话会清掉待选角色）
-- 修复 ＋ 菜单缺少动画、对齐错位的问题（改为输入框下方三张卡片）
-- 修复部分弹窗/提示/抽屉没有入场动画的问题
-
-### 新增
-- 全局应用日志：记录界面操作、工具调用（含结果与耗时）与 AI 请求
-- 设置 → 调试：日志按 界面/工具/AI 请求 分类，支持逐条或整体复制
-- 调试页工具测试（不调用 AI）：逐项测试全部 Turbo 工具，单次失败可标记，可复制本次测试日志
-- 添加附件支持拍照 / 相册 / 文件三种方式
-
-### 其他
-- AI 调用 stop 主动结束输出时不再弹出工具步骤标签，静默结束
+- 关于界面版本号显示不正确（会回退成构建默认版本）的问题
+- 由版本号错误导致的自动更新提示异常
+- 沉浸模式读不到当前角色状态（提示词已带上当前状态卡）
+- 剧情模式选项可重复点击导致重复请求
 "
