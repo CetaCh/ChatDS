@@ -307,6 +307,11 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .cards-embed{border-radius:var(--radius-card);overflow:hidden;border:1px solid var(--line);background:var(--bg-layer-2)}
 .cards-embed iframe{display:block;width:100%;height:calc(100vh - 147px);min-height:560px;border:0}
 @media (max-width:640px){.cards-embed iframe{min-height:520px}}
+
+/* WebKit 内测标签 */
+.beta-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;
+  background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);vertical-align:middle;}
+.btn-web.disabled{opacity:.5;pointer-events:none;cursor:default;}
 </style>
 </head>
 <body>
@@ -400,10 +405,10 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
           </div>
         </div>
         <div class="dl-method">
-          <b>方式 2：使用 WebKit 网页版</b>
-          <small>完整功能，支持 Safari 添加到主屏幕全屏、左侧边缘侧滑返回。</small>
+          <b>方式 2：使用 WebKit 网页版 <span class="beta-tag">内测中</span></b>
+          <small>完整功能，支持 Safari 添加到主屏幕全屏、左侧边缘侧滑返回。目前内测中，暂不对外开放入口。</small>
           <div class="row">
-            <a class="btn-web" href="webkitapp.html" id="webkitLink">打开 WebKit 版</a>
+            <span class="btn-web disabled" id="webkitLink" aria-disabled="true">内测中</span>
           </div>
         </div>
       </div>
@@ -985,20 +990,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     var box=document.getElementById('readmeBox'); if(box) box.innerHTML='<div class="log-empty">无法加载 README.md</div>';
   });
 
-  /* ---------- WebKit 入口设备检测 ---------- */
-  function isWebKitDevice(){
-    var ua = navigator.userAgent || '';
-    var apple = /iPhone|iPad|iPod/i.test(ua);
-    var safari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua);
-    var webkit = /AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR/i.test(ua);
-    return apple || safari || webkit;
-  }
-  var wl = document.getElementById('webkitLink');
-  if (wl) wl.addEventListener('click', function(e){
-    if (isWebKitDevice()) return;
-    e.preventDefault();
-    toast('当前设备不是 WebKit，不支持 WebKit 完整版，请使用通用网页版或下载 App');
-  });
+  /* ---------- WebKit 入口：内测中暂不开放（webkitapp.html 保留给内部测试） ---------- */
 })();
 </script>
 </body>
