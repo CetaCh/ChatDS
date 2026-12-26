@@ -29,8 +29,9 @@ import {
   takeCameraPhoto,
   writeFile,
 } from './turboSystem.js'
-import { runTurboEffect } from './turboRuntime.js'
+import { runTurboEffect, useTurboRuntime } from './turboRuntime.js'
 import { useChatStore } from './chat/store.js'
+import { logTool, logToolStart } from './debug/log.js'
 import type { ToolStep } from './chat/types.js'
 
 /** 一次工具执行的结果 */
@@ -50,9 +51,16 @@ const ALIASES: Record<string, TurboFeatureId> = {
   list: 'fileList',
   read: 'fileRead',
   write: 'fileWrite',
+  images: 'imageList',
+  image: 'imageRead',
+  imageview: 'imageShow',
   time: 'timeNow',
   location: 'locationRead',
   camera: 'camera',
+  device: 'deviceInfo',
+  deviceinfo: 'deviceInfo',
+  screen: 'screen',
+  battery: 'battery',
 }
 
 /** 把指令名归一为能力 id：repeat_100 → repeat / cssvar → cssVar */
@@ -72,8 +80,12 @@ const ASYNC_KINDS = new Set([
   'list',
   'read',
   'write',
+  'images',
+  'image',
+  'imageview',
   'camera',
   'memory',
+  'deviceInfo',
 ])
 
 const makeStep = (name: string, args: string, status: ToolStep['status'], result?: string): ToolStep => ({
@@ -161,7 +173,8 @@ const readAllSessionsJson = async (
  */
 export const executeDirective = async (
   name: string,
-  args: string
+  args: string,
+  options: { silent?: boolean } = {}
 ): Promise<ToolExecution | null> => {
   const id = toFeatureId(name)
   if (!id) return null
@@ -203,7 +216,15 @@ export const executeDirective = async (
         const text = await new Promise<string>((resolve, reject) => {
           requestTurboPermission('file', `读取文件：${args}`, async () => {
             try {
-              resolve(await readFile(args))
+              let out = await readFile(args)
+              // 原生端对二进制文件会返回 data:image/...;base64,... 形式的 data URL，
+              // 这种内容不适合直接塞给模型；只回传类型与大小，让 AI 知情并引导用户用更合适的方式。
+              if (/^data:([^;]+);base64,/.test(out)) {
+                const mime = /^data:([^;]+);base64,/.exec(out)?.[1] ?? 'application/octet-stream'
+                const bytes = Math.floor((out.length - out.indexOf(',') - 1) * 3 / 4)
+                out = `[二进制文件：${mime}，约 ${bytes} 字节；无法作为文本读取]`
+              }
+              resolve(out)
             } catch (e) {
               reject(e)
             }
@@ -236,6 +257,68 @@ export const executeDirective = async (
         })
         return { name, args, result: path, ok: true }
       }
+      case 'imageList': {
+        const text = await new Promise<string>((resolve, reject) => {
+          requestTurboPermission('file', `列出图片：${args || '下载目录'}`, async () => {
+            try {
+              const raw = await listDirectory(args)
+              // 只留图片文件，避免把整个目录（含非图片）都回传给模型
+              const items = JSON.parse(raw) as { name: string; dir: boolean; size: number }[]
+              const images = items.filter((f) => !f.dir && /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic)$/i.test(f.name))
+              resolve(JSON.stringify(images.map((f) => ({ name: f.name, size: f.size }))))
+            } catch (e) {
+              reject(e)
+            }
+          }, () => reject(new Error('用户拒绝了读取目录')))
+        })
+        return { name, args, result: text, ok: true }
+      }
+      case 'imageRead': {
+        const text = await new Promise<string>((resolve, reject) => {
+          requestTurboPermission('file', `读取图片信息：${args}`, async () => {
+            try {
+              const raw = await readFile(args)
+              if (/^data:([^;]+);base64,/.test(raw)) {
+                const mime = /^data:([^;]+);base64,/.exec(raw)?.[1] ?? 'image/*'
+                const b64 = raw.slice(raw.indexOf(',') + 1)
+                const bytes = Math.floor(b64.length * 3 / 4)
+                resolve(JSON.stringify({ path: args, mime, bytes }))
+              } else {
+                resolve('不是图片文件，或无法读取为图片')
+              }
+            } catch (e) {
+              reject(e)
+            }
+          }, () => reject(new Error('用户拒绝了读取图片')))
+        })
+        return { name, args, result: text, ok: true }
+      }
+      case 'imageShow': {
+        const text = await new Promise<string>((resolve, reject) => {
+          requestTurboPermission('file', `显示图片：${args}`, async () => {
+            try {
+              const dataUrl = await readFile(args)
+              if (/^data:image\//.test(dataUrl)) {
+                if (!options.silent) {
+                  useTurboRuntime.setState({
+                    dialog: {
+                      id: Date.now(),
+                      title: '图片',
+                      html: '<img src="' + dataUrl.replace(/"/g, '&quot;') + '" style="max-width:100%;height:auto;border-radius:12px" />',
+                    },
+                  })
+                }
+                resolve('已显示图片')
+              } else {
+                resolve('无法显示：不是图片文件')
+              }
+            } catch (e) {
+              reject(e)
+            }
+          }, () => reject(new Error('用户拒绝了显示图片')))
+        })
+        return { name, args, result: text, ok: true }
+      }
       case 'memory': {
         // 跨会话大记忆：弹窗同意（可选会话）后返回聊天记录 JSON（可能消耗较多 token）
         const rangeMatch = /(?:range|days)\s*=\s*(\d+)/i.exec(args)
@@ -254,6 +337,11 @@ export const executeDirective = async (
           })
         )
         return { name, args, result, ok: true }
+      }
+      case 'deviceInfo': {
+        // 设备控制信息：电量/分辨率/系统/CPU/GPU/内存，不弹窗直接读取
+        const { readDeviceInfo, formatDeviceInfo } = await import('./deviceControl.js')
+        return { name, args, result: formatDeviceInfo(readDeviceInfo()), ok: true }
       }
       default:
         break
@@ -298,13 +386,16 @@ export type TurboStepResult = {
  */
 export const performTurboStep = async (
   sessionId: string,
-  directives: { name: string; args: string }[]
+  directives: { name: string; args: string }[],
+  options: { silent?: boolean } = {}
 ): Promise<TurboStepResult> => {
   const effects: TurboEffect[] = []
   const feedback: string[] = []
   const steps: ToolStep[] = []
 
   for (const { name, args } of directives) {
+    const startedAt = Date.now()
+    logToolStart(name, args)
     try {
       const block: TurboDirectiveBlock = { raw: '', directives: [{ name, args }] }
       const { effects: effs, textReplacement } = executeTurboBlocks([block])
@@ -317,11 +408,12 @@ export const performTurboStep = async (
         const result = readCurrentTime()
         feedback.push(`${name} → ${result}`)
         steps.push(makeStep(name, args, 'done', result))
+        logTool(name, args, result, true, Date.now() - startedAt)
         continue
       }
       if (id === 'stop') {
-        // AI 主动结束本次输出：不再回传工具结果、不再续写
-        steps.push(makeStep(name, args, 'done', '已结束'))
+        // AI 主动结束本次输出：不再回传工具结果、不再续写；不生成工具步骤卡片，界面不弹任何提示
+        logTool(name, args, '已结束（不显示）', true, Date.now() - startedAt)
         return {
           effects,
           toolFeedback: '',
@@ -332,12 +424,14 @@ export const performTurboStep = async (
       // 系统类（位置/天气/文件/心率/摄像头）：需要真实结果回传给 AI；
       // 必须在界面类之前处理，否则会被当成交互效果只返回“已执行”
       if (ASYNC_KINDS.has(name) || (id && ASYNC_KINDS.has(id))) {
-        const res = await executeDirective(name, args)
+        const res = await executeDirective(name, args, options)
         if (res) {
           steps.push(makeStep(name, args, 'done', res.result))
           feedback.push(`${name} → ${res.result}`)
+          logTool(name, args, res.result, res.ok, Date.now() - startedAt)
         } else {
           steps.push(makeStep(name, args, 'done', '已处理'))
+          logTool(name, args, '已处理', true, Date.now() - startedAt)
         }
         continue
       }
@@ -346,22 +440,27 @@ export const performTurboStep = async (
         steps.push(makeStep(name, args, 'done', '已执行'))
         for (const e of effs) {
           effects.push(e)
-          runTurboEffect(sessionId, e)
+          // 调试工具测试（silent）：只执行效果、不回传到界面，避免弹窗/横幅一起冒出来
+          if (!options.silent) runTurboEffect(sessionId, e)
         }
         feedback.push(`${name} → 已执行`)
+        logTool(name, args, '已执行（界面效果）', true, Date.now() - startedAt)
         continue
       }
       // 其他工具
-      const res = await executeDirective(name, args)
+      const res = await executeDirective(name, args, options)
       if (res) {
         steps.push(makeStep(name, args, 'done', res.result))
         feedback.push(`${name} → ${res.result}`)
+        logTool(name, args, res.result, res.ok, Date.now() - startedAt)
       } else {
         steps.push(makeStep(name, args, 'done', '已处理'))
+        logTool(name, args, '已处理', true, Date.now() - startedAt)
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error)
       steps.push(makeStep(name, args, 'error', msg))
+      logTool(name, args, msg, false, Date.now() - startedAt)
       if (msg.includes('用户拒绝')) {
         // 用户未确认/拒绝：不把结果回传给 AI，也不继续下一步
         return {

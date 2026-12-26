@@ -7,6 +7,7 @@ import { watchSystemBarColor } from './services/skin.js'
 import { setupInsets } from './app/insets.js'
 import { installHapticFeedback } from './services/haptics.js'
 import { ensureKatex } from './services/markdown/katex.js'
+import 'weui/dist/style/weui.css'
 import './app/theme.css'
 import './app/global.css'
 

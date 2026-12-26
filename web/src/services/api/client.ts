@@ -1,4 +1,5 @@
 import { translate, type TranslationMessage } from '../../i18n/index.js'
+import { resizeUploadImage } from '../../utils/resizeUploadImage.js'
 import { readMessageEvent } from './parseEvent.js'
 import { useProviders, resolveBaseUrl, resolveApiKey } from '../providers/index.js'
 import { toOpenAIRequest, openAIToAnthropicEvents } from './openaiAdapter.js'
@@ -125,7 +126,7 @@ export const uploadFile = async (
   if (purpose) {
     form.append('purpose', purpose)
   }
-  form.append('file', file)
+  form.append('file', purpose === null ? await resizeUploadImage(file, signal) : file)
   const response = await request(`${chatBase()}/files`, {
     method: 'POST',
     headers: anthropicHeaders(apiKey, true),

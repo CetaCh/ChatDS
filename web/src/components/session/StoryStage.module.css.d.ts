@@ -1,0 +1,31 @@
+declare const styles: {
+  readonly "stage": string;
+  readonly "bg": string;
+  readonly "bgFallback": string;
+  readonly "scrim": string;
+  readonly "topBar": string;
+  readonly "topSpacer": string;
+  readonly "topBtn": string;
+  readonly "sprites": string;
+  readonly "sprite": string;
+  readonly "spriteRemove": string;
+  readonly "bottom": string;
+  readonly "dialog": string;
+  readonly "dialogText": string;
+  readonly "choices": string;
+  readonly "choice": string;
+  readonly "choiceAi": string;
+  readonly "custom": string;
+  readonly "input": string;
+  readonly "customSend": string;
+  readonly "customToggle": string;
+  readonly "immersive": string;
+  readonly "immersiveItem": string;
+  readonly "immersiveLabel": string;
+  readonly "thinking": string;
+  readonly "thinkingDot": string;
+  readonly "thinkingText": string;
+  readonly "choicesBusy": string;
+};
+
+export = styles;

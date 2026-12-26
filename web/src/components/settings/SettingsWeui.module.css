@@ -1,0 +1,4 @@
+/* WeUI 模式设置页：仅做容器间距，组件样式全部来自 weui 官方类名 */
+.weui {
+  padding-bottom: 8px;
+}

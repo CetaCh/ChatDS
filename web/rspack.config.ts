@@ -95,7 +95,9 @@ export const createConfig = ({
     new rspack.DefinePlugin({
       __API_ORIGIN__: JSON.stringify(apiOrigin),
       __DEBUG_LOG__: JSON.stringify(process.env.DEBUG_LOG === '1'),
-      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || '1.0.1-rc3'),
+      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || version),
+      // 内部测试版标记：只有 Snapshot 构建才启用 WeUI（仿V）等未公开功能
+      __INTERNAL_BUILD__: JSON.stringify(String(process.env.APP_VERSION || version).toLowerCase().startsWith('snapshot')),
       __APP_VERSION_CODE__: JSON.stringify(Number(process.env.APP_VERSION_CODE || 178)),
       __WEB_ONLY__: JSON.stringify(process.env.WEB_ONLY === '1'),
     }),

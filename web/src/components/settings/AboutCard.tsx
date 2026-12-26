@@ -7,6 +7,7 @@ import { showToast } from '../base/toastState.js'
 import { fetchLatestVersion, type VersionInfo } from '../../services/update/index.js'
 import { UpdateDialog } from '../update/UpdateDialog.js'
 import { IconChevronRightOutline14, IconCheckedOutline14, IconChangelogOutline16 } from '../base/icons.js'
+import { currentVersionCode, currentVersionName, isSnapshotName } from '../../services/version.js'
 import logoUrl from '../../assets/logo.png'
 import styles from './AboutCard.module.css'
 
@@ -15,23 +16,9 @@ declare const __APP_VERSION__: string
 declare const __APP_VERSION_CODE__: number
 
 const currentInfo = (): { version: string; code: number } => {
-  // 优先用原生返回的真实包信息，保证设置里显示的版本与安装包一致
-  try {
-    const raw = (window as unknown as { DSFC_NATIVE?: { info?: () => string } }).DSFC_NATIVE?.info?.()
-    if (raw) {
-      const o = JSON.parse(raw)
-      const code = parseInt(o.versionCode, 10)
-      if (Number.isFinite(code) && code > 0) {
-        return { version: String(o.version ?? '—'), code }
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-  return {
-    version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '—',
-    code: typeof __APP_VERSION_CODE__ === 'number' ? __APP_VERSION_CODE__ : 0,
-  }
+  const version = currentVersionName() || '—'
+  const code = currentVersionCode()
+  return { version, code }
 }
 
 /** 关于：分组卡片风格（与设置页其他页面一致） */
@@ -50,6 +37,11 @@ export const AboutCard = () => {
     setChecking(true)
     try {
       const info = await fetchLatestVersion()
+      // Snapshot 内部测试版：不与线上 Release 比较，只提示当前是内部测试版本
+      if (isSnapshotName(version)) {
+        showToast(t('aboutSnapshotInternal'))
+        return
+      }
       if (info.versionCode > code) {
         setLatest(info)
       } else {

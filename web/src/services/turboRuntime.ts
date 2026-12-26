@@ -8,6 +8,7 @@
 import { create } from 'zustand'
 import type { TurboEffect } from './turbo.js'
 import { haptic } from './haptics.js'
+import { readDeviceInfo, formatDeviceInfo, vibrateDevice } from './deviceControl.js'
 import {
   fetchWeather,
   listDirectory,
@@ -314,6 +315,57 @@ export const runTurboEffect = (sessionId: string, effect: TurboEffect) => {
         () => showTurboToast('已拒绝摄像头')
       )
       break
+    case 'imageList':
+      requestTurboPermission(
+        'file',
+        `列出图片：${effect.dir || '下载目录'}`,
+        async () => {
+          const raw = await listDirectory(effect.dir)
+          try {
+            const items = JSON.parse(raw) as { name: string; dir: boolean; size: number }[]
+            const names = items
+              .filter((f) => !f.dir && /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic)$/i.test(f.name))
+              .map((f) => f.name)
+            setTurboSystemResult(names.length ? names.join('\n') : '该目录没有图片')
+          } catch {
+            setTurboSystemResult(raw)
+          }
+        },
+        () => showTurboToast('已拒绝读取目录')
+      )
+      break
+    case 'imageRead':
+      requestTurboPermission(
+        'file',
+        `读取图片：${effect.path}`,
+        async () => {
+          const raw = await readFile(effect.path)
+          setTurboSystemResult(/^data:/.test(raw) ? '已读取图片（二进制内容不在这里展示）' : raw)
+        },
+        () => showTurboToast('已拒绝读取图片')
+      )
+      break
+    case 'imageShow':
+      requestTurboPermission(
+        'file',
+        `显示图片：${effect.path}`,
+        async () => {
+          const dataUrl = await readFile(effect.path)
+          if (/^data:image\//.test(dataUrl)) {
+            useTurboRuntime.setState({
+              dialog: {
+                id: Date.now(),
+                title: '图片',
+                html: '<img src="' + dataUrl.replace(/"/g, '&quot;') + '" style="max-width:100%;height:auto;border-radius:12px" />',
+              },
+            })
+          } else {
+            showTurboToast('不是图片文件')
+          }
+        },
+        () => showTurboToast('已拒绝显示图片')
+      )
+      break
     case 'heartRate':
       requestTurboPermission(
         'bluetooth',
@@ -326,8 +378,36 @@ export const runTurboEffect = (sessionId: string, effect: TurboEffect) => {
       )
       break
     case 'vibrate':
-      haptic('strong')
+      // 无弹窗：原生震动优先，网页回退 navigator.vibrate
+      vibrateDevice(effect.ms || 200)
       break
+    case 'screen': {
+      const info = readDeviceInfo()
+      showTurboToast(`屏幕：${info.screenWidth ?? '?'}×${info.screenHeight ?? '?'}`)
+      break
+    }
+    case 'deviceInfo':
+      showTurboToast(formatDeviceInfo(readDeviceInfo()))
+      break
+    case 'immersiveSet': {
+      // 沉浸卡片：AI 修改角色状态字段（异步导入避免与 store 的循环依赖）
+      void import('./chat/store.js').then((m) => {
+        for (const f of effect.fields) m.setImmersiveField(sessionId, f.label, f.value)
+      })
+      break
+    }
+    case 'story': {
+      void import('./chat/store.js').then((m) => {
+        if (effect.scene) m.setStoryScene(sessionId, effect.scene)
+        if (effect.choices?.length) {
+          m.setStoryChoices(
+            sessionId,
+            effect.choices.map((text, i) => ({ id: 'c' + i + '-' + Date.now().toString(36), text, source: 'ai' as const }))
+          )
+        }
+      })
+      break
+    }
     case 'particle':
       useTurboRuntime.setState((st) => ({
         particleTick: st.particleTick + 1,

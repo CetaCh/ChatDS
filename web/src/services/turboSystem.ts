@@ -29,12 +29,20 @@ type TurboSystemState = {
   pending: TurboPermissionRequest[]
   /** 最近一次结果提示 */
   result: string | null
+  /** 免确认模式：调试里的统一测试使用，跳过弹窗直接执行 */
+  bypassPermission: boolean
 }
 
 export const useTurboSystem = create<TurboSystemState>(() => ({
   pending: [],
   result: null,
+  bypassPermission: false,
 }))
+
+/** 打开/关闭免确认模式（仅调试用）；关闭时清空残留请求 */
+export const setTurboBypassPermission = (bypass: boolean) => {
+  useTurboSystem.setState({ bypassPermission: bypass, ...(bypass ? {} : { pending: [] }) })
+}
 
 let seq = 0
 
@@ -46,6 +54,15 @@ export const requestTurboPermission = (
   reject: () => void = () => {},
   choices?: TurboPermissionChoice[]
 ) => {
+  // 调试统一测试：免确认，直接执行
+  if (useTurboSystem.getState().bypassPermission) {
+    try {
+      void Promise.resolve(run(choices?.map((c) => c.id))).catch(() => {})
+    } catch {
+      /* ignore */
+    }
+    return
+  }
   seq += 1
   useTurboSystem.setState((state) => ({
     pending: [...state.pending, { id: seq, kind, detail, choices, run, reject }],

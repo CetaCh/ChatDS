@@ -1,0 +1,20 @@
+declare const styles: {
+  readonly "page": string;
+  readonly "header": string;
+  readonly "back": string;
+  readonly "editorTitle": string;
+  readonly "save": string;
+  readonly "body": string;
+  readonly "form": string;
+  readonly "editorActions": string;
+  readonly "shareBtn": string;
+  readonly "avatarRow": string;
+  readonly "avatarBig": string;
+  readonly "avatarBigFallback": string;
+  readonly "avatarActions": string;
+  readonly "field": string;
+  readonly "fieldLabel": string;
+  readonly "input": string;
+  readonly "textarea": string;
+};
+export = styles;

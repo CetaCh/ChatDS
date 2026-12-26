@@ -1,0 +1,41 @@
+.card {
+  margin: 0 12px 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 80%, transparent);
+  border: 1px solid var(--dsw-alias-border-l1);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-secondary);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.title {
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actionBtn {
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-brand-primary, #4d6bfe);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  padding: 2px 4px;
+}
+.actionBtn:disabled {
+  opacity: 0.4;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.item {
+  line-height: 1.6;
+}

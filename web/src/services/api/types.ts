@@ -177,6 +177,10 @@ export type CreateMessageRequest = {
   system: string
   messages: MessageParam[]
   thinking: { type: 'enabled' | 'disabled' }
+  /** 思考深度（OpenAI 兼容 reasoning_effort）；空表示不传 */
+  reasoning_effort?: 'low' | 'medium' | 'high'
+  /** 单步最大输出 token（Claude max_tokens / OpenAI max_tokens）；缺省不传 */
+  max_tokens?: number
   tools: (DeepseekWebSearchTool | DeepseekReadUrlTool)[]
   /** 官方内容安全参数：low = API 默认检查，high = 基础风控 */
   safety_check?: { level: 'low' | 'high' }

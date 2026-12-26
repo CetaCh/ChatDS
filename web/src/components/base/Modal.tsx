@@ -68,6 +68,7 @@ export const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-glass="modal"
       >
         <div className={styles.header}>
           <div id={titleId} className={styles.title}>

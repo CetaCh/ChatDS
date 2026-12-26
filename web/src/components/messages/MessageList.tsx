@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useIsMobile } from '../../app/viewport.js'
+import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import {
   buildMessageVersions,
   getVisibleMessages,
@@ -12,6 +12,7 @@ import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
 import type { Message } from '../../services/chat/types.js'
+import styles from './MessageList.module.css'
 
 /**
  * 会话共用可重试的附件上传失败入口，覆盖当前提问与历史消息中的附件。
@@ -27,11 +28,10 @@ const getUploadRetryId = (messages: Message[], streaming: boolean) => {
     ? last.id
     : null
 }
-import styles from './MessageList.module.css'
 
-/** 距底部小于该值时视为在底部，流式内容增长时跟随 */
-const STICKY_THRESHOLD = 40
 const EMPTY_VERSIONS: MessageVersions = { ids: [], index: -1 }
+/** 视口上下各多挂载这么多像素的消息，滚回来时即时可用。 */
+const VIRTUAL_BUFFER = 600
 
 export const MessageList = ({
   session,
@@ -42,11 +42,8 @@ export const MessageList = ({
   streaming: boolean
   footer: React.ReactNode
 }) => {
-  const isMobile = useIsMobile()
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
+  const virtuosoRef = useRef<VirtuosoHandle>(null)
   const stickyRef = useRef(true)
-  const scrollTopRef = useRef(0)
   const restoreScrollRef = useRef<{ messageId: string; top: number } | null>(null)
   const messages = getVisibleMessages(session)
   const [previousVersions, setPreviousVersions] = useState(() =>
@@ -60,44 +57,35 @@ export const MessageList = ({
     setPreviousVersions(versions)
   }
   const lastMessageId = messages.at(-1)?.id
+  const lastIndex = messages.length - 1
+
   const scrollToBottom = useCallback(() => {
-    const el = scrollRef.current
-    if (el && stickyRef.current) {
-      el.scrollTop = el.scrollHeight
-      scrollTopRef.current = el.scrollTop
+    if (stickyRef.current) {
+      virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
     }
   }, [])
 
-  // 内容、键盘和输入框高度变化时，继续遵循当前跟随状态。
+  // 切换会话时回到底部；版本切换后把选择器留在原位置。
   useLayoutEffect(() => {
-    const content = contentRef.current
-    const scroll = scrollRef.current
-    if (!content || !scroll) {
-      return
-    }
-    const observer = new ResizeObserver(scrollToBottom)
-    observer.observe(content)
-    observer.observe(scroll)
-    return () => observer.disconnect()
-  }, [isMobile, scrollToBottom])
+    stickyRef.current = true
+    virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.id])
 
-  // 切换版本后将选择器留在原位置，避免回答长短变化导致操作区跳出视口。
+  // 版本切换后把选择器留在原位置，避免回答长短变化导致操作区跳出视口。
   useLayoutEffect(() => {
     const anchor = restoreScrollRef.current
-    const scroll = scrollRef.current
-    if (anchor && scroll) {
-      const switcher = scroll.querySelector<HTMLElement>(
-        `[data-message-version="${CSS.escape(anchor.messageId)}"]`
-      )
-      if (switcher) {
-        scroll.scrollTop += switcher.getBoundingClientRect().top - anchor.top
-      }
+    if (anchor) {
       restoreScrollRef.current = null
+      const index = messages.findIndex((m) => m.id === anchor.messageId)
+      if (index >= 0) {
+        virtuosoRef.current?.scrollToIndex(index)
+      }
       return
     }
-    stickyRef.current = true
     scrollToBottom()
-  }, [session.id, lastMessageId, scrollToBottom])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastMessageId])
 
   useEffect(closeSearchPanel, [session.id, lastMessageId])
 
@@ -114,42 +102,31 @@ export const MessageList = ({
     [session.id, streaming]
   )
 
-  // 跨移动端断点时切换滚动层，并保持输入框及当前阅读位置。
-  useLayoutEffect(() => {
-    const el = scrollRef.current
-    if (!el) {
-      return
-    }
-    if (stickyRef.current) {
-      scrollToBottom()
-    } else {
-      el.scrollTop = scrollTopRef.current
-    }
-    const onScroll = () => {
-      const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < STICKY_THRESHOLD
-      // 仅在用户向上滚动时停止跟随底部，布局或内容增高时保持跟随状态。
-      if (nearBottom) {
-        stickyRef.current = true
-      } else if (el.scrollTop < scrollTopRef.current) {
-        stickyRef.current = false
-      }
-      scrollTopRef.current = el.scrollTop
-    }
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [isMobile, scrollToBottom])
-
-  const lastIndex = messages.length - 1
   const uploadRetryId = getUploadRetryId(messages, streaming)
+
   return (
     <ScrollToBottomContext.Provider value={scrollToBottom}>
-      <div ref={isMobile ? undefined : scrollRef} className={styles.container}>
-        <div ref={isMobile ? scrollRef : undefined} className={styles.scroll}>
-          <div ref={contentRef} className={styles.column} data-turbo-session={session.id}>
-            {messages.map((message, index) =>
-              message.role === 'user' ? (
+      <div className={styles.container}>
+        <Virtuoso
+          ref={virtuosoRef}
+          className={styles.list}
+          data={messages}
+          computeItemKey={(_index, message) => message.id}
+          increaseViewportBy={{ top: VIRTUAL_BUFFER, bottom: VIRTUAL_BUFFER }}
+          followOutput={(isAtBottom) => (isAtBottom ? 'auto' : false)}
+          atBottomStateChange={(atBottom) => {
+            // 用户向上翻看历史时停止跟随；回到底部时恢复。
+            if (atBottom) {
+              stickyRef.current = true
+            } else {
+              stickyRef.current = false
+            }
+          }}
+          atBottomThreshold={40}
+          itemContent={(index, message) => (
+            <div className={styles.column} data-turbo-session={session.id}>
+              {message.role === 'user' ? (
                 <UserMessage
-                  key={message.id}
                   sessionId={session.id}
                   message={message}
                   retryUploadId={uploadRetryId}
@@ -161,7 +138,6 @@ export const MessageList = ({
                 />
               ) : (
                 <AssistantMessage
-                  key={message.id}
                   sessionId={session.id}
                   message={message}
                   isLast={index === lastIndex}
@@ -170,10 +146,14 @@ export const MessageList = ({
                   versions={versions.get(message.id) ?? EMPTY_VERSIONS}
                   onSelectVersion={selectVersion}
                 />
-              )
-            )}
-          </div>
-        </div>
+              )}
+            </div>
+          )}
+          components={{
+            // 底部留白：滚动内容末尾的空占位（24px，与原来的 column padding-bottom 一致）
+            Footer: () => <div className={styles.column} style={{ height: 24 }} />,
+          }}
+        />
         {footer}
       </div>
     </ScrollToBottomContext.Provider>

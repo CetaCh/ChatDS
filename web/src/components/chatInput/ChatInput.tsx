@@ -9,6 +9,9 @@ import {
   IconMicOutline16,
   IconKeyboardOutline16,
   IconPlusOutline16,
+  IconCameraOutline20,
+  IconGalleryOutline20,
+  IconFileOutline20,
 } from '../base/icons.js'
 import { setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
@@ -61,15 +64,44 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const isMobile = useIsMobile()
   const asrDisabled = useProviders((st) => st.asr.kind === 'disabled')
   const search = useSettings((state) => state.search)
+  const weuiMode = useSettings((state) => state.glassEnabled)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
   const [holdMode, setHoldMode] = useState(false)
   const [holding, setHolding] = useState(false)
+  const [attachMenu, setAttachMenu] = useState(false)
+  const cameraInputRef = useRef<HTMLInputElement>(null)
+  const galleryInputRef = useRef<HTMLInputElement>(null)
   const holdModeRef = useRef(false)
   holdModeRef.current = holdMode
   // 默认使用文字输入；按住说话由用户手动切换
 
+  // 附件菜单：点击外部或按 Esc 关闭
+  useEffect(() => {
+    if (!attachMenu) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAttachMenu(false)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      // 菜单自身、＋ 按钮、三个隐藏 input 都在 .wrapper 里；点在别处就收起
+      if (!wrapperRef.current?.contains(target) && !attachMenuRef.current?.contains(target)) setAttachMenu(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('pointerdown', onPointerDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('pointerdown', onPointerDown, true)
+    }
+  }, [attachMenu])
+  // 发送后收起菜单
+  useEffect(() => {
+    if (streaming) setAttachMenu(false)
+  }, [streaming])
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const attachMenuRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const toggles = togglesRef.current
     if (!toggles) {
@@ -172,7 +204,9 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   }
 
   return (
+    <>
     <div
+      ref={wrapperRef}
       className={clsx(styles.wrapper, sessionId === null ? styles.home : styles.session, holding && styles.holding)}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -209,6 +243,21 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           />
           )}
         </div>
+      ) : null}
+      {weuiMode ? (
+        <IconButton
+          size="m"
+          tone="primary"
+          icon={<IconMicOutline16 />}
+          tooltip={t('voiceHoldToTalk')}
+          onClick={() => {
+            if (isWebOnlyRuntime()) {
+              showAppOnlyToast()
+              return
+            }
+            setHoldMode(true)
+          }}
+        />
       ) : null}
       <div className={styles.textareaWrapper} style={isMobile && holdMode ? { display: 'none' } : undefined}>
         <textarea
@@ -257,7 +306,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         </div>
       </div>
       <div className={styles.functionRow}>
-        {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
+        {/* 深度思考 / 智能搜索开关（仿V模式收进 ＋ 菜单） */}
+        {!weuiMode ? (
         <div ref={togglesRef} className={styles.toggles}>
           <Tooltip content={t('deactivatedThinkTooltip')}>
             <button
@@ -284,8 +334,9 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             </button>
           </Tooltip>
         </div>
+        ) : null}
         <div className={styles.right}>
-          {isMobile && !holdMode && !asrDisabled ? (
+          {isMobile && !holdMode && !asrDisabled && !weuiMode ? (
             <IconButton
               size="m"
               tone="primary"
@@ -322,15 +373,17 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           <IconButton
             size="m"
             tone="primary"
-            icon={isMobile && holdMode ? <IconPlusOutline16 /> : <IconPaperclipOutline16 />}
+            className={clsx(attachMenu && styles.plusOpen)}
+            icon={<IconPlusOutline16 />}
             tooltip={t('uploadFile')}
+            aria-expanded={attachMenu}
             disabled={importingHistory}
             onClick={() => {
               if (isWebOnlyRuntime()) {
                 showAppOnlyToast()
                 return
               }
-              ensureApiKey() && fileInputRef.current?.click()
+              if (ensureApiKey()) setAttachMenu((v) => !v)
             }}
           />
           {isMobile && holdMode ? (
@@ -351,8 +404,34 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             onChange={(event) => {
               acceptFiles(Array.from(event.target.files ?? []))
               event.target.value = ''
+              setAttachMenu(false)
             }}
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            hidden
+            accept="image/*"
+            capture="environment"
+            onChange={(event) => {
+              acceptFiles(Array.from(event.target.files ?? []))
+              event.target.value = ''
+              setAttachMenu(false)
+            }}
+          />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            hidden
+            multiple
+            accept="image/*"
+            onChange={(event) => {
+              acceptFiles(Array.from(event.target.files ?? []))
+              event.target.value = ''
+              setAttachMenu(false)
+            }}
+          />
+
           {!holdMode && (streaming && sessionId ? (
             <button
               type="button"
@@ -380,5 +459,42 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       </div>
       {dragging ? <DragMask /> : null}
     </div>
+    {attachMenu ? (
+      <div ref={attachMenuRef} className={clsx(styles.attachMenu, weuiMode && styles.attachMenuWeui)}>
+        {weuiMode ? (
+          <>
+            <button
+              type="button"
+              className={clsx(styles.attachItem, thinking && styles.attachItemOn)}
+              onClick={() => setThinking(!thinking)}
+            >
+              <IconThinkOutline14 />
+              <span>{t('thinkingSwitch')}</span>
+            </button>
+            <button
+              type="button"
+              className={clsx(styles.attachItem, search && styles.attachItemOn)}
+              onClick={() => setSearch(!search)}
+            >
+              <IconGlobeLanguageOutline14 />
+              <span>{t('search')}</span>
+            </button>
+          </>
+        ) : null}
+        <button type="button" className={styles.attachItem} onClick={() => cameraInputRef.current?.click()}>
+          <IconCameraOutline20 />
+          <span>{t('attachCamera')}</span>
+        </button>
+        <button type="button" className={styles.attachItem} onClick={() => galleryInputRef.current?.click()}>
+          <IconGalleryOutline20 />
+          <span>{t('attachGallery')}</span>
+        </button>
+        <button type="button" className={styles.attachItem} onClick={() => fileInputRef.current?.click()}>
+          <IconFileOutline20 />
+          <span>{t('attachFile')}</span>
+        </button>
+      </div>
+    ) : null}
+  </>
   )
 }

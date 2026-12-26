@@ -31,8 +31,11 @@ import { PersonalizeSetting } from './PersonalizeSetting.js'
 import { TurboSetting } from './TurboSetting.js'
 import { HealthPage } from './HealthPage.js'
 import { ContextLimitPage } from './ContextLimitPage.js'
+import { TokenControlPage } from './TokenControlPage.js'
+import { SettingsWeui } from './SettingsWeui.js'
 import { AddToHomePage } from './AddToHomePage.js'
 import { HelpPage } from './HelpPage.js'
+import { DebugPage } from './DebugPage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -48,6 +51,7 @@ import {
   setThemePreference,
   FONT_SCALES,
   setTtsVoice,
+  setGlassEnabled,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -65,7 +69,7 @@ import { setImportProgress } from '../import/importState.js'
 import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'addhome' | 'help'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug'
 
 const SUB_TITLE_KEYS = {
   help: 'helpTitle',
@@ -81,6 +85,8 @@ const SUB_TITLE_KEYS = {
   turbo: 'setTurboTitle',
   health: 'setHealthTitle',
   context: 'setContextTitle',
+  token: 'setTokenTitle',
+  debug: 'setDebugTitle',
 } as const
 
 const RowButton = ({
@@ -162,6 +168,7 @@ const SettingsPage = () => {
   const theme = useSettings((s) => s.themePreference)
   const locale = useSettings((s) => s.locale)
   const ttsVoice = useSettings((s) => s.ttsVoice)
+  const glassEnabled = useSettings((s) => s.glassEnabled)
   const themeLabel = theme === 'dark' ? t('setThemeDark') : theme === 'light' ? t('setThemeLight') : t('setThemeSystem')
   const localeLabel = locale === 'zh-CN' ? t('setLangZh') : t('setLangEn')
   const voiceLabel = TTS_VOICES.find((v) => v.id === ttsVoice)?.name ?? ttsVoice
@@ -211,17 +218,31 @@ const SettingsPage = () => {
       </div>
       <div className={clsx(styles.body, sub === 'turbo' && 'settings-sub-dark', sub ? styles.bodyForward : styles.bodyBack)} key={sub ?? 'root'}>
         {sub === null ? (
-          <MainList
-            theme={theme}
-            locale={locale}
-            voiceLabel={voiceLabel}
-            ttsVoice={ttsVoice}
-            onOpen={setSub}
-            onClose={close}
-            setTheme={setThemePreference}
-            setLocale={setLocale}
-            setVoice={setTtsVoice}
-          />
+          glassEnabled ? (
+            <SettingsWeui
+              theme={theme}
+              locale={locale}
+              voiceLabel={voiceLabel}
+              ttsVoice={ttsVoice}
+              onOpen={setSub}
+              onClose={close}
+              setTheme={setThemePreference}
+              setLocale={setLocale}
+              setVoice={setTtsVoice}
+            />
+          ) : (
+            <MainList
+              theme={theme}
+              locale={locale}
+              voiceLabel={voiceLabel}
+              ttsVoice={ttsVoice}
+              onOpen={setSub}
+              onClose={close}
+              setTheme={setThemePreference}
+              setLocale={setLocale}
+              setVoice={setTtsVoice}
+            />
+          )
         ) : sub === 'providers' ? (
           <ProvidersSub onBack={() => setSub(null)} />
         ) : sub === 'raw' ? (
@@ -247,6 +268,14 @@ const SettingsPage = () => {
         ) : sub === 'context' ? (
           <div className={styles.sub}>
             <ContextLimitPage />
+          </div>
+        ) : sub === 'token' ? (
+          <div className={styles.sub}>
+            <TokenControlPage />
+          </div>
+        ) : sub === 'debug' ? (
+          <div className={styles.sub}>
+            <DebugPage />
           </div>
         ) : sub === 'help' ? (
           <HelpPage onBack={() => setSub(null)} />
@@ -299,6 +328,7 @@ const MainList = ({
   const q = query.trim().toLowerCase()
   const match = (text: string) => !q || text.toLowerCase().includes(q)
   const fontScale = useSettings((st) => st.fontScale)
+  const glassEnabled = useSettings((st) => st.glassEnabled)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -316,7 +346,7 @@ const MainList = ({
       {!q || match(t('setProvidersTitle')) || match(t('setRawTitle')) || match(t('setModerationTitle')) ? (
         <>
           <div className={styles.groupTitle}>{t('setGroupModel')}</div>
-          <div className={styles.card}>
+          <div className={styles.card} data-glass="card">
             {match(t('setProvidersTitle')) ? (
               <RowButton
                 icon={<IconLinkOutline16 />}
@@ -338,7 +368,7 @@ const MainList = ({
       {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupUi')}</div>
-      <div className={styles.card}>
+      <div className={styles.card} data-glass="card">
         <div className={styles.cellCol}>
           <span className={styles.cellIcon} aria-hidden="true"><IconGlobeLanguageOutline14 /></span>
           <span className={styles.cellLabel}>{t('setLabelLanguage')}</span>
@@ -392,6 +422,34 @@ const MainList = ({
             onClick={() => onOpen('context')}
           />
         ) : null}
+        {match(t('setTokenTitle')) ? (
+          <RowButton
+            icon={<IconSettingsOutline16 />}
+            title={t('setTokenTitle')}
+            onClick={() => onOpen('token')}
+          />
+        ) : null}
+        {match(t('setLabelGlass')) && __INTERNAL_BUILD__ && !isWebOnlyRuntime() ? (
+          <button
+            type="button"
+            className={styles.row}
+            onClick={() => {
+              haptic('click')
+              setGlassEnabled(!useSettings.getState().glassEnabled)
+            }}
+          >
+            <span className={styles.rowIcon}>
+              <IconDarkOutline16 />
+            </span>
+            <span className={styles.rowTitle}>{t('setLabelGlass')}</span>
+            <span className={styles.rowValue}>
+              {glassEnabled ? t('setGlassOn') : t('setGlassOff')}
+            </span>
+            <span className={styles.rowChev}>
+              <IconChevronRightOutline14 />
+            </span>
+          </button>
+        ) : null}
       </div>
       </>
       )}
@@ -399,7 +457,7 @@ const MainList = ({
       {(!q || match(t('setGroupVoice')) || match(t('setLabelVoice'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupVoice')}</div>
-      <div className={styles.card}>
+      <div className={styles.card} data-glass="card">
         <button
           type="button"
           className={styles.row}
@@ -425,10 +483,10 @@ const MainList = ({
       </>
       )}
 
-      {(!q || match(t('setGroupData')) || match(t('setDataTitle')) || match(t('setRolesGroups')) || match(t('setAboutTitle'))) && (
+      {(!q || match(t('setGroupData')) || match(t('setDataTitle')) || match(t('setRolesGroups')) || match(t('setAboutTitle')) || match(t('setDebugTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupData')}</div>
-      <div className={styles.card}>
+      <div className={styles.card} data-glass="card">
         {match(t('setDataTitle')) ? (
           <RowButton
             icon={<IconStorageOutline16 />}
@@ -441,6 +499,14 @@ const MainList = ({
         ) : null}
         {match(t('addToHomeTitle')) && __WEB_ONLY__ && getWebEntry() === 'webkitapp' ? (
           <RowButton icon={<IconSettingsOutline16 />} title={t('addToHomeTitle')} onClick={() => onOpen('addhome')} />
+        ) : null}
+        {match(t('setDebugTitle')) ? (
+          <RowButton
+            icon={<IconSettingsOutline16 />}
+            title={t('setDebugTitle')}
+            value={t('setDebugLog')}
+            onClick={() => onOpen('debug')}
+          />
         ) : null}
         {match(t('helpTitle')) ? (
           <RowButton icon={<IconSettingsOutline16 />} title={t('helpTitle')} onClick={() => onOpen('help')} />
@@ -480,7 +546,7 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
       {advanced ? null : (
         <>
           <div className={styles.groupTitle}>{t('setLabelAccount')}</div>
-          <div className={styles.card}>
+          <div className={styles.card} data-glass="card">
             <ApiKeyField editor={apiKeyEditor} />
           </div>
         </>
@@ -488,7 +554,7 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
       <div className={styles.groupTitle}>{t('setLabelProviders')}</div>
       <ProviderPanel />
       <div className={styles.groupTitle}>{t('setLabelLocationDevice')}</div>
-      <div className={styles.card}>
+      <div className={styles.card} data-glass="card">
         <LocationSetting />
         <DeviceTypeSetting />
       </div>
@@ -647,7 +713,7 @@ const DataSub = () => {
       <div className={styles.groupTitle}>{t('setLabelUsage')}</div>
       <StoragePanel />
       <div className={styles.groupTitle}>{t('setLabelData')}</div>
-      <div className={styles.card}>
+      <div className={styles.card} data-glass="card">
         <RowButton
           icon={<IconUploadOutline14 />}
           title={t('historyImport')}

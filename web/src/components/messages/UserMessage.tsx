@@ -71,7 +71,7 @@ export const UserMessage = memo(function UserMessage({
   }
 
   return (
-    <div className={clsx(styles.container, isFirst && styles.isFirst)}>
+    <div className={clsx(styles.container, isFirst && styles.isFirst)} data-msg="user">
       {isRoleChat ? (
         <div className={styles.mlAvatarCol} data-ml-avatar="user">
           {me.avatar ? (

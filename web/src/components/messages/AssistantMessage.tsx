@@ -1,7 +1,7 @@
 import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
-import { memo } from 'react'
-import { IconRefreshOutline16, IconWarningOutline16 } from '../base/icons.js'
+import { memo, useState } from 'react'
+import { IconRefreshOutline16, IconWarningOutline16, IconShareOutline16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
 import { continueReply, regenerateReply, useChatStore } from '../../services/chat/store.js'
@@ -16,6 +16,7 @@ import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js
 import { ReadAloudButton } from './ReadAloudButton.js'
 import { useProviders } from '../../services/providers/index.js'
 import { CopyButton } from './CopyButton.js'
+import { ShareChatModal } from './ShareChatModal.js'
 import { ReplyArea } from './ReplyArea.js'
 import { useReplyView } from './useReplyView.js'
 import { parseTurboResponse, type TurboFeatureId } from '../../services/turbo.js'
@@ -88,10 +89,11 @@ export const AssistantMessage = memo(function AssistantMessage({
   const turboText = turboParsed?.cleanText ?? answer?.markdown ?? ''
   const summaryEntry = `${message.id}-summary`
   const speaker = speakerOf(sessionId, message)
+  const [shareOpen, setShareOpen] = useState(false)
   // 只有群组对话才显示名字，单角色对话只显示头像
   const isGroupChat = getSessionRole(sessionId)?.kind === 'group'
   return (
-    <div className={styles.message}>
+    <div className={styles.message} data-msg="assistant">
       {speaker ? (
         <div className={styles.speaker}>
           {speaker.avatar ? (
@@ -102,30 +104,62 @@ export const AssistantMessage = memo(function AssistantMessage({
           {isGroupChat ? <span className={styles.speakerName}>{speaker.name}</span> : null}
         </div>
       ) : null}
-      {refused ? null : (
-        <ReplyArea
-          message={message}
-          view={view}
-          streaming={streaming}
-          hasResponse={!!responseText}
-        />
-      )}
-      {answer ? (
-        <div
-          className={clsx(
-            'ds-assistant-message-main-content',
-            streaming && 'ds-streaming-text'
-          )}
-        >
-          <Markdown
-            content={turboOn ? turboText : answer.markdown}
-            loading={streaming}
-            cacheKey={message.id}
-            disableLink={false}
-            sources={view.sources}
-          />
-        </div>
-      ) : null}
+      {(() => {
+        const weui = useSettings.getState().glassEnabled
+        if (weui) {
+          // 仿V模式：思考（小灰字）+ 正文都在同一个气泡里
+          return (
+            <div className={clsx('ds-assistant-message-main-content', streaming && 'ds-streaming-text')}>
+              {refused ? null : (
+                <ReplyArea
+                  message={message}
+                  view={view}
+                  streaming={streaming}
+                  hasResponse={!!responseText}
+                  weuiInline
+                />
+              )}
+              {answer ? (
+                <Markdown
+                  content={turboOn ? turboText : answer.markdown}
+                  loading={streaming}
+                  cacheKey={message.id}
+                  disableLink={false}
+                  sources={view.sources}
+                />
+              ) : null}
+            </div>
+          )
+        }
+        return (
+          <>
+            {refused ? null : (
+              <ReplyArea
+                message={message}
+                view={view}
+                streaming={streaming}
+                hasResponse={!!responseText}
+              />
+            )}
+            {answer ? (
+              <div
+                className={clsx(
+                  'ds-assistant-message-main-content',
+                  streaming && 'ds-streaming-text'
+                )}
+              >
+                <Markdown
+                  content={turboOn ? turboText : answer.markdown}
+                  loading={streaming}
+                  cacheKey={message.id}
+                  disableLink={false}
+                  sources={view.sources}
+                />
+              </div>
+            ) : null}
+          </>
+        )
+      })()}
       {waiting ? (
         <div className={styles.waiting}>
           {[0, 1, 2].map((index) => (
@@ -193,6 +227,12 @@ export const AssistantMessage = memo(function AssistantMessage({
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
             {copyText ? <CopyButton text={copyText} /> : null}
+            <IconButton
+              icon={<IconShareOutline16 />}
+              tooltip={t('shareChat')}
+              tooltipPlacement="bottom"
+              onClick={() => setShareOpen(true)}
+            />
             {responseText && !refused ? (
               <TtsGate messageId={message.id} text={responseText} />
             ) : null}
@@ -223,6 +263,9 @@ export const AssistantMessage = memo(function AssistantMessage({
           ) : null}
         </div>
       )}
+      {shareOpen ? (
+        <ShareChatModal sessionId={sessionId} onClose={() => setShareOpen(false)} />
+      ) : null}
     </div>
   )
 })

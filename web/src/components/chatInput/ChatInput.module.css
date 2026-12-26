@@ -1,6 +1,7 @@
 .wrapper {
   --line-height: 24px;
   --input-padding-top: 12px;
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -349,4 +350,105 @@
 .holding {
   opacity: 0;
   pointer-events: none;
+}
+
+/* ＋ 按钮展开时旋转 45° 变成 × */
+.plusOpen {
+  transform: rotate(45deg);
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ＋ 附件菜单：输入框下方三张等宽大卡片（拍照 / 相册 / 文件） */
+.attachMenu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 0 0;
+  width: 100%;
+  box-sizing: border-box;
+  animation: attachMenuIn 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+@keyframes attachMenuIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.attachItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 78px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ds-ease-in-out), transform 0.14s var(--ds-ease-in-out);
+  animation: attachItemIn 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+.attachItem:nth-child(1) { animation-delay: 0.02s; }
+.attachItem:nth-child(2) { animation-delay: 0.05s; }
+.attachItem:nth-child(3) { animation-delay: 0.08s; }
+.attachItem:nth-child(4) { animation-delay: 0.11s; }
+.attachItem:nth-child(5) { animation-delay: 0.14s; }
+@keyframes attachItemIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.attachItem:active {
+  background: var(--dsw-alias-interactive-bg-hover);
+  transform: scale(0.97);
+}
+.attachItem svg { width: 24px; height: 24px; color: var(--dsw-alias-label-primary); }
+
+/* ===== 仿V（WeUI）模式输入区 ===== */
+.attachMenuWeui {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 4px 4px;
+  background: transparent;
+}
+.attachMenuWeui .attachItem {
+  height: 64px;
+  padding: 8px 2px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  gap: 6px;
+}
+.attachMenuWeui .attachItem svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* WeUI 菜单选中项：微信绿 */
+.attachMenuWeui .attachItemOn {
+  color: #07c160;
+}
+.attachMenuWeui .attachItemOn svg {
+  color: #07c160;
+}
+.attachMenuWeui .attachItem:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.attachMenuWeui .attachItem:active {
+  background: var(--dsw-alias-interactive-bg-active);
+  transform: scale(0.96);
+}
+
+/* ===== 仿V模式：菜单打开时从输入区下方上下张开（展开动画） ===== */
+.attachMenuWeui {
+  transform-origin: top center;
+  overflow: hidden;
+  animation: attachMenuWeuiIn 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+@keyframes attachMenuWeuiIn {
+  from { max-height: 0; opacity: 0; }
+  to { max-height: 120px; opacity: 1; }
 }

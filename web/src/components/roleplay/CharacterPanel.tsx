@@ -9,6 +9,7 @@ import {
 } from '../../services/roleplay/store.js'
 import type { Character } from '../../services/roleplay/types.js'
 import { CharacterEditor, blankCharacter, Field } from './CharacterEditor.js'
+import { RemoteCardsSheet } from './RemoteCardsSheet.js'
 import styles from './CharacterPanel.module.css'
 
 /** 角色卡管理：列表 / 编辑 / 分享 / 导入，以及群组 */
@@ -17,6 +18,7 @@ export const CharacterPanel = () => {
   const groups = useGroups((s) => s.list)
   const [editing, setEditing] = useState<Character | null>(null)
   const [tab, setTab] = useState<'chars' | 'groups'>('chars')
+  const [remoteOpen, setRemoteOpen] = useState(false)
 
   const me = useMyPersona((st) => st.me)
   const meFileRef = useRef<HTMLInputElement>(null)
@@ -82,6 +84,9 @@ export const CharacterPanel = () => {
             <Button variant="primary" size="m" onClick={() => setEditing(blankCharacter())}>
               新建角色
             </Button>
+            <Button variant="outlined" size="m" onClick={() => setRemoteOpen(true)}>
+              角色卡市场
+            </Button>
             <ImportButton />
           </div>
           {chars.length === 0 ? (
@@ -118,6 +123,7 @@ export const CharacterPanel = () => {
           onSaved={() => setEditing(null)}
         />
       ) : null}
+      {remoteOpen ? <RemoteCardsSheet onClose={() => setRemoteOpen(false)} /> : null}
     </div>
   )
 }

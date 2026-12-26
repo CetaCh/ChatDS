@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
 import { showToast } from '../base/toastState.js'
+import { pushBack } from '../../app/backStack.js'
 import { saveCharacter, deleteCharacter, buildShareText } from '../../services/roleplay/store.js'
 import type { Character } from '../../services/roleplay/types.js'
-import styles from './CharacterPanel.module.css'
+import styles from './CharacterEditor.module.css'
 
 /** 角色编辑弹层 */
 export const CharacterEditor = ({
@@ -17,6 +19,10 @@ export const CharacterEditor = ({
   const t = useTranslate()
   const [draft, setDraft] = useState<Character>(value)
   const fileRef = useRef<HTMLInputElement>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => pushBack(() => onCloseRef.current()), [])
   const set = <K extends keyof Character>(k: K, v: Character[K]) =>
     setDraft((d) => ({ ...d, [k]: v }))
 
@@ -27,10 +33,27 @@ export const CharacterEditor = ({
     reader.readAsDataURL(file)
   }
 
-  return (
-    <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.editor}>
+  return createPortal(
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <button type="button" className={styles.back} onClick={onClose} aria-label={t('cancel')}>‹</button>
         <div className={styles.editorTitle}>{value.id ? '编辑角色' : '新建角色'}</div>
+        <button
+          type="button"
+          className={styles.save}
+          onClick={() => {
+            if (!draft.name.trim()) {
+              showToast(t('toastCharNameEmpty'))
+              return
+            }
+            const saved = saveCharacter(draft)
+            onSaved(saved)
+          }}
+        >
+          保存
+        </button>
+      </div>
+      <div className={styles.body}>
         <div className={styles.form}>
           <div className={styles.avatarRow}>
             {draft.avatar ? (
@@ -91,7 +114,6 @@ export const CharacterEditor = ({
               placeholder="写在这里的设定，每一轮对话都会带上" />
           </Field>
         </div>
-
         <div className={styles.editorActions}>
           {value.id ? (
             <Button variant="dangerOutlined" size="m"
@@ -99,18 +121,6 @@ export const CharacterEditor = ({
               删除
             </Button>
           ) : null}
-          <Button variant="outlined" size="m" onClick={onClose}>取消</Button>
-          <Button
-            variant="primary"
-            size="m"
-            onClick={() => {
-              if (!draft.name.trim()) { showToast(t('toastCharNameEmpty')); return }
-              const saved = saveCharacter(draft)
-              onSaved(saved)
-            }}
-          >
-            保存
-          </Button>
         </div>
 
         {value.id ? (
@@ -132,7 +142,8 @@ export const CharacterEditor = ({
           </Button>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 

@@ -14,6 +14,7 @@ import {
   IconSearchWarningOutline16,
   IconThinkOutline16,
 } from '../base/icons.js'
+import { useSettings } from '../../services/settings.js'
 import type { AssistantMessage } from '../../services/chat/types.js'
 import {
   getAreaTitle,
@@ -58,16 +59,30 @@ export const ReplyArea = memo(function ReplyArea({
   view,
   streaming,
   hasResponse,
+  weuiInline,
 }: {
   message: AssistantMessage
   view: ReplyView
   streaming: boolean
   hasResponse: boolean
+  /** 仿V模式：在气泡内显示成小灰字标题 + 思考内容 */
+  weuiInline?: boolean
 }) {
   useTranslate()
-  const [open, setOpen] = useState(true)
+  const weui = useSettings((s) => s.glassEnabled)
+  // 仿V（WeUI）模式：已完成的消息默认收起思考过程；普通模式默认展开
+  const [open, setOpen] = useState(!(weui && !streaming))
   const titleActive = streaming && !hasResponse
   useTicker(titleActive, 1000)
+  // 仿V模式：思考完毕（流结束）时自动收起（带过渡动画）
+  const [wasStreaming, setWasStreaming] = useState(streaming)
+  if (wasStreaming && !streaming) {
+    setWasStreaming(false)
+    if (weui) setOpen(false)
+  } else if (streaming && !wasStreaming) {
+    setWasStreaming(true)
+    if (weui) setOpen(true)
+  }
   if (view.steps.length === 0 && !(message.thinking && streaming)) {
     return null
   }
@@ -75,6 +90,44 @@ export const ReplyArea = memo(function ReplyArea({
   const thinking = message.thinking ?? view.steps.some((step) => step.type === 'thinking')
   const title = thinking ? getAreaTitle(view, streaming, Date.now(), hasResponse) : null
   const stopped = !streaming && !hasResponse
+  if (weuiInline) {
+    // 仿V模式：思考内容放在气泡里（小灰字标题 + 内容）；思考完毕默认收起，点标题可展开
+    if (!title) return null
+    return (
+      <div className={styles.area}>
+        <button
+          type="button"
+          className={styles.title}
+          style={{ background: 'none', border: 'none', padding: 0, height: 20, marginBottom: 2, color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className={styles.titleText} style={{ fontSize: 12 }}>
+            {title}
+          </span>
+          {open ? <IconChevronDownOutline14 style={{ width: 12, height: 12 }} /> : <IconChevronRightOutline14 style={{ width: 12, height: 12 }} />}
+        </button>
+        <div
+          className={clsx(styles.stepsWrap, open ? styles.stepsOpen : styles.stepsClosed)}
+          aria-hidden={!open}
+        >
+          <div className={styles.stepsInner}>
+            <div className={styles.steps}>
+              {view.steps.map((step, index) => (
+                <StepItem
+                  key={stepKey(step, index)}
+                  step={step}
+                  message={message}
+                  sources={view.sources}
+                  streaming={streaming}
+                  isLast={index === view.steps.length - 1}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={styles.area}>
       {title ? (
@@ -86,20 +139,25 @@ export const ReplyArea = memo(function ReplyArea({
           {open ? <IconChevronDownOutline14 /> : <IconChevronRightOutline14 />}
         </div>
       ) : null}
-      {open || !title ? (
-        <div className={styles.steps}>
-          {view.steps.map((step, index) => (
-            <StepItem
-              key={stepKey(step, index)}
-              step={step}
-              message={message}
-              sources={view.sources}
-              streaming={streaming}
-              isLast={index === view.steps.length - 1}
-            />
-          ))}
+      <div
+        className={clsx(styles.stepsWrap, open || !title ? styles.stepsOpen : styles.stepsClosed)}
+        aria-hidden={!(open || !title)}
+      >
+        <div className={styles.stepsInner}>
+          <div className={styles.steps}>
+            {view.steps.map((step, index) => (
+              <StepItem
+                key={stepKey(step, index)}
+                step={step}
+                message={message}
+                sources={view.sources}
+                streaming={streaming}
+                isLast={index === view.steps.length - 1}
+              />
+            ))}
+          </div>
         </div>
-      ) : null}
+      </div>
     </div>
   )
 })

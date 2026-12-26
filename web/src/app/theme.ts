@@ -37,8 +37,10 @@ const applyTheme = (theme: Theme) => {
   body.classList.toggle('light', theme === 'light')
   if (theme === 'dark') {
     body.setAttribute('data-ds-dark-theme', 'dark')
+    body.setAttribute('data-weui-theme', 'dark')
   } else {
     body.removeAttribute('data-ds-dark-theme')
+    body.setAttribute('data-weui-theme', 'light')
   }
   document.documentElement.style.colorScheme = theme
   // 首次背景色同步在样式表加载完成后执行，适配 WebKit 的 defer 脚本执行顺序。

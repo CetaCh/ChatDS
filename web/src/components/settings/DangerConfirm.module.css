@@ -24,6 +24,11 @@
   background: var(--dsw-alias-bg-layer-2, #1c1c1e);
   border: 1px solid rgba(255, 70, 70, 0.35);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  animation: dangerBoxIn 0.26s cubic-bezier(0.22, 0.92, 0.24, 1) both;
+}
+@keyframes dangerBoxIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .title {

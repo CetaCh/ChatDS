@@ -4,13 +4,15 @@ import { ApiError, streamMessage } from '../api/client.js'
 import { localModerationBlock } from '../api/moderation.js'
 import type { ChatModel, CreateMessageRequest } from '../api/types.js'
 import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/errors.js'
-import { cancelUpload, describeUploadError, uploadAttachment, useUploads } from '../attachments.js'
+import { cancelUpload, checkImageFileIds, describeUploadError, uploadAttachment, useUploads } from '../attachments.js'
 import { useSettings } from '../settings.js'
 import { getEnhancePrompt, type EnhanceScene } from '../enhance.js'
 import { getTurboPrompt, extractTurboBlocks, type TurboFeatureId } from '../turbo.js'
 import { isWebOnlyRuntime } from '../webPlatform.js'
 import { findPausableTurboBlock, performTurboStep } from '../turboLoop.js'
 import { cancelAllTurboPermissions } from '../turboSystem.js'
+import { getAbortReason, throwIfAborted } from '../../utils/abort.js'
+import { logApi, logTool } from '../debug/log.js'
 import { clearTurboCss } from '../turboRuntime.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
@@ -35,9 +37,11 @@ import {
   toSessionSummary,
   type AssistantMessage,
   type FileAttachment,
+  type ImmersiveField,
   type Message,
   type Session,
   type SessionSummary,
+  type StoryChoice,
   type UserMessage,
 } from './types.js'
 
@@ -49,6 +53,7 @@ const SYSTEM_PROMPT = '该助手为DeepSeek，由深度求索公司创造。'
 // 角色扮演：会话绑定了角色/群组时用它的人设替代默认系统提示
 import { roleContext, takePendingRole, setSessionRole } from '../roleplay/session.js'
 import { parseGroupReply, expandGroupReply } from '../roleplay/groupReply.js'
+import { parseSegments, joinSegments } from './segments.js'
 /** 保留最近打开的详情；当前会话、生成中及尚未成功保存的会话不淘汰。 */
 const SESSION_CACHE_LIMIT = 5
 /** 官方内容安全参数（safety_check）：按设置里的内容审查强度取 low/high，关闭则不传 */
@@ -703,6 +708,8 @@ export const sendMessage = (targetSessionId: string | null) => {
     files: files.map(({ id, serverId, name, size, isImage, mimeType }) => ({
       id,
       serverId,
+      // 草稿附件已上传成功，每张图片都在上传前检查过长边，超限的已缩小。
+      imageSizeChecked: isImage,
       name,
       size,
       isImage,
@@ -870,7 +877,7 @@ type Request = {
 }
 
 /** 把补传得到的 serverId 写回会话里所有引用同一附件的消息（编辑、重新生成会共用附件） */
-const saveServerIds = (sessionId: string, serverIds: Map<string, string>) => {
+const saveServerIds = (sessionId: string, serverIds: Map<string, string | null>) => {
   if (serverIds.size === 0) {
     return
   }
@@ -881,7 +888,13 @@ const saveServerIds = (sessionId: string, serverIds: Map<string, string>) => {
         ? {
             ...message,
             files: message.files.map((file) =>
-              serverIds.has(file.id) ? { ...file, serverId: serverIds.get(file.id) ?? null } : file
+              serverIds.has(file.id)
+                ? {
+                    ...file,
+                    serverId: serverIds.get(file.id) ?? null,
+                    imageSizeChecked: file.isImage && serverIds.get(file.id) != null,
+                  }
+                : file
             ),
           }
         : message
@@ -940,12 +953,22 @@ const prepareFiles = async (sessionId: string, request: Request, signal: AbortSi
   const serverIds = new Map<string, string>()
   // 停止生成立即生效；上传本身不取消（输入框与其他消息可能共用同一任务），完成后照常写回 serverId
   const aborted = new Promise<never>((_, reject) => {
-    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    signal.addEventListener('abort', () => reject(getAbortReason(signal)), { once: true })
   })
+  // 旧图片超限时先清除 ID，交给下方已有的附件补传流程。
+  const filesForSize = [
+    ...request.question.files,
+    ...getContextRounds(request.history).flatMap(([user]) => user.files),
+  ]
+  const checked = await Promise.race([checkImageFileIds(filesForSize, signal), aborted])
+  if (checked.size > 0) {
+    saveServerIds(sessionId, checked)
+    request = refreshRequest(sessionId, request)
+  }
   const uploads = Promise.allSettled(
     request.question.files.map(async (file) => {
       const serverId = await ensureServerId(apiKey, file)
-      if (serverId) {
+      if (serverId && serverId !== file.serverId) {
         serverIds.set(file.id, serverId)
       }
     })
@@ -970,7 +993,7 @@ const prepareFiles = async (sessionId: string, request: Request, signal: AbortSi
     }
   }
   for (const file of pending.values()) {
-    signal.throwIfAborted()
+    throwIfAborted(signal)
     try {
       const serverId = await Promise.race([ensureServerId(apiKey, file), aborted])
       if (serverId) {
@@ -978,7 +1001,7 @@ const prepareFiles = async (sessionId: string, request: Request, signal: AbortSi
         saveServerIds(sessionId, new Map([[file.id, serverId]]))
       }
     } catch {
-      signal.throwIfAborted()
+      throwIfAborted(signal)
     }
   }
 
@@ -1119,6 +1142,7 @@ const runTurboTurn = async (
     }
   }
 
+  logTool('turbo-step', pending.map((d) => `${d.name}(${d.args})`).join(' ; '), `共 ${pending.length} 条工具指令`, true)
   const result = await performTurboStep(sessionId, pending)
   const newSteps = [...(reply.toolSteps ?? []), ...result.steps]
   const nextReply: AssistantMessage = { ...reply, toolSteps: newSteps }
@@ -1207,17 +1231,31 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             }
           }
         }
+        // Token 与思考控制（设置 → 个性化 / 上下文）：
+        // 思考深度走 reasoning_effort；回复字数 / 单步 token 上限限制输出。
+        const settingsNow = useSettings.getState()
+        const depth = settingsNow.thinkingDepth
+        const wordLimit = settingsNow.replyWordLimit
+        const tokenLimit = settingsNow.stepTokenLimit
+        const systemNow = roleSystem(sessionId)
+        const limitNotice =
+          (wordLimit > 0 ? `\n【回复限制】请把本轮回复控制在约 ${wordLimit} 字以内。` : '') +
+          (tokenLimit > 0 ? `\n【Token 限制】单步输出不超过约 ${tokenLimit} token。` : '')
+        const requestBody = {
+          model: initial.model ?? MODEL,
+          system: systemNow + limitNotice,
+          messages,
+          thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
+          ...(depth ? { reasoning_effort: depth } : {}),
+          ...(tokenLimit > 0 ? { max_tokens: tokenLimit } : {}),
+          ...(safetyCheckOf() ? { safety_check: safetyCheckOf() } : {}),
+          tools: serverTools(initial.search ?? false),
+          ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
+        }
+        logApi('发起 AI 请求', `session=${sessionId}\nmodel=${requestBody.model}\n消息数=${messages.length}\nthinking=${initial.thinking ? 'on' : 'off'}  search=${initial.search ? 'on' : 'off'}`)
         const events = streamMessage(
           useSettings.getState().apiKey ?? '',
-          {
-            model: initial.model ?? MODEL,
-            system: roleSystem(sessionId),
-            messages,
-            thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
-            ...(safetyCheckOf() ? { safety_check: safetyCheckOf() } : {}),
-            tools: serverTools(initial.search ?? false),
-            ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
-          },
+          requestBody,
           controller.signal
         )
         const blockIndexes = new Map<number, number>()
@@ -1303,6 +1341,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           }
         }
         reply = settleReply(reply, 'done', Date.now())
+        logApi('AI 请求完成', `session=${sessionId} 文本长度=${getReplyText(reply).length}`)
         // Turbo 步数策略：本轮结束后检查是否有工具指令；有则执行并把结果回传给 AI 继续下一轮。
         // 模型被提示词要求一次只输出一个工具指令并停下，因此这里不需要主动中断流。
         // 用户点了停止：不再执行工具、不再续写下一轮
@@ -1310,8 +1349,12 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           reply = settleReply(reply, 'stopped', Date.now())
           break
         }
+        // 剧情/沉浸/人生模拟开启时，指令（story/immersive）即使 Turbo 总开关没开也执行
+        const modeDirectives = Boolean(
+          getSession(sessionId)?.storyEnabled || getSession(sessionId)?.immersiveEnabled
+        )
         if (
-          (useSettings.getState().turbo || getSession(sessionId)?.turbo) &&
+          (useSettings.getState().turbo || getSession(sessionId)?.turbo || modeDirectives) &&
           turboStepsDone < TURBO_STEP_MAX
         ) {
           const turn = await runTurboTurn(sessionId, reply)
@@ -1365,12 +1408,52 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
         } catch {
           /* 解析失败就保留原始文本 */
         }
+        // 普通对话 / 单角色：AI 分段消息（JSON 分段）
+        //   - 仿V（WeUI）模式开启：拆成多条气泡消息；
+        //   - 关闭：用换行拼成一段文本（不暴露原始 JSON）。
+        try {
+          const ctx = roleContext(sessionId)
+          if (!ctx.isGroup && useSettings.getState().glassEnabled) {
+            const raw = reply.blocks
+              .filter((b) => b.type === 'text')
+              .map((b) => (b.type === 'text' ? b.text : ''))
+              .join('')
+            const segs = parseSegments(raw)
+            if (segs && segs.length > 0) {
+              const weui = useSettings.getState().glassEnabled
+              const template = reply.blocks.find((b) => b.type === 'text') ?? { type: 'text' as const, text: '' }
+              if (weui && segs.length > 1) {
+                const now = Date.now()
+                // 保留思考块（以及其它非文本块），否则分段后思考区直接消失
+                const keep = reply.blocks.filter((b) => b.type !== 'text')
+                reply = { ...reply, blocks: [...keep, { ...template, type: 'text' as const, text: segs[0] }] }
+                const extra = segs.slice(1).map((text, i) => ({
+                  ...reply,
+                  id: createId(),
+                  createdAt: now + i + 1,
+                  // 后续分段不带思考区（思考只在第一段显示）
+                  thinking: undefined,
+                  blocks: [{ ...template, type: 'text' as const, text }],
+                  prefix: false,
+                })) as typeof reply[]
+                // 用 appendBranch 挂到分支链上，否则 getVisibleMessages 走 selectedChildId 链看不到后续段
+                updateSession(sessionId, (ss) => appendBranch(ss, reply.id, extra))
+              } else {
+                reply = { ...reply, blocks: [{ ...template, type: 'text' as const, text: joinSegments(segs) }] }
+              }
+            }
+          }
+        } catch {
+          /* 分段解析失败保留原文 */
+        }
         break
       } catch (error) {
         if (controller.signal.aborted) {
           reply = settleReply(reply, 'stopped', Date.now())
+          logApi('AI 请求已中止', `session=${sessionId}`)
           break
         }
+        logApi('AI 请求失败', `session=${sessionId} 错误=${error instanceof Error ? error.message : String(error)}`)
         if (preparing) {
           reply = settleReply(reply, 'error', Date.now(), {
             kind: 'upload',
@@ -1451,11 +1534,197 @@ const withGlobalPreference = (base: string, sessionId?: string): string => {
   return tail ? `${base}\n\n${tail}` : base
 }
 
+const SEGMENT_EXTRA =
+  '\n\n【分段消息】请把本轮回复拆成多条气泡消息，按以下 JSON 输出：{"segments":["句1","句2"]}。每段是一条短消息；不要输出 JSON 以外的内容。'
+const WORLD_EXTRA = '\n\n【世界观扩展】\n'
+const MODE_EXTRA =
+  '\n\n【沉浸与剧情】用 ///chatds_ai_turbo:immersive(姓名=…; 情绪=…; 位置=…; 时间=…)/// 更新角色状态卡，可自由增加自定义字段（如 状态=…、好感度=…、持有物品=…），自定义字段只有在你声明后才会出现，不声明就只保留默认字段。用 ///chatds_ai_turbo:story(场景描述 | 选项1 | 选项2)/// 推进剧情并给出可点选项。指令必须写在 ///chatds_ai_turbo: 与 /// 之间，否则会被当作正文原样显示。需要回溯时由用户操作，不要自行回退。'
+
 const roleSystem = (sessionId: string): string => {
+  let base = SYSTEM_PROMPT
   try {
     const ctx = roleContext(sessionId)
-    return withGlobalPreference(ctx.system || SYSTEM_PROMPT, sessionId)
+    base = ctx.system || SYSTEM_PROMPT
   } catch {
-    return withGlobalPreference(SYSTEM_PROMPT, sessionId)
+    base = SYSTEM_PROMPT
   }
+  const session = getSession(sessionId)
+  let extra = ''
+  if (session?.worldView?.trim()) extra += WORLD_EXTRA + session.worldView.trim()
+  if (session?.immersiveEnabled || session?.storyEnabled) {
+    extra += MODE_EXTRA
+    // 把当前沉浸卡片状态告诉模型，否则它读不到自己上一轮写过的字段
+    const fields = session.immersive?.fields ?? []
+    if (fields.length > 0) {
+      extra += '\n【当前角色状态】' + fields.map((f) => `${f.label}=${f.value}`).join('；')
+    }
+  }
+  if (useSettings.getState().glassEnabled) extra += SEGMENT_EXTRA
+  return withGlobalPreference(base + extra, sessionId)
+}
+
+/** 会话级：沉浸模式 / 剧情模式开关 */
+export const setImmersiveEnabled = (sessionId: string, enabled: boolean) => {
+  if (get().importingHistory || deletingSessions.has(sessionId)) return
+  const session = getSession(sessionId)
+  if (!session) return
+  // 打开时若还没有初始卡片，填入默认字段
+  const next: Session = {
+    ...session,
+    immersiveEnabled: enabled,
+    ...(!enabled
+      ? {}
+      : {
+          immersive:
+            session.immersive ??
+            (() => {
+              const member = roleContext(sessionId).members[0]
+              const fields = DEFAULT_IMMERSIVE.map((f) => ({ ...f }))
+              if (member?.name) {
+                const nameField = fields.find((f) => f.label === '姓名')
+                if (nameField) nameField.value = member.name
+              }
+              return { fields, history: [] }
+            })(),
+        }),
+  }
+  updateSession(sessionId, () => next)
+  persist(sessionId)
+}
+
+export const setWorldView = (sessionId: string, worldView: string) => {
+  if (get().importingHistory || deletingSessions.has(sessionId)) return
+  const session = getSession(sessionId)
+  if (!session) return
+  updateSession(sessionId, (s) => ({ ...s, worldView }))
+  persist(sessionId)
+}
+
+export const setStoryEnabled = (sessionId: string, enabled: boolean) => {
+  if (get().importingHistory || deletingSessions.has(sessionId)) return
+  const session = getSession(sessionId)
+  if (!session) return
+  const next: Session = {
+    ...session,
+    storyEnabled: enabled,
+    ...(!enabled ? {} : { story: session.story ?? { sprites: [], choices: [], history: [] } }),
+  }
+  updateSession(sessionId, () => next)
+  persist(sessionId)
+}
+
+/* ---------------- 沉浸模式 ---------------- */
+
+/** 默认沉浸卡片（还没被 AI 修改时显示） */
+export const DEFAULT_IMMERSIVE: ImmersiveField[] = [
+  { label: '姓名', value: '未设定' },
+  { label: '在线', value: '在线' },
+  { label: '情绪', value: '平静' },
+  { label: '时间', value: '未知' },
+  { label: '位置', value: '未知' },
+]
+
+const IMMERSIVE_HISTORY_MAX = 30
+
+/** 更新沉浸卡片字段（label 不存在则追加）；修改前压入快照以支持回溯 */
+export const setImmersiveField = (sessionId: string, label: string, value: string) => {
+  if (get().importingHistory || deletingSessions.has(sessionId)) return
+  const session = getSession(sessionId)
+  if (!session) return
+  const cur = session.immersive ?? { fields: DEFAULT_IMMERSIVE.map((f) => ({ ...f })), history: [] }
+  const fields = cur.fields.some((f) => f.label === label)
+    ? cur.fields.map((f) => (f.label === label ? { ...f, value } : f))
+    : [...cur.fields, { label, value }]
+  const history = [...cur.history, cur.fields].slice(-IMMERSIVE_HISTORY_MAX)
+  updateSession(sessionId, (s) => ({ ...s, immersive: { fields, history } }))
+  persist(sessionId)
+}
+
+/** 撤销到上一次沉浸卡片状态 */
+export const undoImmersive = (sessionId: string) => {
+  const session = getSession(sessionId)
+  const cur = session?.immersive
+  if (!cur || cur.history.length === 0) return
+  const prev = cur.history[cur.history.length - 1]
+  const history = cur.history.slice(0, -1)
+  updateSession(sessionId, (s) => ({ ...s, immersive: { fields: prev, history } }))
+  persist(sessionId)
+}
+
+/** 重置沉浸卡片 */
+export const resetImmersive = (sessionId: string) => {
+  const session = getSession(sessionId)
+  if (!session) return
+  updateSession(sessionId, (s) => ({
+    ...s,
+    immersive: { fields: DEFAULT_IMMERSIVE.map((f) => ({ ...f })), history: [] },
+  }))
+  persist(sessionId)
+}
+
+/* ---------------- 剧情模式 ---------------- */
+
+/** 设置剧情背景（dataURL） */
+export const setStoryBackground = (sessionId: string, dataUrl: string | undefined) => {
+  const session = getSession(sessionId)
+  if (!session) return
+  const cur = session.story ?? { sprites: [], choices: [], history: [] }
+  const history = [...cur.history, { scene: cur.scene, choices: cur.choices, background: cur.background }].slice(-20)
+  updateSession(sessionId, (s) => ({ ...s, story: { ...cur, background: dataUrl, history } }))
+  persist(sessionId)
+}
+
+/** 新增立绘（dataURL） */
+export const addStorySprite = (sessionId: string, name: string, dataUrl: string) => {
+  const session = getSession(sessionId)
+  if (!session) return
+  const cur = session.story ?? { sprites: [], choices: [], history: [] }
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+  updateSession(sessionId, (s) => ({ ...s, story: { ...cur, sprites: [...cur.sprites, { id, name, dataUrl }] } }))
+  persist(sessionId)
+}
+
+/** 移除立绘 */
+export const removeStorySprite = (sessionId: string, spriteId: string) => {
+  const session = getSession(sessionId)
+  if (!session?.story) return
+  updateSession(sessionId, (s) => ({
+    ...s,
+    story: { ...s.story!, sprites: s.story!.sprites.filter((x) => x.id !== spriteId) },
+  }))
+  persist(sessionId)
+}
+
+/** 设置剧情选项（AI 生成或用户自定义） */
+export const setStoryChoices = (sessionId: string, choices: StoryChoice[]) => {
+  const session = getSession(sessionId)
+  if (!session) return
+  const cur = session.story ?? { sprites: [], choices: [], history: [] }
+  const history = [...cur.history, { scene: cur.scene, choices: cur.choices, background: cur.background }].slice(-20)
+  updateSession(sessionId, (s) => ({ ...s, story: { ...cur, choices, history } }))
+  persist(sessionId)
+}
+
+/** 设置当前场景文本 */
+export const setStoryScene = (sessionId: string, scene: string | undefined) => {
+  const session = getSession(sessionId)
+  if (!session) return
+  const cur = session.story ?? { sprites: [], choices: [], history: [] }
+  const history = [...cur.history, { scene: cur.scene, choices: cur.choices, background: cur.background }].slice(-20)
+  updateSession(sessionId, (s) => ({ ...s, story: { ...cur, scene, history } }))
+  persist(sessionId)
+}
+
+/** 回溯剧情到上一状态 */
+export const undoStory = (sessionId: string) => {
+  const session = getSession(sessionId)
+  const cur = session?.story
+  if (!cur || cur.history.length === 0) return
+  const prev = cur.history[cur.history.length - 1]
+  const history = cur.history.slice(0, -1)
+  updateSession(sessionId, (s) => ({
+    ...s,
+    story: { ...cur, scene: prev.scene, choices: prev.choices, background: prev.background, history },
+  }))
+  persist(sessionId)
 }

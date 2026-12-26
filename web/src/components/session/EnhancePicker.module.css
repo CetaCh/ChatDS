@@ -22,7 +22,10 @@
   align-items: flex-end;
   justify-content: center;
   background: rgba(0, 0, 0, .35);
+  animation: epOverlayIn 0.18s ease both;
 }
+@keyframes epOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes epSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .sheet {
   width: 100%;
   max-width: 480px;
@@ -33,6 +36,7 @@
   border-radius: 18px 18px 0 0;
   background: var(--dsw-alias-bg-layer-3);
   padding: 14px 12px calc(20px + var(--safe-bottom, 0px));
+  animation: epSheetIn 0.26s cubic-bezier(0.22, 0.92, 0.24, 1) both;
 }
 .head {
   flex: 0 0 auto;

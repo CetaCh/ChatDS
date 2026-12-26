@@ -5,7 +5,7 @@ import { pushBack } from '../../app/backStack.js'
 import { newChat } from '../../services/chat/store.js'
 import { useCharacters, useGroups } from '../../services/roleplay/store.js'
 import { closeNewChatPicker, useNewChatPicker } from './newChatState.js'
-import { startRoleplay } from '../../services/roleplay/session.js'
+import { startRoleplay, usePendingRole } from '../../services/roleplay/session.js'
 import type { Character } from '../../services/roleplay/types.js'
 import { CharacterEditor, blankCharacter } from './CharacterEditor.js'
 import styles from './NewChatPicker.module.css'
@@ -49,6 +49,8 @@ export const NewChatPicker = () => {
   }
 
   const pickPlain = () => {
+    // 普通对话要清掉上一次「角色聊天」留下的待绑定角色，否则欢迎页还会显示那个角色
+    usePendingRole.setState({ role: null })
     newChat()
     close()
   }

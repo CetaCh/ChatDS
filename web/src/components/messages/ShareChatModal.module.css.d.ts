@@ -1,0 +1,27 @@
+declare const styles: {
+  readonly "overlay": string;
+  readonly "sheet": string;
+  readonly "head": string;
+  readonly "title": string;
+  readonly "close": string;
+  readonly "preview": string;
+  readonly "image": string;
+  readonly "loading": string;
+  readonly "actions": string;
+  readonly "btnGhost": string;
+  readonly "btnPrimary": string;
+  readonly "shotWrap": string;
+  readonly "shot": string;
+  readonly "shotHead": string;
+  readonly "shotLogo": string;
+  readonly "shotBrand": string;
+  readonly "shotTitle": string;
+  readonly "shotBody": string;
+  readonly "shotRow": string;
+  readonly "shotRowUser": string;
+  readonly "shotAvatar": string;
+  readonly "shotBubble": string;
+  readonly "shotBubbleUser": string;
+  readonly "shotFoot": string;
+};
+export = styles;

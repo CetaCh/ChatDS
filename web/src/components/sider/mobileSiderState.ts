@@ -17,9 +17,18 @@ export const useSiderDrag = create<{ dragging: boolean; progress: number }>(() =
 export const setSiderDrag = (next: Partial<{ dragging: boolean; progress: number }>) =>
   useSiderDrag.setState(next)
 
+/** 打开抽屉：先让新挂载的 DOM 处于收起态，下一帧再推到展开态，否则首帧就是终态、transition 不触发 */
 export const openMobileSider = () => {
-  useSiderDrag.setState({ dragging: false, progress: 1 })
+  useSiderDrag.setState({ dragging: false, progress: 0 })
   useMobileSider.setState({ open: true })
+  // 双 rAF：等 React 提交且浏览器完成一次样式计算，再开始过渡
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      // 期间用户可能已关闭（自动恢复前进/关闭检查），只在仍然打开时推进
+      if (!useMobileSider.getState().open) return
+      useSiderDrag.setState({ dragging: false, progress: 1 })
+    })
+  })
 }
 
 export const closeMobileSider = () => {

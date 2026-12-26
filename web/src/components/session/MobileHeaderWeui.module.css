@@ -1,0 +1,64 @@
+/* 仿V（WeUI）模式顶栏：左侧返回、居中标题、右侧三点 */
+.header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: calc(48px + var(--safe-top, 0px));
+  padding: calc(var(--safe-top, 0px)) 8px 0;
+  background-color: transparent;
+}
+.back,
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.chev {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 300;
+  margin-top: -2px;
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(17px * var(--app-font-scale, 1));
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+.more svg {
+  width: 22px;
+  height: 22px;
+}
+
+.badge {
+  position: absolute;
+  margin-left: 26px;
+  margin-top: -14px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.15);
+  color: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.back {
+  position: relative;
+}

@@ -5,7 +5,6 @@
   font-weight: 100 900;
   font-display: swap;
 }
-
 /* Tourney（SIL OFL 1.1）电竞风展示字体，用于 ChatDS Enhancer 品牌字样 */
 @font-face {
   font-family: 'ChatDS Tourney';
@@ -21,7 +20,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 :root {
   --message-list-max-width: 840px;
   --message-list-padding-horizontal: 44px;
@@ -31,19 +29,16 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 }
-
 /* 根节点也铺主题底色：状态栏/导航栏透明时，其后露出的就是页面背景（不透明） */
 html {
   background-color: var(--dsw-alias-bg-base);
 }
-
 @media (max-width: 1023px) {
   :root {
     --message-list-max-width: 712px;
     --message-list-padding-horizontal: 36px;
   }
 }
-
 body {
   overflow: hidden;
   margin: 0;
@@ -61,22 +56,18 @@ body {
   --scroll-color: rgba(0, 0, 0, 0.08);
   --scroll-color-hover: rgba(0, 0, 0, 0.15);
 }
-
 body.dark {
   color-scheme: dark;
 }
-
 body[data-ds-dark-theme] {
   --scroll-color: rgba(255, 255, 255, 0.15);
   --scroll-color-hover: rgba(255, 255, 255, 0.24);
 }
-
 body.change-theme *,
 body.change-theme *::before,
 body.change-theme *::after {
   transition: none !important;
 }
-
 @media not all and (min-width: 768px) {
   html,
   body,
@@ -86,14 +77,11 @@ body.change-theme *::after {
     overscroll-behavior-y: none;
   }
 }
-
 /* 导入解析阶段的进度条流动效果 */
 @keyframes dsfcIndet {
   from { opacity: 0.55; }
   to   { opacity: 1; }
 }
-
-
 /* ChatDS Enhancer 品牌字样：自定义斜体字重 + 字距，配闪电星芒图标 */
 .enhancer-brand {
   font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
@@ -106,8 +94,6 @@ body.change-theme *::after {
   color: transparent;
 }
 .enhancer-mark { vertical-align: -2px; flex-shrink: 0; }
-
-
 /* ChatDS Enhancer 品牌锁屏：大字 Enhancer + 小字上下文，突出主题 */
 .enhancer-lockup {
   display: inline-flex;
@@ -149,7 +135,6 @@ body.change-theme *::after {
 .enhancer-lockup-compact .enhancer-lockup-main { font-size: 20px; }
 .enhancer-lockup-compact .enhancer-lockup-top { font-size: 9px; letter-spacing: 0.02em; }
 .enhancer-lockup-compact .enhancer-lockup-sub { font-size: 8px; }
-
 /* ChatDS Turbo 品牌锁屏：与 Enhancer 同级，闪电速度线 + 冰蓝渐变 */
 .turbo-mark { vertical-align: -2px; flex-shrink: 0; }
 .turbo-lockup {
@@ -192,7 +177,6 @@ body.change-theme *::after {
 .turbo-lockup-compact .turbo-lockup-main { font-size: 20px; }
 .turbo-lockup-compact .turbo-lockup-top { font-size: 9px; letter-spacing: 0.02em; }
 .turbo-lockup-compact .turbo-lockup-sub { font-size: 8px; }
-
 /* WebKit 完整版（webkitapp.html）：禁止橡皮筋/整页拖动，但不影响输入框聚焦与内部滚动 */
 html[data-web-entry="webkitapp"],
 html[data-web-entry="webkitapp"] body {
@@ -215,4 +199,492 @@ html[data-web-entry="webkitapp"] [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
   touch-action: auto;
+}
+/* ===== WeUI 模式（wechat-miniprogram/weui-miniprogram / WeUI 视觉）=====
+ * 开启：<html data-weui-on="1">；关闭时恢复 demo 原始样式。
+ * 设计令牌取自 weui v2.6.26：主色 #07c160、背景 --weui-BG-2(#fff)/BG-1(#f7f7f7)、
+ * 链接 #576b95、错误 #fa5151、暗色 BG-1 #1e1e1e / BG-2 #191919 / BG-3 #202020。
+ */
+html[data-weui-on="1"],
+html[data-weui-on="1"] body,
+html[data-weui-on="1"] #root {
+  background-color: #ededed;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme],
+html[data-weui-on="1"] body[data-ds-dark-theme] #root {
+  background-color: #111111;
+}
+body[data-weui-on="1"] {
+  --dsw-alias-bg-base: #ededed;
+  --dsw-alias-bg-layer-2: #ffffff;
+  --dsw-alias-bg-layer-3: #f7f7f7;
+  --dsw-alias-border-l1: rgba(0, 0, 0, 0.05);
+  --dsw-alias-border-l2: rgba(0, 0, 0, 0.1);
+  --dsw-alias-brand-primary: #07c160;
+  --dsw-alias-brand-text: #07c160;
+  --dsw-alias-button-primary-fill: #07c160;
+  --dsw-alias-button-primary-hover: #06ad56;
+  --dsw-alias-state-error-primary: #fa5151;
+  --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.04);
+  --dsw-alias-interactive-bg-active: rgba(0, 0, 0, 0.08);
+  --dsw-settings-card-bg: #ffffff;
+  --dsw-settings-card-border: rgba(0, 0, 0, 0.05);
+  --dsw-settings-input-bg: #f7f7f7;
+  --dsw-alias-button-ghost-active-border: rgba(7, 193, 96, 0.5);
+  --dsw-alias-button-ghost-active-fill: rgba(7, 193, 96, 0.1);
+  --dsw-alias-button-ghost-active-hover: rgba(7, 193, 96, 0.16);
+}
+body[data-weui-on="1"][data-ds-dark-theme] {
+  --dsw-alias-bg-base: #111111;
+  --dsw-alias-bg-layer-2: #191919;
+  --dsw-alias-bg-layer-3: #202020;
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.08);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.14);
+  --dsw-alias-brand-primary: #07c160;
+  --dsw-alias-brand-text: #07c160;
+  --dsw-alias-button-primary-fill: #07c160;
+  --dsw-alias-button-primary-hover: #06ad56;
+  --dsw-alias-state-error-primary: #fa5151;
+  --dsw-settings-card-bg: #191919;
+  --dsw-settings-card-border: rgba(255, 255, 255, 0.08);
+  --dsw-settings-input-bg: #202020;
+  --dsw-alias-button-ghost-active-border: rgba(7, 193, 96, 0.5);
+  --dsw-alias-button-ghost-active-fill: rgba(7, 193, 96, 0.16);
+  --dsw-alias-button-ghost-active-hover: rgba(7, 193, 96, 0.24);
+}
+/* WeUI 风格：导航栏/标题栏白底（微信导航栏观感） */
+html[data-weui-on="1"] [class*="MobileHeader"],
+html[data-weui-on="1"] [class*="header"],
+html[data-weui-on="1"] [class*="head-"] {
+  background-color: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="MobileHeader"],
+body[data-ds-dark-theme][data-weui-on="1"] [class*="header"],
+body[data-ds-dark-theme][data-weui-on="1"] [class*="head-"] {
+  background-color: #191919 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+/* 卡片：WeUI cells 白底、圆角 6px、无阴影 */
+html[data-weui-on="1"] [class*="card"] {
+  background-color: var(--dsw-alias-bg-layer-2) !important;
+  border: 1px solid var(--dsw-alias-border-l1) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+/* 按钮：WeUI 默认按钮为白底灰边，主按钮绿色 #07c160 */
+html[data-weui-on="1"] button,
+html[data-weui-on="1"] [role="button"],
+html[data-weui-on="1"] [role="tab"] {
+  border-radius: 6px !important;
+}
+/* 输入框：WeUI 风格（排除 weui 自带组件） */
+html[data-weui-on="1"] input:not(.weui-switch):not(.weui-switch-cp__input),
+html[data-weui-on="1"] textarea {
+  border-radius: 4px !important;
+  border-color: var(--dsw-alias-border-l2) !important;
+}
+/* Toast */
+html[data-weui-on="1"] [role="status"] {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+  border-radius: 4px !important;
+  color: #fff !important;
+}
+/* 弹窗遮罩与面板：WeUI 对话框风格 */
+html[data-weui-on="1"] [class*="overlay"] {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+html[data-weui-on="1"] [role="dialog"] {
+  border-radius: 8px !important;
+  background-color: var(--dsw-alias-bg-layer-2) !important;
+}
+/* 滚动条/选中高亮 */
+html[data-weui-on="1"] ::selection {
+  background: rgba(7, 193, 96, 0.2);
+}
+/* ---- 强制 WeUI：搜索栏可见 ---- */
+html[data-weui-on="1"] .weui-search-bar__box {
+  visibility: visible !important;
+}
+html[data-weui-on="1"] .weui-search-bar__input {
+  display: block !important;
+}
+/* ---- 强制 WeUI：聊天气泡 / 输入框 ---- */
+html[data-weui-on="1"] [class*="bubble"] {
+  border-radius: 8px !important;
+}
+/* ---- 强制 WeUI：设置子页 / 表单卡片 ---- */
+html[data-weui-on="1"] [class*="sub"] [class*="card"] {
+  border-radius: 8px !important;
+}
+/* ---- 强制 WeUI：按钮统一微信按钮外观 ---- */
+html[data-weui-on="1"] [class*="button-"] {
+  border-radius: 6px !important;
+}
+/* ---- 强制 WeUI：正文与辅助文字颜色 ---- */
+html[data-weui-on="1"] body {
+  color: var(--dsw-alias-label-primary);
+}
+/* --- 气泡：LQRWeChat（微信 6.5.7 克隆）9-patch 规格转 WebView ---
+ * 9-patch: 68x51、圆角约 8px、尖角突出 8px；
+ * 我方：绿 #80C940 白字；对方：白底 #444444 字；深色沿用截图配色；
+ * 布局：max-width 240dp、min-height 40dp、padding 12dp 16dp、字号 16sp。
+ */
+html[data-weui-on="1"] [class*="bubble"] {
+  position: relative;
+  overflow: visible;
+  border-radius: 6px !important;
+  padding: 9px 12px !important;
+  min-height: 40px;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 1.4;
+}
+html[data-weui-on="1"] body:not([data-ds-dark-theme]) [class*="bubble"] {
+  background-color: #80c940 !important;
+  color: #ffffff !important;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] [class*="bubble"] {
+  background-color: #3eb575 !important;
+  color: #ffffff !important;
+}
+/* 我方气泡尖尖（右侧） */
+html[data-weui-on="1"] [class*="bubble"]::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transform: rotate(135deg);
+  z-index: 0;
+}
+html[data-weui-on="1"] body:not([data-ds-dark-theme]) [class*="bubble"]::before {
+  background-color: #80c940;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] [class*="bubble"]::before {
+  background-color: #3eb575;
+}
+html[data-weui-on="1"] [class*="bubble"] > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- 对方（AI）气泡：左侧 --- */
+html[data-weui-on="1"] .ds-assistant-message-main-content {
+  position: relative;
+  overflow: visible;
+  display: inline-block;
+  max-width: 78%;
+  box-sizing: border-box;
+  padding: 9px 12px !important;
+  min-height: 40px;
+  border-radius: 6px !important;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 1.4;
+}
+html[data-weui-on="1"] body:not([data-ds-dark-theme]) .ds-assistant-message-main-content {
+  background-color: #ffffff !important;
+  color: #444444 !important;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] .ds-assistant-message-main-content {
+  background-color: #2c2c2c !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+/* 对方气泡尖尖（左侧） */
+html[data-weui-on="1"] .ds-assistant-message-main-content::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  z-index: 0;
+}
+html[data-weui-on="1"] body:not([data-ds-dark-theme]) .ds-assistant-message-main-content::before {
+  background-color: #ffffff;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] .ds-assistant-message-main-content::before {
+  background-color: #2c2c2c;
+}
+html[data-weui-on="1"] .ds-assistant-message-main-content > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- 强制 WeUI：对话输入区按钮（深度思考/联网搜索 选中态绿色，未选中灰边）---- */
+html[data-weui-on="1"] [class*="toggle-"] {
+  border-radius: 6px !important;
+  border-color: var(--dsw-alias-border-l2) !important;
+  color: var(--dsw-alias-label-primary) !important;
+  background-color: transparent !important;
+}
+html[data-weui-on="1"] [class*="toggle-"][class*="selected"] {
+  background-color: rgba(7, 193, 96, 0.12) !important;
+  border-color: #07c160 !important;
+  color: #07c160 !important;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="toggle-"][class*="selected"] {
+  background-color: rgba(7, 193, 96, 0.18) !important;
+  border-color: #07c160 !important;
+  color: #07c160 !important;
+}
+/* ===== WeUI 侧边栏（仿微信）===== */
+html[data-weui-on="1"] [class*="sider"] {
+  background-color: #ffffff !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="sider"] {
+  background-color: #191919 !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+/* 新对话：微信绿色圆角按钮 */
+html[data-weui-on="1"] [class*="newChat-"] {
+  background: #07c160 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+/* 列表项：微信列表行 */
+html[data-weui-on="1"] [class*="item-"] {
+  border-radius: 6px !important;
+}
+html[data-weui-on="1"] [class*="item-"][class*="active"] {
+  background-color: rgba(7, 193, 96, 0.12) !important;
+  color: #07c160 !important;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="item-"][class*="active"] {
+  background-color: rgba(7, 193, 96, 0.18) !important;
+  color: #07c160 !important;
+}
+/* 品牌名、搜索框、设置按钮 */
+html[data-weui-on="1"] [class*="appName"] {
+  color: #07c160 !important;
+}
+html[data-weui-on="1"] [class*="searchBox"] {
+  background-color: #f7f7f7 !important;
+  border-radius: 6px !important;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="searchBox"] {
+  background-color: #2c2c2c !important;
+}
+/* ===== 仿V模式：输入区（LQRWeChat / WeChat 6.5.7 规格） =====
+ * 输入栏 #F5F5F5 底、顶部 0.5px #D2D2D2 分隔线；
+ * 图标（语音/表情/加号）是灰色 #808389 的圆圈图标，32px；
+ * 发送按钮绿底 #45C01A、3px 圆角、白字 13px。
+ */
+html[data-weui-on="1"] [class*="inputContainer"] {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 8px 12px 0 !important;
+  background: #f5f5f5 !important;
+  border-top: 0.5px solid #d2d2d2 !important;
+  box-sizing: border-box;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="inputContainer"] {
+  background: #191919 !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+/* 去掉旧的渐变伪元素（白一块的来源） */
+html[data-weui-on="1"] [class*="inputContainer"]::before {
+  display: none !important;
+}
+html[data-weui-on="1"] [class*="wrapper"] {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+html[data-weui-on="1"] [class*="caveat"] {
+  padding: 4px 0 2px !important;
+  margin: 0 !important;
+  color: var(--dsw-alias-label-tertiary);
+}
+/* 输入框：圆角 4px、浅灰底 */
+html[data-weui-on="1"] [class*="textareaWrapper"] {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  padding: 7px 8px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  max-height: 36px !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+body[data-ds-dark-theme][data-weui-on="1"] [class*="textareaWrapper"] {
+  background: #2c2c2c !important;
+}
+html[data-weui-on="1"] textarea[class*="textarea-"] {
+  height: 22px !important;
+  min-height: 0 !important;
+  max-height: 22px !important;
+  padding: 0 !important;
+  line-height: 22px !important;
+}
+html[data-weui-on="1"] [class*="functionRow"] {
+  display: contents !important;
+}
+html[data-weui-on="1"] [class*="toggles"] {
+  display: none !important;
+}
+html[data-weui-on="1"] [class*="right"] {
+  margin-left: 0 !important;
+  gap: 4px !important;
+  align-items: center;
+}
+/* 输入栏图标：LQRWeChat 的 32px 灰色图标（不带按钮描边） */
+html[data-weui-on="1"] [class*="wrapper"] button:not([class*="sendButton"]) {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #808389 !important;
+  box-sizing: border-box;
+}
+html[data-weui-on="1"] [class*="wrapper"] button:not([class*="sendButton"]) svg {
+  width: 26px !important;
+  height: 26px !important;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] [class*="wrapper"] button:not([class*="sendButton"]) {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+/* 发送按钮：LQRWeChat 绿 #45C01A、3px 圆角、白字 13px */
+html[data-weui-on="1"] [class*="sendButton"] {
+  width: 56px !important;
+  height: 32px !important;
+  border-radius: 3px !important;
+  border: none !important;
+  background: #45c01a !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  margin-left: 2px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html[data-weui-on="1"] [class*="sendButton"][class*="disabled"] {
+  background: rgba(69, 192, 26, 0.45) !important;
+}
+
+/* ===== 仿V模式：聊天页底色与头像布局（用 data-msg 精确限定） ===== */
+html[data-weui-on="1"] body {
+  background-color: #ededed;
+}
+html[data-weui-on="1"] body[data-ds-dark-theme] {
+  background-color: #111111;
+}
+
+/* 我方：头像 + 气泡并排靠右 */
+html[data-weui-on="1"] [data-msg="user"] {
+  flex-direction: row-reverse !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+}
+html[data-weui-on="1"] [data-msg="user"] [data-ml-avatar="user"] {
+  display: flex !important;
+  align-items: flex-start;
+  flex: none;
+  margin-top: 2px;
+}
+html[data-weui-on="1"] [data-msg="user"] [data-ml-avatar="user"] span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background: #3a3a40;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+}
+html[data-weui-on="1"] [data-msg="user"] [data-ml-avatar="user"] img {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+html[data-weui-on="1"] [data-msg="user"] [class*="mlBody"] {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: calc(100% - 48px);
+  min-width: 0;
+  align-items: flex-end;
+}
+
+/* AI：头像在左，思考/气泡在右 */
+html[data-weui-on="1"] [data-msg="assistant"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="speaker-"] {
+  grid-column: 1;
+  grid-row: 1 / span 99;
+  align-self: start;
+  margin-bottom: 0 !important;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="speakerFallback"],
+html[data-weui-on="1"] [data-msg="assistant"] [class*="speakerAvatar"] {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+html[data-weui-on="1"] [data-msg="assistant"] > :not([class*="speaker-"]) {
+  grid-column: 2;
+  justify-self: start;
+  max-width: 100%;
+}
+html[data-weui-on="1"] [data-msg="assistant"] .ds-assistant-message-main-content {
+  justify-self: start;
+}
+
+
+/* ===== 仿V模式：压缩分段消息之间的竖向间距 ===== */
+html[data-weui-on="1"] [data-msg="assistant"] {
+  row-gap: 0 !important;
+  margin-bottom: 2px;
+}
+html[data-weui-on="1"] [data-msg="assistant"] .ds-assistant-message-main-content {
+  margin-bottom: 0 !important;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="bottom"] {
+  padding-top: 2px !important;
+  padding-bottom: 0 !important;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="actions"] {
+  gap: 8px !important;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="area"] {
+  margin-bottom: 4px !important;
+}
+html[data-weui-on="1"] [data-msg="assistant"] [class*="title"] {
+  height: 28px !important;
+  margin-bottom: 0 !important;
 }

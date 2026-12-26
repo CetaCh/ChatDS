@@ -1,7 +1,7 @@
 declare const styles: {
   readonly "container": string;
-  readonly "scroll": string;
+  readonly "list": string;
   readonly "column": string;
+  readonly "footer": string;
 };
 export = styles;
-

@@ -62,6 +62,7 @@ export type TurboFeatureId =
   | 'spinner'
   | 'battery'
   | 'screen'
+  | 'deviceInfo'
   | 'clipboard'
   | 'clipboardWrite'
   | 'share'
@@ -138,6 +139,11 @@ export type TurboFeatureId =
   | 'fileWrite'
   | 'camera'
   | 'heartRate'
+  | 'imageRead'
+  | 'imageShow'
+  | 'imageList'
+  | 'immersive'
+  | 'story'
 
 export type TurboCategory = 'compress' | 'visual' | 'interact' | 'layout' | 'system'
 
@@ -232,6 +238,9 @@ export const TURBO_FEATURES: TurboFeatureMeta[] = [
   { id: 'fileWrite', en: 'Write File', zh: '写入文件', category: 'system', descZh: '写入文件到指定路径（需要用户授权）。', descEn: 'Write a file to a path (requires user approval).', keywords: ['write', 'save', '写入', '保存', '文件'], syntax: 'write(Download/a.txt; 内容)' },
   { id: 'stop', en: 'Stop', zh: '结束输出', category: 'interact', descZh: '主动结束本次回复，客户端不再继续回传工具结果。', descEn: 'End this reply voluntarily; the client will not continue calling tools.', keywords: ['stop', 'end', '结束', '停止'], syntax: 'stop()' },
   { id: 'camera', en: 'Camera', zh: '摄像头拍照', category: 'system', descZh: '调用摄像头拍照（高危权限，需要用户确认）。', descEn: 'Capture a photo with the camera (high-risk permission, requires user approval).', keywords: ['camera', 'photo', '摄像头', '拍照', '相机'], syntax: 'camera()' },
+  { id: 'imageList', en: 'List Images', zh: '列出图片', category: 'system', descZh: '列出 Download/ChatDS 目录下的图片文件（需要用户授权）。', descEn: 'List image files under Download/ChatDS (requires user approval).', keywords: ['image', 'photo', 'picture', '图片', '照片', '相册', '壁纸'], syntax: 'images(.)' },
+  { id: 'imageRead', en: 'Read Image', zh: '读取图片信息', category: 'system', descZh: '读取图片的元信息（尺寸、格式、大小），不返回像素数据（需要用户授权）。', descEn: 'Read image metadata (dimensions, format, size) without pixel data (requires user approval).', keywords: ['image', 'photo', '图片', '照片', '信息', '尺寸'], syntax: 'image(Download/pic.png)' },
+  { id: 'imageShow', en: 'Show Image', zh: '显示图片', category: 'visual', descZh: '在回复里显示一张本地图片（需要用户授权）。', descEn: 'Show a local image inside the reply (requires user approval).', keywords: ['image', 'photo', 'picture', '图片', '照片', '显示', '预览'], syntax: 'imageview(Download/pic.png)' },
   { id: 'pad', en: 'Pad', zh: '补齐宽度', category: 'compress', descZh: '用 pad 补齐文本到指定宽度（空格/字符）。', descEn: 'Pad text to a target width.', keywords: ['pad', '补齐', '宽度'], syntax: 'pad(8, hi)' },
   { id: 'prefix', en: 'Prefix', zh: '加前缀', category: 'compress', descZh: '给每行加前缀。', descEn: 'Add a prefix to every line.', keywords: ['prefix', '前缀'], syntax: 'prefix(8, - )' },
   { id: 'suffix', en: 'Suffix', zh: '加后缀', category: 'compress', descZh: '给每行加后缀。', descEn: 'Add a suffix to every line.', keywords: ['suffix', '后缀'], syntax: 'suffix(8, !)' },
@@ -284,10 +293,13 @@ export const TURBO_FEATURES: TurboFeatureMeta[] = [
   { id: 'spinner', en: 'Spinner', zh: '加载中', category: 'interact', descZh: '生成一个加载动画。', descEn: 'Generate a spinner.', keywords: ['spinner', '加载'], syntax: 'spinner()' },
   { id: 'battery', en: 'Battery', zh: '电池状态', category: 'system', descZh: '读取设备电池状态。', descEn: 'Read device battery status.', keywords: ['battery', '电量'], syntax: 'battery()' },
   { id: 'screen', en: 'Screen', zh: '屏幕信息', category: 'system', descZh: '读取屏幕尺寸与设备信息。', descEn: 'Read screen size and device info.', keywords: ['screen', '屏幕'], syntax: 'screen()' },
+  { id: 'deviceInfo', en: 'Device Info', zh: '设备信息', category: 'system', descZh: '读取设备电量、屏幕分辨率、系统版本、CPU、GPU、内存等控制信息。', descEn: 'Read device battery, screen resolution, OS version, CPU, GPU and memory info.', keywords: ['device', 'deviceinfo', 'device控制', '设备', '硬件', 'cpu', 'gpu', '内存', '分辨率'], syntax: 'deviceinfo()' },
+  { id: 'immersive', en: 'Immersive Card', zh: '沉浸状态卡', category: 'interact', descZh: '更新沉浸模式下的角色状态卡片（姓名/情绪/时间/位置等）；可添加新字段。', descEn: 'Update the immersive character status card (name/emotion/time/place etc).', keywords: ['immersive', '沉浸', '状态', '情绪', '位置'], syntax: 'immersive(情绪=开心; 位置=房间)' },
+  { id: 'story', en: 'Story', zh: '剧情推进', category: 'interact', descZh: '推进剧情模式：设置当前场景描述与可点击选项（AI 灵感回复）。', descEn: 'Advance story mode: set the scene text and clickable choices.', keywords: ['story', '剧情', '场景', '选项', 'galgame'], syntax: 'story(场景描述 | 选项1 | 选项2)' },
   { id: 'clipboard', en: 'Clipboard', zh: '剪贴板', category: 'system', descZh: '读取剪贴板内容（需确认）。', descEn: 'Read clipboard content (requires approval).', keywords: ['clipboard', '剪贴板'], syntax: 'clipboard()' },
   { id: 'clipboardWrite', en: 'Clipboard Write', zh: '写剪贴板', category: 'system', descZh: '写入剪贴板内容（需确认）。', descEn: 'Write clipboard content (requires approval).', keywords: ['clipboard', '写入'], syntax: 'clipboardwrite(text)' },
   { id: 'share', en: 'Share', zh: '分享', category: 'system', descZh: '调用系统分享。', descEn: 'Invoke system share.', keywords: ['share', '分享'], syntax: 'share(文本)' },
-  { id: 'vibrate', en: 'Vibrate', zh: '震动', category: 'system', descZh: '让设备震动（需确认）。', descEn: 'Vibrate the device (requires approval).', keywords: ['vibrate', '震动'], syntax: 'vibrate(200)' },
+  { id: 'vibrate', en: 'Vibrate', zh: '震动', category: 'system', descZh: '让设备震动（无需弹窗确认）。', descEn: 'Vibrate the device (no confirmation needed).', keywords: ['vibrate', '震动'], syntax: 'vibrate(200)' },
   { id: 'notify', en: 'Notify', zh: '通知', category: 'system', descZh: '发送一条系统通知。', descEn: 'Send a system notification.', keywords: ['notify', '通知'], syntax: 'notify(标题; 内容)' },
   { id: 'openApp', en: 'Open App', zh: '打开应用', category: 'system', descZh: '打开指定应用。', descEn: 'Open an app.', keywords: ['open', '应用'], syntax: 'openapp(包名)' },
   { id: 'flashlight', en: 'Flashlight', zh: '手电筒', category: 'system', descZh: '开关手电筒（需确认）。', descEn: 'Toggle flashlight (requires approval).', keywords: ['flashlight', '手电'], syntax: 'flashlight(on)' },
@@ -351,7 +363,7 @@ export const getTurboPrompt = (
 只有收到结果后，才能根据结果决定下一步做什么。
 
 【主动使用工具】当用户的问题或任务适合用工具时，请主动调用，而不是在正文里猜测或描述：
-- 需要时间、位置、天气、文件、摄像头、心率时，直接调用对应工具并等待真实结果。
+- 需要时间、位置、天气、文件、图片、摄像头、心率时，直接调用对应工具并等待真实结果。
 - 需要调整界面、弹出提醒、注入 CSS、显示横幅/进度条/清单/表格时，用对应指令实现。
 - 重复内容优先用 repeat / echo / loop / range 指令表达，不要重复书写原文，以节省输出 token。
 - 一个任务需要多个工具时，一次调用一个，收到结果后再调用下一个。
@@ -374,6 +386,13 @@ ${lines}
 - 所有文件都位于手机 Download/ChatDS 目录下，路径写相对它：list(.) 列根目录，read(a.txt) 读文件，write(sub/b.txt; 内容) 写文件
 - 写 Download 或 /sdcard/Download 也会被映射到该目录
 - 不要使用 .. 或系统敏感目录
+- read 只能读取文本类文件；图片/音频等二进制文件会返回「二进制文件：…」提示，此时请如实转述，不要编造文件内容
+
+图片能力（images / image / imageview）：
+- images(目录) 列出该目录下的图片（返回文件名与大小）
+- image(路径) 读取图片的类型与大小
+- imageview(路径) 在弹窗里显示该图片，适合让用户确认
+- 路径仍按 Download/ChatDS 的相对路径写；需要展示前先用 images 确认文件存在
 
 跨会话大记忆（memory）用法：
 - memory(days=7; depth=200) 会先弹窗征求用户同意，再一次性返回全部会话的聊天记录 JSON
@@ -523,6 +542,9 @@ export type TurboEffect =
   | { type: 'spinner' }
   | { type: 'battery' }
   | { type: 'screen' }
+  | { type: 'deviceInfo' }
+  | { type: 'immersiveSet'; fields: { label: string; value: string }[] }
+  | { type: 'story'; scene?: string; choices?: string[] }
   | { type: 'clipboard' }
   | { type: 'clipboardWrite'; text: string }
   | { type: 'share'; text: string }
@@ -545,6 +567,9 @@ export type TurboEffect =
   | { type: 'fileRead'; path: string }
   | { type: 'fileWrite'; path: string; text: string }
   | { type: 'camera' }
+  | { type: 'imageList'; dir: string }
+  | { type: 'imageRead'; path: string }
+  | { type: 'imageShow'; path: string }
   | { type: 'memory'; range: string; depth: number }
   | { type: 'particle'; kind: string }
   | { type: 'badge'; text: string }
@@ -713,6 +738,18 @@ export const executeTurboBlocks = (
         }
         case 'camera':
           effects.push({ type: 'camera' })
+          break
+        case 'imageList':
+        case 'images':
+          effects.push({ type: 'imageList', dir: args })
+          break
+        case 'imageRead':
+        case 'image':
+          effects.push({ type: 'imageRead', path: args })
+          break
+        case 'imageShow':
+        case 'imageview':
+          effects.push({ type: 'imageShow', path: args })
           break
         case 'memory': {
           const m = /range\s*=\s*([^;]+)|days\s*=\s*(\d+)/i.exec(args)
@@ -1125,6 +1162,31 @@ export const executeTurboBlocks = (
         case 'screen':
           effects.push({ type: 'screen' })
           break
+        case 'deviceInfo':
+          effects.push({ type: 'deviceInfo' })
+          break
+        case 'immersive': {
+          // 沉浸卡片：参数按分号分隔，每项「标签=值」
+          const fields = args
+            .split(';')
+            .map((part) => {
+              const i = part.indexOf('=')
+              if (i <= 0) return null
+              const label = part.slice(0, i).trim()
+              const value = part.slice(i + 1).trim()
+              return label ? { label, value } : null
+            })
+            .filter((x): x is { label: string; value: string } => x !== null)
+          if (fields.length) effects.push({ type: 'immersiveSet', fields })
+          break
+        }
+        case 'story': {
+          const parts = args.split('|').map((p) => p.trim()).filter(Boolean)
+          const scene = parts.shift()
+          const choices = parts
+          effects.push({ type: 'story', scene, choices: choices.length ? choices : undefined })
+          break
+        }
         case 'clipboard':
           effects.push({ type: 'clipboard' })
           break
@@ -1184,6 +1246,7 @@ export const parseTurboResponse = (
   const ALIASES: Record<string, TurboFeatureId> = {
     time: 'timeNow', location: 'locationRead', heart: 'heartRate',
     list: 'fileList', read: 'fileRead', write: 'fileWrite',
+    images: 'imageList', image: 'imageRead', imageview: 'imageShow',
     cssbox: 'cssBlock',
   }
   let toolIdx = -1

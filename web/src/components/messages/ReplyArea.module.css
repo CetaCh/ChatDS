@@ -314,3 +314,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 思考步骤折叠动画：grid 1fr↔0fr + opacity */
+.stepsWrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 0.9, 0.25, 1), opacity 0.2s ease;
+  opacity: 1;
+}
+.stepsClosed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.stepsInner {
+  overflow: hidden;
+  min-height: 0;
+}

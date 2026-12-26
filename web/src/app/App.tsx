@@ -20,16 +20,18 @@ import { Welcome } from '../components/session/Welcome.js'
 import { ensureApiKey } from '../components/settings/settingsDialogState.js'
 import { SettingsDialog } from '../components/settings/SettingsPage.js'
 import { UpdateDialog } from '../components/update/UpdateDialog.js'
-import { LogPanel } from '../components/debug/LogPanel.js'
 import { ImportProgressBar } from '../components/import/ImportProgressBar.js'
 import { NewChatPicker } from '../components/roleplay/NewChatPicker.js'
+import { logUi } from '../services/debug/log.js'
 import { Onboarding } from '../components/onboarding/Onboarding.js'
 
 
 import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
+import { currentVersionCode as currentVersionCodeFromLib, isSnapshotBuild } from '../services/version.js'
 import { Toast } from '../components/base/Toast.js'
 import { TurboOverlay } from '../components/turbo/TurboOverlay.js'
 import { restoreTurboCss } from '../services/turboRuntime.js'
+import { applyGlass } from '../services/glass.js'
 import { showToast } from '../components/base/toastState.js'
 import { decideEntry, entryHref, getWebEntry, isWebKitDevice, isWebOnlyRuntime } from '../services/webPlatform.js'
 import { onUploadNotice } from '../services/attachments.js'
@@ -37,6 +39,8 @@ import { Button } from '../components/base/Button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
+import { RemoteCardsSheet } from '../components/roleplay/RemoteCardsSheet.js'
+import { useMarket, closeMarket } from '../components/roleplay/marketState.js'
 import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 import siderStyles from '../components/sider/Sider.module.css'
@@ -73,24 +77,15 @@ declare const __APP_VERSION_CODE__: number
  * 当前版本码：优先读原生注入的真实包信息（最可靠），
  * 取不到再用构建期常量，最后退回 0。
  */
-const currentVersionCode = (): number => {
-  try {
-    const raw = (window as unknown as { DSFC_NATIVE?: { info?: () => string } }).DSFC_NATIVE?.info?.()
-    if (raw) {
-      const code = parseInt(JSON.parse(raw).versionCode, 10)
-      if (Number.isFinite(code) && code > 0) return code
-    }
-  } catch {
-    /* ignore */
-  }
-  return typeof __APP_VERSION_CODE__ === 'number' ? __APP_VERSION_CODE__ : 0
-}
+const currentVersionCode = (): number => currentVersionCodeFromLib()
 
 export const App = () => {
   const t = useTranslate()
   const isMobile = useIsMobile()
   const [update, setUpdate] = useState<VersionInfo | null>(null)
   const locale = useSettings((state) => state.locale)
+  const glassEnabled = useSettings((state) => state.glassEnabled)
+  const marketOpen = useMarket((state) => state.open)
   // 移动端侧边栏以独立抽屉管理开合状态
   const siderCollapsed = useSettings((state) => state.siderCollapsed) && !isMobile
   const ready = useChatStore((state) => state.ready)
@@ -166,6 +161,8 @@ export const App = () => {
 
   // 启动后异步检查更新：不阻塞首屏，失败只弹一条 toast
   useEffect(() => {
+    // Snapshot 内部测试版：不检查线上更新、不弹更新弹窗
+    if (isSnapshotBuild()) return
     let cancelled = false
     const timer = setTimeout(() => {
       void (async () => {
@@ -182,6 +179,11 @@ export const App = () => {
     }, 1500)
     return () => { cancelled = true; clearTimeout(timer) }
   }, [])
+
+  // Liquid Glass 开关同步到原生壳（仅 Android）
+  useEffect(() => {
+    applyGlass(glassEnabled)
+  }, [glassEnabled])
 
   useEffect(() => {
     void initChat()
@@ -203,8 +205,31 @@ export const App = () => {
     return () => clearTimeout(timer)
   }, [t])
 
+  // 全局点击日志：所有可点击元素的点击都记一条（设置里「调试 → 日志」可查看）
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null
+      if (!target) return
+      const el = target.closest(
+        'button, [role="button"], a[href], input, select, textarea, label, [data-log-click]'
+      ) as HTMLElement | null
+      if (!el) return
+      const tag = el.tagName.toLowerCase()
+      const label =
+        el.getAttribute('aria-label') ||
+        el.getAttribute('title') ||
+        (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60) ||
+        el.id ||
+        tag
+      logUi(`点击 ${tag}：${label}`, el.id ? `#${el.id}` : undefined)
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
+
   return (
     <>
+      {marketOpen ? <RemoteCardsSheet onClose={closeMarket} /> : null}
       <div ref={frameRef} className={styles.frame}>
         {isMobile ? <MobileSider /> : <DesktopSider collapsed={siderCollapsed} />}
         <main className={styles.main} style={mainStyle}>
@@ -266,7 +291,6 @@ export const App = () => {
       {!isWebOnlyRuntime() ? <Onboarding /> : null}
       <ImportProgressBar />
       {!isWebOnlyRuntime() ? <NewChatPicker /> : null}
-      <LogPanel />
       {update ? (
         <UpdateDialog
           info={update}

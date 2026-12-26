@@ -23,6 +23,8 @@ export type FileAttachment = {
   isImage: boolean
   /** 具体 MIME；导入时没有原件或无法识别的为空字符串，不影响图片身份。 */
   mimeType: string
+  /** 当前 serverId 对应的上传图片已确认符合长边限制。旧记录缺少此字段。 */
+  imageSizeChecked?: boolean
 }
 
 /** 本地消息的分支关系；字段缺省时按线性消息列表处理。 */
@@ -124,6 +126,28 @@ export type AssistantMessage = MessageBranch & {
 
 export type Message = UserMessage | AssistantMessage
 
+/** 沉浸模式的一个状态条目 */
+export type ImmersiveField = { label: string; value: string }
+
+/** 沉浸模式：角色状态卡片内容 + 回溯快照（每次修改前压入） */
+export type ImmersiveState = {
+  fields: ImmersiveField[]
+  /** 历史快照（最多保留一定数量），用于回溯 */
+  history: ImmersiveField[][]
+}
+
+/** 剧情模式的一个选项 */
+export type StoryChoice = { id: string; text: string; source: 'ai' | 'user' }
+
+/** 剧情模式状态：背景图与立绘（dataURL 持久化在本地）、当前场景、选项 */
+export type StoryState = {
+  background?: string
+  sprites: { id: string; name: string; dataUrl: string }[]
+  choices: StoryChoice[]
+  scene?: string
+  history: { scene?: string; choices: StoryChoice[]; background?: string }[]
+}
+
 export type Session = {
   id: string
   title: string
@@ -137,6 +161,16 @@ export type Session = {
   enhance?: string
   /** ChatDS Turbo 会话级开关：true/false 覆盖全局，undefined 跟随全局 */
   turbo?: boolean
+  /** 沉浸模式：AI 角色状态卡片（姓名/情绪/时间/位置等）与历史快照 */
+  immersive?: ImmersiveState
+  /** 沉浸模式开关 */
+  immersiveEnabled?: boolean
+  /** 剧情模式：背景/立绘、选项、场景状态与历史快照 */
+  story?: StoryState
+  /** 剧情模式开关 */
+  storyEnabled?: boolean
+  /** 剧情世界观扩展（用户可编辑的世界观设定， appended 到系统提示） */
+  worldView?: string
 }
 
 /** 会话列表元数据；消息只在打开会话时加载。 */

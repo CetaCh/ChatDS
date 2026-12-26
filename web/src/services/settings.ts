@@ -48,6 +48,16 @@ type Settings = {
   /** Turbo：兼容旧字段，会话级由 session.turbo 覆盖 */
   /** 上下文窗口上限（token），默认 1M，可用户修改 */
   contextLimit: number
+  /** Liquid Glass（Android 原生毛玻璃）开关 */
+  glassEnabled: boolean
+  /** 思考深度：low / medium / high；空表示不传 */
+  thinkingDepth: 'low' | 'medium' | 'high' | ''
+  /** 回复字数上限（0 表示不限制） */
+  replyWordLimit: number
+  /** 单步 token 上限（0 表示不限制） */
+  stepTokenLimit: number
+  /** AI 分段消息：模型按 JSON 分段输出，拆成多条气泡 */
+  segmentedReply: boolean
 }
 
 const KEYS = {
@@ -77,6 +87,11 @@ const KEYS = {
   moderationEnabled: 'chat-demo:moderation-enabled',
   moderationLevel: 'chat-demo:moderation-level',
   moderationCustomWords: 'chat-demo:moderation-custom-words',
+  glassEnabled: 'chat-demo:glass-enabled',
+  thinkingDepth: 'chat-demo:thinking-depth',
+  replyWordLimit: 'chat-demo:reply-word-limit',
+  stepTokenLimit: 'chat-demo:step-token-limit',
+  segmentedReply: 'chat-demo:segmented-reply',
 } as const
 
 const read = (key: string) => {
@@ -175,6 +190,21 @@ export const useSettings = create<Settings>(() => ({
   enhance: read(KEYS.enhance) === 'true',
   enhanceScene: read(KEYS.enhanceScene) ?? 'general',
   turbo: (() => (isWebOnlyRuntime() ? false : read(KEYS.turbo) === 'true'))(),
+  // WeUI 只对内部测试版开放：Release 构建强制关闭
+  glassEnabled: __INTERNAL_BUILD__ && read(KEYS.glassEnabled) === 'true',
+  segmentedReply: read(KEYS.segmentedReply) === 'true',
+  thinkingDepth: (() => {
+    const v = read(KEYS.thinkingDepth)
+    return v === 'low' || v === 'medium' || v === 'high' ? v : ''
+  })(),
+  replyWordLimit: (() => {
+    const v = Number(read(KEYS.replyWordLimit))
+    return Number.isFinite(v) && v > 0 ? Math.min(20000, Math.floor(v)) : 0
+  })(),
+  stepTokenLimit: (() => {
+    const v = Number(read(KEYS.stepTokenLimit))
+    return Number.isFinite(v) && v > 0 ? Math.min(100000, Math.floor(v)) : 0
+  })(),
   contextLimit: (() => {
     const v = Number(read(KEYS.contextLimit))
     return Number.isFinite(v) && v >= 8000 ? Math.floor(v) : 1000000
@@ -394,6 +424,35 @@ export const setEnhance = (enhance: boolean) => {
 export const setEnhanceScene = (enhanceScene: string) => {
   write(KEYS.enhanceScene, enhanceScene)
   useSettings.setState({ enhanceScene })
+}
+
+export const setSegmentedReply = (enabled: boolean) => {
+  write(KEYS.segmentedReply, String(enabled))
+  useSettings.setState({ segmentedReply: enabled })
+}
+
+export const setThinkingDepth = (depth: 'low' | 'medium' | 'high' | '') => {
+  write(KEYS.thinkingDepth, depth)
+  useSettings.setState({ thinkingDepth: depth })
+}
+
+export const setReplyWordLimit = (limit: number) => {
+  const v = Number.isFinite(limit) && limit > 0 ? Math.min(20000, Math.floor(limit)) : 0
+  write(KEYS.replyWordLimit, String(v))
+  useSettings.setState({ replyWordLimit: v })
+}
+
+export const setStepTokenLimit = (limit: number) => {
+  const v = Number.isFinite(limit) && limit > 0 ? Math.min(100000, Math.floor(limit)) : 0
+  write(KEYS.stepTokenLimit, String(v))
+  useSettings.setState({ stepTokenLimit: v })
+}
+
+export const setGlassEnabled = (enabled: boolean) => {
+  // WeUI 只对内部测试版开放，Release 构建忽略该开关
+  if (!__INTERNAL_BUILD__) return
+  write(KEYS.glassEnabled, String(enabled))
+  useSettings.setState({ glassEnabled: enabled })
 }
 
 export const setTurbo = (turbo: boolean) => {

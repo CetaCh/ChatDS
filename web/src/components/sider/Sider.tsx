@@ -2,12 +2,13 @@ import clsx from 'clsx'
 import logoUrl from '../../assets/logo.png'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSearchOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import { IconPanelLeftOutline16, IconSearchOutline16, IconSettingsOutline16, IconUsersOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
 import { isWebOnlyRuntime } from '../../services/webPlatform.js'
 import { openNewChatPicker } from '../roleplay/newChatState.js'
+import { usePendingRole } from '../../services/roleplay/session.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
@@ -15,6 +16,7 @@ import { Modal } from '../base/Modal.js'
 import { DangerConfirm } from '../settings/DangerConfirm.js'
 import { showToast } from '../base/toastState.js'
 import { openSettings } from '../settings/settingsDialogState.js'
+import { openMarket } from '../roleplay/marketState.js'
 import { closeMobileSider, useMobileSider, useSiderDrag } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
@@ -86,6 +88,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         className={styles.newChat}
         onClick={() => {
           if (isWebOnlyRuntime()) {
+            usePendingRole.setState({ role: null })
             newChat()
             closeMobileSider()
             return
@@ -134,6 +137,18 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         </div>
       </div>
       <div className={styles.bottom}>
+        <button
+          type="button"
+          className={styles.settingsIconBtn}
+          aria-label="角色卡市场"
+          title="角色卡市场"
+          onClick={() => {
+            if (mobile) closeMobileSider()
+            openMarket()
+          }}
+        >
+          <IconUsersOutline16 />
+        </button>
         <button
           type="button"
           className={styles.settingsIconBtn}

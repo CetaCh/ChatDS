@@ -33,6 +33,8 @@ export const toOpenAIRequest = (
     messages,
     stream,
     ...(stream ? { stream_options: { include_usage: true } } : {}),
+    ...(body.reasoning_effort ? { reasoning_effort: body.reasoning_effort } : {}),
+    ...(body.max_tokens ? { max_tokens: body.max_tokens } : {}),
   }
 }
 
