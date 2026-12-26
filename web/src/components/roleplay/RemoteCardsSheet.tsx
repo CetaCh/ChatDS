@@ -7,6 +7,8 @@ import {
   importShare,
   useCharacters,
 } from '../../services/roleplay/store.js'
+import { useChatStore } from '../../services/chat/store.js'
+import { buildInterestProfile, recommendCards } from '../../services/roleplay/recommendCards.js'
 import {
   fetchRemoteCards,
   flattenCards,
@@ -38,8 +40,8 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     sort: 'hot',
     author: '',
   })
-  const [openTags, setOpenTags] = useState(false)
-  const [tab, setTab] = useState<'cards' | 'creators' | 'tags'>('cards')
+  const [tab, setTab] = useState<'recommend' | 'cards' | 'creators' | 'tags'>('cards')
+  const [submitOpen, setSubmitOpen] = useState(false)
   const [cur, setCur] = useState<RemoteCard | null>(null)
   const [added, setAdded] = useState<Set<string>>(new Set())
   const ownCount = useCharacters((s) => s.list.length)
@@ -82,11 +84,19 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     () => remoteTagCounts(cards.filter((c) => state.orient === 'all' || c.orient === state.orient)),
     [cards, state.orient]
   )
-  const shownTags = openTags ? tags : tags.slice(0, 8)
   const authors = useMemo(
     () => remoteAuthorCounts(cards.filter((c) => state.orient === 'all' || c.orient === state.orient)),
     [cards, state.orient]
   )
+
+  const ownChars = useCharacters((s) => s.list)
+  const sessions = useChatStore((s) => s.sessions)
+  const profile = useMemo(() => {
+    const ownedTexts = ownChars.map((c) => `${c.name} ${c.tagline} ${c.persona}`)
+    const sessionTexts = sessions.map((s) => s.title || '').filter(Boolean)
+    return buildInterestProfile({ ownedTexts, sessionTexts })
+  }, [ownChars, sessions])
+  const recommended = useMemo(() => recommendCards(cards, profile), [cards, profile])
 
   const addCard = (c: RemoteCard) => {
     const pack = decodeShare(c.code)
@@ -187,13 +197,19 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
             type="search"
             value={state.q}
             placeholder={
-              tab === 'cards' ? '搜索角色名、设定…' : tab === 'creators' ? '搜索创作者…' : '搜索标签…'
+              tab === 'cards'
+                ? '搜索角色名、设定…'
+                : tab === 'creators'
+                  ? '搜索创作者…'
+                  : tab === 'tags'
+                    ? '搜索标签…'
+                    : '在推荐里搜索…'
             }
             onChange={(e) => setState((s) => ({ ...s, q: e.target.value }))}
           />
         </div>
         <div className={styles.segs}>
-          {([['cards', '角色卡'], ['creators', '创作者'], ['tags', '标签']] as const).map(([k, label]) => (
+          {([['recommend', '推荐'], ['cards', '角色卡'], ['creators', '创作者'], ['tags', '标签']] as const).map(([k, label]) => (
             <button
               key={k}
               type="button"
@@ -208,43 +224,53 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           ))}
         </div>
 
+        {tab === 'recommend' ? (
+          <div className={styles.list}>
+            {profile.sources.length > 0 ? (
+              <div className={styles.recommendHint}>
+                基于{profile.sources.join('、')}推荐
+              </div>
+            ) : null}
+            {recommended.length === 0 ? (
+              <div className={styles.empty}>
+                还没有足够的偏好信息，先去和角色聊几句，或添加几个角色卡吧
+              </div>
+            ) : null}
+            {recommended.map((c) => (
+              <button key={c._i} type="button" className={styles.card} onClick={() => setCur(c)}>
+                <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
+                <span className={styles.cardMain}>
+                  <span className={styles.cardTop}>
+                    <span className={styles.name}>{c.name}</span>
+                    <span className={styles.pill}>{c.orient === 'f' ? '女性向' : '男性向'}</span>
+                  </span>
+                  <span className={styles.cardTag}>{c.tagline}</span>
+                  <span className={styles.cardTags}>
+                    {(c.tags || []).slice(0, 4).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
+                  </span>
+                  <span className={styles.cardAuthor}>{c.author || '佚名'}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
         {tab === 'cards' ? (
           <>
-            <div className={styles.segs}>
+            <div className={styles.filterRow}>
               {([['all', '全部'], ['f', '女性向'], ['m', '男性向']] as const).map(([k, label]) => (
                 <button
                   key={k}
                   type="button"
-                  className={state.orient === k ? `${styles.seg} ${styles.segOn}` : styles.seg}
-                  onClick={() => setState((s) => ({ ...s, orient: k, tag: '' }))}
+                  className={state.orient === k ? `${styles.tag} ${styles.tagOn}` : styles.tag}
+                  onClick={() => setState((s) => ({ ...s, orient: k }))}
                 >
                   {label}
                 </button>
               ))}
-            </div>
-            {tags.length > 0 && state.author === '' ? (
-              <div className={styles.tags}>
-                {shownTags.map((tg) => (
-                  <button
-                    key={tg}
-                    type="button"
-                    className={state.tag === tg ? `${styles.tag} ${styles.tagOn}` : styles.tag}
-                    onClick={() => setState((s) => ({ ...s, tag: s.tag === tg ? '' : tg }))}
-                  >
-                    {tg}
-                  </button>
-                ))}
-                {tags.length > 8 ? (
-                  <button type="button" className={styles.tag} onClick={() => setOpenTags((v) => !v)}>
-                    {openTags ? '收起' : '全部分类'}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            <div className={styles.creatorRow}>
               <button
                 type="button"
-                className={state.author ? `${styles.creatorBtn} ${styles.creatorBtnOn}` : styles.creatorBtn}
+                className={state.author ? `${styles.tag} ${styles.tagOn}` : styles.tag}
                 onClick={() => setTab('creators')}
               >
                 {state.author ? `创作者：${state.author}` : '创作者'}
@@ -258,9 +284,9 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                   取消筛选
                 </button>
               ) : null}
-            </div>
-            <div className={styles.submitHint}>
-              投稿角色卡：联系 3645017634@qq.com（注明作者署名与来源链接）
+              <button type="button" className={styles.submitBtn} onClick={() => setSubmitOpen(true)}>
+                投稿
+              </button>
             </div>
             <div className={styles.resultInfo}>
               {state.q || state.tag || state.author || state.orient !== 'all'
@@ -341,6 +367,26 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           </div>
         ) : null}
       </div>
+      {submitOpen ? (
+        <div className={styles.submitOverlay} onClick={() => setSubmitOpen(false)}>
+          <div className={styles.submitDialog} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.submitTitle}>投稿角色卡</div>
+            <div className={styles.submitText}>
+              欢迎投稿角色卡。请发送邮件至
+              <a className={styles.submitMail} href="mailto:3645017634@qq.com">3645017634@qq.com</a>
+              ，并注明：
+            </div>
+            <div className={styles.submitList}>
+              <div>· 角色卡名称</div>
+              <div>· 作者署名</div>
+              <div>· 来源链接（如有）</div>
+            </div>
+            <button type="button" className={styles.submitClose} onClick={() => setSubmitOpen(false)}>
+              知道了
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>,
     document.body
   )

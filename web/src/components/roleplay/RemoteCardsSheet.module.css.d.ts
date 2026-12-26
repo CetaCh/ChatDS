@@ -50,5 +50,15 @@ declare const styles: {
   readonly "creatorAvatar": string;
   readonly "creatorName": string;
   readonly "creatorCount": string;
+  readonly "filterRow": string;
+  readonly "submitBtn": string;
+  readonly "submitOverlay": string;
+  readonly "submitDialog": string;
+  readonly "submitTitle": string;
+  readonly "submitText": string;
+  readonly "submitMail": string;
+  readonly "submitList": string;
+  readonly "submitClose": string;
+  readonly "recommendHint": string;
 };
 export = styles;
