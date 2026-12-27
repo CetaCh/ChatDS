@@ -124,7 +124,7 @@ export const MessageList = ({
           }}
           atBottomThreshold={40}
           itemContent={(index, message) => (
-            <div className={styles.column} data-turbo-session={session.id}>
+            <div className={styles.column} data-turbo-session={session.id} data-message-id={message.id}>
               {message.role === 'user' ? (
                 <UserMessage
                   sessionId={session.id}

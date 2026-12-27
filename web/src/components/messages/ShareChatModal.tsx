@@ -4,16 +4,19 @@ import { toPng } from 'html-to-image'
 import { showToast } from '../base/toastState.js'
 import { pushBack } from '../../app/backStack.js'
 import { useChatStore } from '../../services/chat/store.js'
-import { getVisibleMessages } from '../../services/chat/branches.js'
-import { useCharacters, useMyPersona } from '../../services/roleplay/store.js'
-import { getSessionRole } from '../../services/roleplay/session.js'
-import { parseTurboResponse } from '../../services/turbo.js'
+import { buildMessageVersions, getVisibleMessages, type MessageVersions } from '../../services/chat/branches.js'
+import { UserMessage } from './UserMessage.js'
+import { AssistantMessage } from './AssistantMessage.js'
 import { LOGO_DATA_URL } from '../../assets/logoBase64.js'
 import styles from './ShareChatModal.module.css'
 
+const EMPTY_VERSIONS: MessageVersions = { ids: [], index: -1 }
+
 /**
- * 分享聊天记录：复用真实的消息组件（UserMessage / AssistantMessage）在离屏容器里渲染全部可见消息，
- * 再用 html-to-image 截成图片，保证样式和聊天界面一致。
+ * 分享聊天记录：
+ * - 消息直接用真实消息组件（UserMessage / AssistantMessage）渲染，样式与聊天页一致
+ * - 渲染在一个离屏容器（复制页面主题容器）里，深色 / 浅色跟随当前页面
+ * - 支持勾选要分享的消息，含「选到这里」按范围选择
  */
 export const ShareChatModal = ({
   sessionId,
@@ -23,93 +26,86 @@ export const ShareChatModal = ({
   onClose: () => void
 }) => {
   const session = useChatStore((s) => s.sessionCache[sessionId])
-  const me = useMyPersona((st) => st.me)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(true)
+  const [picking, setPicking] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [anchorId, setAnchorId] = useState<string | null>(null)
+  const [built, setBuilt] = useState(false)
   const shotRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
   useEffect(() => pushBack(() => onCloseRef.current()), [])
 
-  const shotItems = useMemo(() => {
-    if (!session) {
-      return []
+  const visible = useMemo(() => (session ? getVisibleMessages(session) : []), [session])
+  const versions = useMemo(
+    () => (session ? buildMessageVersions(session, new Map()) : new Map<string, MessageVersions>()),
+    [session]
+  )
+  const shown = useMemo(() => visible.filter((m) => selected.has(m.id)), [visible, selected])
+
+  // 首次打开默认全选
+  useEffect(() => {
+    if (!built && visible.length > 0) {
+      setSelected(new Set(visible.map((m) => m.id)))
+      setBuilt(true)
     }
-    const meta = getSessionRole(sessionId)
-    const chars = useCharacters.getState().list
-    const visible = getVisibleMessages(session)
-    const out: { role: 'user' | 'assistant'; text: string; avatar?: string; name?: string }[] = []
-    for (const m of visible) {
-      if (m.role === 'assistant') {
-        const raw = m.blocks
-          .filter((b) => b.type === 'text')
-          .map((b) => (b.type === 'text' ? b.text : ''))
-          .join('')
-        const text = parseTurboResponse(raw).cleanText.trim()
-        if (!text) {
-          continue
-        }
-        const id =
-          (m as { speakerId?: string }).speakerId ??
-          (meta?.kind === 'char' ? meta.characterId : undefined)
-        const c = id ? chars.find((x) => x.id === id) : undefined
-        out.push({ role: 'assistant', text, avatar: c?.avatar, name: c?.name })
-      } else {
-        out.push({ role: 'user', text: m.content, avatar: me.avatar || undefined, name: me.name || '我' })
-      }
-    }
-    return out
-  }, [session, sessionId, me])
+  }, [visible, built])
 
   useEffect(() => {
+    if (!built) {
+      return
+    }
     let alive = true
     setBusy(true)
     const node = shotRef.current
     if (!node) {
       return
     }
-    // 等真实消息组件渲染并加载图片（头像）后再截图
     const timer = setTimeout(() => {
       toPng(node, {
         pixelRatio: 2,
-        backgroundColor: '#f5f5f5',
-        cacheBust: true,
+        cacheBust: false,
         filter: (el) => {
-          // 操作按钮、分支切换、等待动画等不进分享图
-          const cls = String(el.className || '')
-          if (cls.includes('actions') || cls.includes('bottom') || cls.includes('waiting')) {
-            return false
-          }
-          return true
+          const cls = String((el as HTMLElement).className || '')
+          return !(cls.includes('actions') || cls.includes('bottom') || cls.includes('waiting'))
         },
       })
         .then((dataUrl) => {
-          if (!alive) {
-            return
-          }
+          if (!alive) return
           setUrl(dataUrl)
           setBusy(false)
         })
         .catch((e) => {
-          if (!alive) {
-            return
-          }
+          if (!alive) return
           setBusy(false)
           showToast('生成分享图失败：' + (e instanceof Error ? e.message : String(e)))
         })
-    }, 120)
+    }, 80)
     return () => {
       alive = false
       clearTimeout(timer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shotItems.length, sessionId])
+  }, [built, shown.map((m) => m.id).join(','), sessionId])
+
+  const toggle = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const msgText = (m: (typeof visible)[number]): string =>
+    m.role === 'assistant'
+      ? m.blocks.filter((b) => b.type === 'text').map((b) => (b.type === 'text' ? b.text : '')).join('').slice(0, 40)
+      : m.content.slice(0, 40)
 
   const download = () => {
-    if (!url) {
-      return
-    }
+    if (!url) return
     const a = document.createElement('a')
     a.href = url
     a.download = `ChatDS-${Date.now()}.png`
@@ -120,9 +116,7 @@ export const ShareChatModal = ({
   }
 
   const share = async () => {
-    if (!url) {
-      return
-    }
+    if (!url) return
     try {
       const res = await fetch(url)
       const blob = await res.blob()
@@ -143,46 +137,100 @@ export const ShareChatModal = ({
         <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
           <div className={styles.head}>
             <span className={styles.title}>分享聊天记录</span>
-            <button type="button" className={styles.close} onClick={onClose}>
-              ×
-            </button>
+            <button type="button" className={styles.close} onClick={onClose}>×</button>
           </div>
-          <div className={styles.preview}>
-            {busy ? (
-              <div className={styles.loading}>正在生成分享图…</div>
-            ) : (
-              <img className={styles.image} src={url} alt="" />
-            )}
-          </div>
+
+          {picking ? (
+            <div className={styles.pickList}>
+              <div className={styles.pickRows}>
+                {visible.map((m, idx) => (
+                  <div key={m.id} className={styles.pickRow}>
+                    <label className={styles.pickCheck}>
+                      <input type="checkbox" checked={selected.has(m.id)} onChange={() => toggle(m.id)} />
+                      <span className={styles.pickIdx}>{idx + 1}</span>
+                      <span className={styles.pickText}>{msgText(m) || '（空）'}</span>
+                    </label>
+                    <button
+                      type="button"
+                      className={styles.pickHere}
+                      onClick={() => {
+                        if (!anchorId) {
+                          setAnchorId(m.id)
+                          return
+                        }
+                        const a = visible.findIndex((x) => x.id === anchorId)
+                        const b = visible.findIndex((x) => x.id === m.id)
+                        const lo = Math.min(a, b)
+                        const hi = Math.max(a, b)
+                        const next = new Set(selected)
+                        for (let i = lo; i <= hi; i++) next.add(visible[i].id)
+                        setSelected(next)
+                        setAnchorId(null)
+                      }}
+                    >
+                      {anchorId ? '选到这里' : '起点'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className={styles.pickDone} onClick={() => setPicking(false)}>完成</button>
+            </div>
+          ) : (
+            <>
+              <div className={styles.rangeBar}>
+                <span className={styles.rangeLabel}>已选 {selected.size}/{visible.length} 条</span>
+                <button type="button" className={styles.rangeBtn} onClick={() => setPicking(true)}>选择</button>
+              </div>
+              <div className={styles.preview}>
+                {busy ? (
+                  <div className={styles.loading}>正在生成分享图…</div>
+                ) : url ? (
+                  <img className={styles.image} src={url} alt="" />
+                ) : (
+                  <div className={styles.loading}>请选择要分享的消息</div>
+                )}
+              </div>
+            </>
+          )}
           <div className={styles.actions}>
-            <button type="button" className={styles.btnGhost} onClick={download} disabled={!url}>
-              保存图片
-            </button>
-            <button type="button" className={styles.btnPrimary} onClick={share} disabled={!url}>
-              分享
-            </button>
+            <button type="button" className={styles.btnGhost} onClick={download} disabled={!url}>保存图片</button>
+            <button type="button" className={styles.btnPrimary} onClick={share} disabled={!url}>分享</button>
           </div>
         </div>
       </div>
 
-      {/* 离屏渲染区：仿 chat-demo 样式排版（头像在消息左侧同一行），被截图的就是它 */}
+      {/* 离屏渲染容器：内容直接用真实消息组件，主题跟随当前页面（不在页面内显示） */}
       <div className={styles.shotWrap} aria-hidden="true">
-        <div ref={shotRef} className={styles.shot}>
+        <div ref={shotRef} className={styles.shot} data-shot-theme={document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light'}>
           <div className={styles.shotHead}>
             <img className={styles.shotLogo} src={LOGO_DATA_URL} alt="" />
             <span className={styles.shotBrand}>ChatDS</span>
           </div>
-          <div className={styles.shotBody} data-shot-messages={sessionId}>
-            {shotItems.map((it, i) => (
-              <div key={i} className={styles.shotRow}>
-                <span className={styles.shotAvatar}>
-                  {it.avatar ? (
-                    <img src={it.avatar} alt="" />
-                  ) : (
-                    (it.name || '？').slice(0, 1)
-                  )}
-                </span>
-                <div className={styles.shotBubble}>{it.text}</div>
+          <div className={styles.shotBody}>
+            {shown.map((m) => (
+              <div key={m.id} className={styles.shotMsg}>
+                {m.role === 'user' ? (
+                  <UserMessage
+                    sessionId={sessionId}
+                    message={m}
+                    retryUploadId={null}
+                    isFirst={false}
+                    isLast={false}
+                    busy={false}
+                    versions={versions.get(m.id) ?? EMPTY_VERSIONS}
+                    onSelectVersion={() => {}}
+                  />
+                ) : (
+                  <AssistantMessage
+                    sessionId={sessionId}
+                    message={m}
+                    isLast={false}
+                    streaming={false}
+                    busy={false}
+                    versions={versions.get(m.id) ?? EMPTY_VERSIONS}
+                    onSelectVersion={() => {}}
+                  />
+                )}
               </div>
             ))}
           </div>

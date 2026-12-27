@@ -88,83 +88,142 @@
   top: 0;
   pointer-events: none;
 }.shot{
-  width: 400px;
-  background: #f5f5f5;
-  padding: 16px 12px 16px;
+  width: 360px;
+  padding: 12px;
   box-sizing: border-box;
-  font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  color: #222;
-}.shotHead{
+  background: var(--dsw-alias-bg-base, #ffffff);
+  color: var(--dsw-alias-label-primary, #0f1115);
+}
+.shotBody{
+  display: flex;
+  flex-direction: column;
+}
+.shotMsg{
+  margin-top: 8px;
+}
+.shotBody > .shotMsg:first-child{ margin-top: 0; }
+/* 离屏分享图里收掉真实组件自带的底部留白，避免消息之间间距过大 */
+.shotMsg > *{ padding-bottom: 4px !important; }
+.shotMsg > * > *{ margin-top: 4px !important; }
+/* 隐藏消息下方操作区（分享图里不需要按钮） */
+.shotMsg [class*="actions-"],
+.shotMsg [class*="bottom-"]{ display: none !important; }
+.pickDone{
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+}
+.rangeBar{
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-
-  margin-bottom: 18px;
+  padding: 4px 16px 8px;
 }
-.shotHead > * + * { margin-left: 12px; }
-.shotLogo{
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-}.shotBrand{
-  font-size: 26px;
-  font-weight: 600;
-}.shotTitle{
-  margin-left: auto;
-  font-size: 18px;
-  color: #888;
-  max-width: 45%;
+.rangeLabel{
+  flex: 1;
+  font-size: calc(12px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+}
+.rangeBtn{
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  cursor: pointer;
+}
+.pickList{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 16px 8px;
+  display: flex;
+  flex-direction: column;
+}
+.pickRows{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pickRow{
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+.pickRow:last-child{ border-bottom: 0; }
+.pickCheck{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+.pickCheck > * + * { margin-left: 8px; }
+.pickIdx{
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.pickText{
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}.shotBody{
-  display: flex;
-  flex-direction: column;
-
+  font-size: calc(13px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-primary);
 }
-.shotBody > * + * { margin-top: 0; }
-.shotRow{
-  display: flex;
-  align-items: flex-start;
-
-}
-.shotRow > * + * { margin-left: 10px; }
-.shotRowUser{
-  flex-direction: row-reverse;
-}.shotAvatar{
+.pickHere{
   flex: none;
-  width: 36px;
+  margin-left: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  cursor: pointer;
+}
+.pickDone{
+  flex: none;
   height: 36px;
-  border-radius: 50%;
-  background: #3a3a40;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+}
+.shotHead{
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}.shotAvatar img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}.shotBubble{
-  max-width: 76%;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #333;
-  font-size: 22px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  word-break: break-word;
-}.shotBubbleUser{
-  background: #80c940;
-  color: #fff;
-}.shotFoot{
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-bottom: 12px;
+}
+.shotHead > * + * { margin-left: 10px; }
+.shotLogo{
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.shotBrand{
+  font-size: 20px;
+  font-weight: 600;
+}
+.shotFoot{
+  margin-top: 14px;
   text-align: center;
-  color: #9aa0a6;
-  font-size: 18px;
+  color: var(--dsw-alias-label-tertiary, #9aa0a6);
+  font-size: 11px;
   line-height: 1.5;
 }
