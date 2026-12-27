@@ -441,7 +441,7 @@ const MainList = ({
             }}
           >
             <span className={styles.rowIcon}>
-              <IconDarkOutline16 />
+              <IconShieldOutline16 />
             </span>
             <span className={styles.rowTitle}>{t('setLabelGlass')}</span>
             <span className={styles.rowValue}>
@@ -461,7 +461,7 @@ const MainList = ({
             }}
           >
             <span className={styles.rowIcon}>
-              <IconDarkOutline16 />
+              <IconZapOutline16 />
             </span>
             <span className={styles.rowTitle}>{t('setHapticsTitle')}</span>
             <span className={styles.rowValue}>

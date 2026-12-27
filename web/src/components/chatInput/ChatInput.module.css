@@ -220,6 +220,8 @@
   min-width: 0;
 }
 .toggles > * + * { margin-left: 10px; }
+/* Tooltip 的 .trigger 是 display:contents，margin 加在它身上不生效 → 作用到里面的实际元素 */
+.toggles > * + * > * { margin-left: 10px; }
 .collapsedToggles .toggleLabel{
   display: none;
 }.toggle{
