@@ -23,6 +23,12 @@ import {
 } from '../../services/roleplay/remoteCards.js'
 import styles from './RemoteCardsSheet.module.css'
 
+/** 卡片高度估算：带作者行的卡更高，给 content-visibility 一个接近实际的占位高度 */
+const cellClass = (c: RemoteCard) =>
+  typeof c.author === 'string' && c.author.length > 0
+    ? `${styles.card} ${styles.cvCellTall}`
+    : `${styles.card} ${styles.cvCell}`
+
 /** 角色卡市场：与官网 cards.html 同一套数据与筛选逻辑，点开卡片可一键添加到本地角色库 */
 export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   const cached = useMemo(() => readCardsCache(), [])
@@ -178,7 +184,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           <div className={styles.list}>
             {list.length === 0 ? <div className={styles.empty}>这位创作者还没有角色</div> : null}
             {list.map((c) => (
-              <button key={c._i} type="button" className={styles.card} onClick={() => setCur(c)}>
+              <button key={c._i} type="button" className={cellClass(c)} onClick={() => setCur(c)}>
                 <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
                 <span className={styles.cardMain}>
                   <span className={styles.cardTop}>
@@ -328,7 +334,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
               </div>
             ) : null}
             {recommended.map((c) => (
-              <button key={c._i} type="button" className={styles.card} onClick={() => setCur(c)}>
+              <button key={c._i} type="button" className={cellClass(c)} onClick={() => setCur(c)}>
                 <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
                 <span className={styles.cardMain}>
                   <span className={styles.cardTop}>
@@ -400,7 +406,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                 <div className={styles.empty}>没有找到匹配的角色</div>
               ) : null}
               {!loading && !error && filtered.map((c) => (
-                <button key={c._i} type="button" className={styles.card} onClick={() => setCur(c)}>
+                <button key={c._i} type="button" className={cellClass(c)} onClick={() => setCur(c)}>
                   <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
                   <span className={styles.cardMain}>
                     <span className={styles.cardTop}>

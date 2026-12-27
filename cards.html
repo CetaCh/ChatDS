@@ -107,6 +107,9 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .meta .sort button.on{background:var(--bg-layer-3);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08);}
 
 .list{display:flex;flex-direction:column;gap:10px;}
+/* 长列表滚动优化：视口外条目跳过渲染，低版本不支持时自动忽略 */
+.list > *{content-visibility:auto;contain-intrinsic-size:auto 86px;}
+.list > .prow{content-visibility:auto;contain-intrinsic-size:auto 64px;}
 .card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;
   border-radius:16px;background:var(--bg-layer-2);box-shadow:var(--shadow-card);
   transition:transform .12s var(--ease),background .16s;border:1px solid transparent;}
@@ -195,7 +198,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 @keyframes prog{0%{left:-30%}100%{left:100%}}
 .progress-text{font-size:12px;color:var(--text-3);white-space:nowrap;}
 /* 创作者列表项 / 标签项 */
-.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;content-visibility:auto;contain-intrinsic-size:auto 64px;
   background:var(--bg-layer-2);box-shadow:var(--shadow-card);border:1px solid transparent;}
 .prow .pavatar{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:700;color:#fff;background:#3a3a40;overflow:hidden;}

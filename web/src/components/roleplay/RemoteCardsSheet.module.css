@@ -278,3 +278,13 @@
   color: var(--dsw-alias-label-tertiary);
   white-space: nowrap;
 }
+.cvCell{
+  content-visibility: auto;
+  contain-intrinsic-size: auto 66px;
+}.cvCellTall{
+  content-visibility: auto;
+  contain-intrinsic-size: auto 80px;
+}.creatorItem{
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
+}
