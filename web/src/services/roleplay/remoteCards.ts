@@ -5,7 +5,7 @@ import type { Character } from './types.js'
  * 数据格式与网站 cards.html 完全一致，字段：name/tagline/tags/orient/title/persona/greeting/style/memory/code。
  * fetch 走 gh-proxy（与文档一致，国内直连 GitHub 常超时），先比对 cardsver.txt 再决定是否下载。
  */
-const BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/CetaCh/ChatDS/main/'
+const BASE = 'https://gh-proxy.org/https://raw.githubusercontent.com/CetaCh/ChatDS/main/'
 const CARDS_JSON = BASE + 'cards.json'
 const CARDS_VER = BASE + 'cardsver.txt'
 const CACHE_KEY = 'chat-demo:cards:json'

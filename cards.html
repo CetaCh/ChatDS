@@ -342,7 +342,7 @@ function applyData(d){
   $('#subCount').textContent='女性向 '+f.length+' 张 · 男性向 '+m.length+' 张 · 共 '+CARDS.length+' 张';
   buildSegs();buildTags();render();
 }
-var RAW_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/CetaCh/ChatDS/main/';
+var RAW_BASE = 'https://gh-proxy.org/https://raw.githubusercontent.com/CetaCh/ChatDS/main/';
 function proxyFetch(path){
   var local = fetch(path,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r; });
   return local.catch(function(){

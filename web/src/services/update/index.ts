@@ -12,7 +12,6 @@
 const RAW = 'https://raw.githubusercontent.com/CetaCh/ChatDS/main/version.txt'
 /** 统一走 ghproxy 镜像：直连 raw 在部分网络下不可用，首次检查会卡在直连超时 */
 const PROXIES = [
-  'https://gh-proxy.com/',
   'https://gh-proxy.org/',
   'https://ghproxy.net/',
 ]
