@@ -312,6 +312,7 @@ final class RouterViewController: UIViewController, QLPreviewControllerDataSourc
 
     // MARK: - 文件选择
 
+    @available(iOS 18.4, *)
     func presentPicker(parameters: WKOpenPanelParameters, completion: @escaping ([URL]?) -> Void) {
         // 上一次的选择回调如果没走完（比如连续点两次），先给它一个空结果，避免网页一直等待
         if let previous = pendingPanel {
@@ -323,11 +324,20 @@ final class RouterViewController: UIViewController, QLPreviewControllerDataSourc
 
     /// 从「文件 App / iCloud 云盘 / 其他 App 提供的文稿」里挑文件
     private func presentDocumentPicker(allowMultiple: Bool) {
-        var types: [UTType] = [.item]
-        if let images = UTType("public.image") { types.append(images) }
-        if let movies = UTType("public.movie") { types.append(movies) }
-        if let audio = UTType("public.audio") { types.append(audio) }
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        if #available(iOS 14.0, *) {
+            var types: [UTType] = [.item]
+            if let images = UTType("public.image") { types.append(images) }
+            if let movies = UTType("public.movie") { types.append(movies) }
+            if let audio = UTType("public.audio") { types.append(audio) }
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+            picker.allowsMultipleSelection = allowMultiple
+            picker.delegate = self
+            topPresented().present(picker, animated: true)
+            return
+        }
+        // iOS 13：用旧版构造器
+        let legacyTypes: [String] = ["public.item", "public.image", "public.movie", "public.audio"]
+        let picker = UIDocumentPickerViewController(documentTypes: legacyTypes, in: .import)
         picker.allowsMultipleSelection = allowMultiple
         picker.delegate = self
         // 选完（多选时点「打开」/「完成」）由 documentPicker(_:didPickDocumentsAt:) 回到网页
@@ -354,8 +364,13 @@ final class RouterViewController: UIViewController, QLPreviewControllerDataSourc
             host.present(activity, animated: true)
             return
         }
-        let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
-        host.present(picker, animated: true)
+        if #available(iOS 14.0, *) {
+            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
+            host.present(picker, animated: true)
+        } else {
+            let picker = UIDocumentPickerViewController(forExporting: urls)
+            host.present(picker, animated: true)
+        }
     }
 
     /// 预览附件（PDF / 图片 / 文本）

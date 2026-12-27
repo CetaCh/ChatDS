@@ -83,6 +83,15 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
         task.resume()
     }
 
+    // 协议要求：downloadTask(with:completionHandler:) 不会走这里，保留空实现以满足 URLSessionDownloadDelegate
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    didCompleteWithError error: Error?) {
+    }
+
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                     didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
                     totalBytesExpectedToWrite: Int64) {

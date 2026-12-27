@@ -370,7 +370,8 @@ final class Net: NSObject, URLSessionDataDelegate {
 
     /// iOS 的网络错误是英文的，这里换成页面里能看懂的说法
     private static func friendly(_ error: NSError) -> String {
-        switch error.code where error.domain == NSURLErrorDomain {
+        guard error.domain == NSURLErrorDomain else { return error.localizedDescription }
+        switch error.code {
         case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
             return "网络连接已断开，请检查 Wi-Fi 或移动数据"
         case NSURLErrorTimedOut:

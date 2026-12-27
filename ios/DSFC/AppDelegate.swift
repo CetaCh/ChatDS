@@ -92,6 +92,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, WKNavigationDelegat
     // MARK: - WKUIDelegate
 
     /// 网页里的 <input type="file">（上传附件）走这里弹系统文件选择器
+    @available(iOS 18.4, *)
     func webView(_ webView: WKWebView,
                  runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo,
@@ -131,7 +132,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, WKNavigationDelegat
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.banner, .list])
+        if #available(iOS 14.0, *) {
+            completionHandler([.banner, .list])
+        } else {
+            completionHandler([.alert, .sound])
+        }
     }
 
     private func topMost() -> UIViewController? {
