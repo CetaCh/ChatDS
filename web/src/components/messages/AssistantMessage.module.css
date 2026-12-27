@@ -1,4 +1,4 @@
-.message {
+.message{
   position: relative;
 
   &:hover .actions,
@@ -9,16 +9,14 @@
   :global(.ds-assistant-message-main-content) {
     padding-bottom: 6px;
   }
-}
-
-.waiting {
+}.waiting{
   display: flex;
   align-items: center;
-  gap: 6px;
+
   height: 34px;
 }
-
-.waitingDot {
+.waiting > * + * { margin-left: 6px; }
+.waitingDot{
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -32,9 +30,7 @@
   &:nth-child(3) {
     animation-delay: 0.2s;
   }
-}
-
-@keyframes fading {
+}@keyframes fading{
   0%,
   100% {
     opacity: 0.3;
@@ -44,12 +40,10 @@
   66% {
     opacity: 1;
   }
-}
-
-.notice {
+}.notice{
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+
   margin-top: 8px;
   font-size: calc(14px * var(--app-font-scale, 1));
   line-height: 22px;
@@ -66,8 +60,8 @@
     white-space: pre-wrap;
   }
 }
-
-.noticeAction {
+.notice > * + * { margin-left: 6px; }
+.noticeAction{
   padding: 0;
   border: none;
   background: none;
@@ -79,36 +73,30 @@
   &:hover {
     text-decoration: underline;
   }
-}
-
-.bottom {
+}.bottom{
   position: relative;
   left: -6px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+
   padding-top: 12px;
   padding-bottom: 10px;
 }
-
-.actions {
+.bottom > * + * { margin-left: 10px; }
+.actions{
   display: flex;
   align-items: center;
-  gap: 10px;
+
   opacity: 0;
   transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
 }
-
-.alwaysShow {
+.actions > * + * { margin-left: 10px; }
+.alwaysShow{
   opacity: 1;
-}
-
-.continueButton {
+}.continueButton{
   margin-left: auto;
-}
-
-.summary {
+}.summary{
   display: flex;
   align-items: center;
   width: fit-content;
@@ -136,25 +124,22 @@
     background-color: var(--dsw-alias-interactive-bg-hover);
     --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
   }
-}
-
-/* 角色标识：头像 + 名字 */
-.speaker {
+}/* 角色标识：头像 + 名字 */
+.speaker{
   display: flex;
   align-items: center;
-  gap: 8px;
+
   margin-bottom: 8px;
 }
-
-.speakerAvatar {
+/* 角色标识：头像 + 名字 */
+.speaker > * + * { margin-left: 8px; }
+.speakerAvatar{
   width: 26px;
   height: 26px;
   border-radius: 8px;
   object-fit: cover;
   flex: none;
-}
-
-.speakerFallback {
+}.speakerFallback{
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,9 +151,7 @@
   font-weight: 600;
   color: #fff;
   background: #3A3A40;
-}
-
-.speakerName {
+}.speakerName{
   font-size: calc(13px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-secondary);

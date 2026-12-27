@@ -1,11 +1,10 @@
-.wrap {
+.wrap{
   display: inline;
   position: relative;
-}
-.tag {
+}.tag{
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+
   margin: 0 4px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -18,12 +17,12 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.tag svg {
+.tag > * + * { margin-left: 4px; }
+.tag svg{
   width: 12px;
   height: 12px;
   color: var(--dsw-alias-label-tertiary);
-}
-.panel {
+}.panel{
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
 
@@ -38,18 +37,17 @@
   color: var(--dsw-alias-label-secondary);
   white-space: pre-wrap;
   word-break: break-word;
-}
-.row {
+}.row{
   display: flex;
-  gap: 8px;
+
   align-items: flex-start;
 }
-.k {
+.row > * + * { margin-left: 8px; }
+.k{
   flex: none;
   width: 36px;
   color: var(--dsw-alias-label-tertiary);
-}
-.v {
+}.v{
   flex: 1;
   min-width: 0;
   white-space: pre-wrap;

@@ -1,15 +1,15 @@
-.root {
+.root{
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+
   width: 100%;
   padding-bottom: var(--safe-bottom, 0px);
 }
-
+.root > * + * { margin-top: 12px; }
 /* 按住时的全屏层：光晕 + 提示 + 声波 */
-.overlay {
+.overlay{
   position: fixed;
   inset: 0;
   z-index: 600;
@@ -19,14 +19,11 @@
   align-items: center;
   justify-content: flex-end;
   padding-bottom: calc(9vh + var(--safe-bottom, 0px));
-}
-
-/* 底部光晕：随声音能量变化 */
-
+}/* 底部光晕：随声音能量变化 */
 
 /* 光晕：蓝色常驻，红色叠在上层做透明度过渡，实现平滑变色 */
 .glow,
-.glowRed {
+.glowRed{
   position: absolute;
   left: 50%;
   bottom: calc(-240vw + 33vh);
@@ -37,39 +34,29 @@
   border-radius: 50%;
   filter: blur(30px);
   transition: opacity .42s cubic-bezier(.4,0,.2,1);
-}
-.glow {
+}.glow{
   background: radial-gradient(circle at 50% 50%, #1f6fe8 0%, #1f6fe8 34%, rgba(26, 99, 214, 0.92) 50%, rgba(16, 70, 170, 0.6) 64%, rgba(12, 50, 130, 0.22) 78%, rgba(10, 40, 110, 0) 90%);
   opacity: 1;
-}
-.glowRed {
+}.glowRed{
   background: radial-gradient(circle at 50% 50%, #f04444 0%, #f04444 34%, rgba(224, 49, 49, 0.92) 50%, rgba(190, 30, 30, 0.6) 64%, rgba(150, 20, 20, 0.22) 78%, rgba(120, 10, 10, 0) 90%);
   opacity: 0;
-}
-.cancel .glowRed { opacity: 1; }
-.cancel .glow { opacity: 0; }
-
-.hint {
+}.cancel .glowRed{ opacity: 1; }.cancel .glow{ opacity: 0; }.hint{
   position: relative;
   z-index: 2;
   font-size: calc(15px * var(--app-font-scale, 1));
   color: #fff;
   text-shadow: 0 1px 6px rgba(0, 20, 60, .45);
-}
-
-.cancel .hint {
+}.cancel .hint{
   color: #fff;
   text-shadow: 0 1px 6px rgba(60, 0, 0, .5);
-}
-
-/* 点阵声波条 */
-.wave {
+}/* 点阵声波条 */
+.wave{
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+
   width: 34vw;
   height: 22px;
   margin-top: 42px;
@@ -77,8 +64,9 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
-
-.dot {
+/* 点阵声波条 */
+.wave > * + * { margin-left: 4px; }
+.dot{
   display: block;
   flex: 1;
   min-width: 1.5px;
@@ -87,13 +75,9 @@
   background: rgba(255, 255, 255, .9);
   transform-origin: center;
   transition: transform .08s linear, height .08s linear;
-}
-
-.cancel .dot {
+}.cancel .dot{
   background: #ffb3b3;
-}
-
-.holdBtn {
+}.holdBtn{
   position: relative;
   z-index: 2;
   width: 100%;
@@ -108,13 +92,9 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-}
-
-.active .holdBtn {
+}.active .holdBtn{
   color: var(--dsw-alias-label-primary);
-}
-
-.kbdBtn {
+}.kbdBtn{
   position: absolute;
   right: 4px;
   bottom: 4px;
@@ -129,34 +109,24 @@
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
-}
-
-
-/* 按住说话：阻止 WebView 选字与长按菜单，防误触 */
+}/* 按住说话：阻止 WebView 选字与长按菜单，防误触 */
 .holdBtn,
-.root {
+.root{
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
   -webkit-user-drag: none;
-}
-.holdBtn::selection { background: transparent; }
-.root { -webkit-user-select: none; }
-
-/* 按住说话下方的细灰线分隔 */
-.divider {
+}.holdBtn::selection{ background: transparent; }.root{ -webkit-user-select: none; }/* 按住说话下方的细灰线分隔 */
+.divider{
   width: 100%;
   height: 1px;
   background: var(--dsw-alias-border-l1);
   opacity: .9;
   margin: 2px 0 6px;
-}
-
-.hint {
+}.hint{
   transition: color .2s ease;
-}
-.dot {
+}.dot{
   transition: transform .08s linear, height .08s linear, background-color .28s ease;
 }

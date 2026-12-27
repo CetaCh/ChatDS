@@ -1,15 +1,16 @@
 /* Turbo 工具卡片：标题行 + 圆角卡片列表 */
-.wrap {
+.wrap{
   display: flex;
   flex-direction: column;
-  gap: 4px;
+
   margin: 2px 0 4px;
 }
-
-.head {
+/* Turbo 工具卡片：标题行 + 圆角卡片列表 */
+.wrap > * + * { margin-top: 4px; }
+.head{
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+
   align-self: flex-start;
   padding: 2px 4px;
   border: 0;
@@ -20,43 +21,39 @@
   font-weight: 500;
   cursor: pointer;
 }
-.headIcon {
+.head > * + * { margin-left: 8px; }
+.headIcon{
   display: inline-flex;
   color: var(--dsw-alias-label-tertiary);
-}
-.headText {
+}.headText{
   color: var(--dsw-alias-label-secondary);
-}
-.chev {
+}.chev{
   display: inline-flex;
   color: var(--dsw-alias-label-tertiary);
   transition: transform .18s ease;
-}
-.chevOpen { transform: rotate(0deg); }
-.chev:not(.chevOpen) { transform: rotate(-90deg); }
-
-.list {
+}.chevOpen{ transform: rotate(0deg); }.chev:not(.chevOpen){ transform: rotate(-90deg); }.list{
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
 
-.card {
+}
+.list > * + * { margin-top: 4px; }
+.card{
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
 
   display: flex;
   align-items: center;
-  gap: 8px;
+
   padding: 6px 9px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2)) 80%, transparent);
   border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
-.cardIcon {
+.card > * + * { margin-left: 8px; }
+.cardIcon{
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -66,29 +63,27 @@
   border-radius: 8px;
   background: var(--dsw-alias-bg-layer-3);
   color: var(--dsw-alias-label-secondary);
-}
-.cardBody {
+}.cardBody{
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+
 }
-.cardTitle {
+.cardBody > * + * { margin-top: 2px; }
+.cardTitle{
   font-size: calc(12px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.cardArgs {
+}.cardArgs{
   margin-left: 4px;
   font-size: calc(10.5px * var(--app-font-scale, 1));
   font-weight: 400;
   color: var(--dsw-alias-label-tertiary);
-}
-.cardResult {
+}.cardResult{
   font-size: calc(10.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   line-height: 1.35;

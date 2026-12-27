@@ -1,5 +1,5 @@
 /* 剧情模式全屏舞台：背景铺满 + 立绘居中 + 底部对话框与选项 */
-.stage {
+.stage{
   position: fixed;
   inset: 0;
   z-index: 1400;
@@ -8,41 +8,36 @@
   overflow: hidden;
   background: #101014;
   color: #fff;
-}
-.bg {
+}.bg{
   position: absolute;
   inset: 0;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-}
-.bgFallback {
+}.bgFallback{
   position: absolute;
   inset: 0;
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(120, 160, 255, 0.35), transparent 60%),
     linear-gradient(160deg, #1b1f2a 0%, #0d1017 60%, #090b10 100%);
-}
-.scrim {
+}.scrim{
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, transparent 22%, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
-}
-
-.topBar {
+}.topBar{
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+
   padding: calc(10px + var(--safe-top, 0px)) 12px 6px;
 }
-.topSpacer {
+.topBar > * + * { margin-left: 8px; }
+.topSpacer{
   flex: 1;
-}
-.topBtn {
+}.topBtn{
   height: 30px;
   padding: 0 10px;
   border-radius: 8px;
@@ -52,12 +47,9 @@
   font-size: calc(12px * var(--app-font-scale, 1));
   backdrop-filter: blur(6px);
   cursor: pointer;
-}
-.topBtn:disabled {
+}.topBtn:disabled{
   opacity: 0.4;
-}
-
-.sprites {
+}.sprites{
   position: absolute;
   left: 0;
   right: 0;
@@ -66,25 +58,24 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
+
   padding: 0 8px 190px;
   pointer-events: none;
   z-index: 1;
 }
-.sprite {
+.sprites > * + * { margin-left: 4px; }
+.sprite{
   position: relative;
   max-width: 46%;
   flex: 0 1 auto;
   pointer-events: auto;
-}
-.sprite img {
+}.sprite img{
   display: block;
   max-height: 62vh;
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
-}
-.spriteRemove {
+}.spriteRemove{
   position: absolute;
   top: 2px;
   right: 2px;
@@ -98,9 +89,7 @@
   line-height: 22px;
   padding: 0;
   cursor: pointer;
-}
-
-.bottom {
+}.bottom{
   position: relative;
   z-index: 2;
   flex: 1 1 auto;
@@ -108,29 +97,29 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 10px;
+
   padding: 10px 14px calc(18px + var(--safe-bottom, 0px));
 }
-.dialog {
+.bottom > * + * { margin-top: 10px; }
+.dialog{
   border-radius: 14px;
   padding: 12px 14px;
   background: rgba(12, 14, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(10px);
-}
-.dialogText {
+}.dialogText{
   font-size: calc(15px * var(--app-font-scale, 1));
   line-height: 1.65;
   color: #f4f6fa;
   white-space: pre-wrap;
   word-break: break-word;
-}
-.choices {
+}.choices{
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
 }
-.choice {
+.choices > * + * { margin-top: 8px; }
+.choice{
   text-align: left;
   border-radius: 12px;
   padding: 11px 14px;
@@ -140,17 +129,16 @@
   font-size: calc(14px * var(--app-font-scale, 1));
   backdrop-filter: blur(8px);
   cursor: pointer;
-}
-.choiceAi {
+}.choiceAi{
   border-color: rgba(120, 170, 255, 0.6);
   background: rgba(30, 52, 96, 0.62);
   color: #e8f0ff;
-}
-.custom {
+}.custom{
   display: flex;
-  gap: 8px;
+
 }
-.input {
+.custom > * + * { margin-left: 8px; }
+.input{
   flex: 1;
   min-width: 0;
   height: 40px;
@@ -161,8 +149,7 @@
   color: #fff;
   font-size: calc(14px * var(--app-font-scale, 1));
   outline: none;
-}
-.customSend {
+}.customSend{
   height: 40px;
   padding: 0 16px;
   border-radius: 10px;
@@ -171,8 +158,7 @@
   color: #fff;
   font-size: calc(14px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-.customToggle {
+}.customToggle{
   align-self: flex-start;
   height: 34px;
   padding: 0 12px;
@@ -182,14 +168,12 @@
   color: #d8def0;
   font-size: calc(13px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-
-.immersive {
+}.immersive{
   position: relative;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+
   margin: 2px 12px 0;
   padding: 7px 10px;
   border-radius: 10px;
@@ -199,45 +183,41 @@
   font-size: calc(12px * var(--app-font-scale, 1));
   color: #e6eaf2;
 }
-.immersiveItem {
+.immersive > * + * { margin-left: 14px; }
+.immersiveItem{
   display: inline-flex;
-  gap: 4px;
+
   align-items: baseline;
 }
-.immersiveLabel {
+.immersiveItem > * + * { margin-left: 4px; }
+.immersiveLabel{
   color: rgba(255, 255, 255, 0.55);
-}
-.thinking {
+}.thinking{
   display: flex;
   align-items: center;
-  gap: 5px;
+
   padding: 2px 2px 0;
 }
-.thinkingDot {
+.thinking > * + * { margin-left: 5px; }
+.thinkingDot{
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.75);
   animation: storyDot 1s infinite ease-in-out;
-}
-.thinkingDot:nth-child(2) {
+}.thinkingDot:nth-child(2){
   animation-delay: 0.15s;
-}
-.thinkingDot:nth-child(3) {
+}.thinkingDot:nth-child(3){
   animation-delay: 0.3s;
-}
-.thinkingText {
+}.thinkingText{
   margin-left: 4px;
   font-size: calc(12px * var(--app-font-scale, 1));
   color: rgba(255, 255, 255, 0.65);
-}
-@keyframes storyDot {
+}@keyframes storyDot{
   0%, 80%, 100% { opacity: 0.25; }
   40% { opacity: 1; }
-}
-.choicesBusy .choice {
+}.choicesBusy .choice{
   opacity: 0.55;
-}
-.choice:disabled {
+}.choice:disabled{
   cursor: default;
 }

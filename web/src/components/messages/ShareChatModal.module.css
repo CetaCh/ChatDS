@@ -1,4 +1,4 @@
-.overlay {
+.overlay{
   position: fixed;
   inset: 0;
   z-index: 1900;
@@ -7,8 +7,7 @@
   justify-content: flex-end;
   background: rgba(0, 0, 0, 0.55);
   overscroll-behavior: contain;
-}
-.sheet {
+}.sheet{
   display: flex;
   flex-direction: column;
   max-height: 92vh;
@@ -19,8 +18,7 @@
   overflow: hidden;
   border-radius: 14px 14px 0 0;
   background: var(--dsw-alias-bg-base, #fff);
-}
-.head {
+}.head{
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -28,13 +26,11 @@
   height: 48px;
   padding: 0 8px 0 16px;
   box-sizing: border-box;
-}
-.title {
+}.title{
   font-size: calc(16px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
-}
-.close {
+}.close{
   width: 40px;
   height: 40px;
   border: 0;
@@ -43,8 +39,7 @@
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
-}
-.preview {
+}.preview{
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -53,77 +48,67 @@
   justify-content: center;
   padding: 0 16px 8px;
   background: var(--dsw-alias-bg-layer-2);
-}
-.image {
+}.image{
   max-width: 100%;
   border-radius: 10px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-.loading {
+}.loading{
   padding: 40px 0;
   font-size: calc(14px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
-}
-.actions {
+}.actions{
   flex: 0 0 auto;
   display: flex;
-  gap: 8px;
+
   padding: 10px 16px calc(14px + var(--safe-bottom, 0px));
 }
+.actions > * + * { margin-left: 8px; }
 .btnGhost,
-.btnPrimary {
+.btnPrimary{
   flex: 1;
   height: 42px;
   border-radius: 8px;
   font-size: calc(14px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-.btnGhost {
+}.btnGhost{
   border: 1px solid var(--dsw-alias-border-l2);
   background: transparent;
   color: var(--dsw-alias-label-primary);
-}
-.btnPrimary {
+}.btnPrimary{
   border: 0;
   background: var(--dsw-alias-brand-primary, #3964FE);
   color: #fff;
-}
-.btnPrimary:disabled,
-.btnGhost:disabled {
+}.btnPrimary:disabled,
+.btnGhost:disabled{
   opacity: 0.5;
-}
-
-/* 离屏渲染区：布局完整但移出视口，供 html-to-image 截图 */
-.shotWrap {
+}/* 离屏渲染区：布局完整但移出视口，供 html-to-image 截图 */
+.shotWrap{
   position: fixed;
   left: -10000px;
   top: 0;
   pointer-events: none;
-}
-.shot {
+}.shot{
   width: 400px;
   background: #f5f5f5;
   padding: 16px 12px 16px;
   box-sizing: border-box;
   font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
   color: #222;
-}
-.shotHead {
+}.shotHead{
   display: flex;
   align-items: center;
-  gap: 12px;
+
   margin-bottom: 18px;
 }
-.shotLogo {
+.shotHead > * + * { margin-left: 12px; }
+.shotLogo{
   width: 44px;
   height: 44px;
   border-radius: 10px;
-}
-.shotBrand {
+}.shotBrand{
   font-size: 26px;
   font-weight: 600;
-}
-.shotTitle {
+}.shotTitle{
   margin-left: auto;
   font-size: 18px;
   color: #888;
@@ -131,21 +116,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.shotBody {
+}.shotBody{
   display: flex;
   flex-direction: column;
-  gap: 0;
+
 }
-.shotRow {
+.shotBody > * + * { margin-top: 0; }
+.shotRow{
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+
 }
-.shotRowUser {
+.shotRow > * + * { margin-left: 10px; }
+.shotRowUser{
   flex-direction: row-reverse;
-}
-.shotAvatar {
+}.shotAvatar{
   flex: none;
   width: 36px;
   height: 36px;
@@ -158,13 +143,11 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-}
-.shotAvatar img {
+}.shotAvatar img{
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.shotBubble {
+}.shotBubble{
   max-width: 76%;
   padding: 10px 14px;
   border-radius: 10px;
@@ -174,12 +157,10 @@
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
-}
-.shotBubbleUser {
+}.shotBubbleUser{
   background: #80c940;
   color: #fff;
-}
-.shotFoot {
+}.shotFoot{
   margin-top: 18px;
   padding-top: 12px;
   text-align: center;

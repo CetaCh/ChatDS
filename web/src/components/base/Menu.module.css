@@ -1,8 +1,6 @@
-.anchor {
+.anchor{
   display: inline-flex;
-}
-
-.menu {
+}.menu{
   position: fixed;
   z-index: 900;
   box-sizing: border-box;
@@ -14,12 +12,10 @@
     0 0 1px rgba(0, 0, 0, 0.2),
     0 0 4px rgba(0, 0, 0, 0.02),
     0 12px 32px rgba(0, 0, 0, 0.08);
-}
-
-.option {
+}.option{
   display: flex;
   align-items: center;
-  gap: 8px;
+
   padding: 8px 10px;
   border-radius: 8px;
   font-size: calc(14px * var(--app-font-scale, 1));
@@ -32,13 +28,11 @@
     background-color: var(--dsw-alias-interactive-bg-hover);
   }
 }
-
-.icon {
+.option > * + * { margin-left: 8px; }
+.icon{
   display: flex;
   font-size: calc(16px * var(--app-font-scale, 1));
-}
-
-.danger {
+}.danger{
   color: var(--dsw-alias-state-error-primary);
 
   &:hover {

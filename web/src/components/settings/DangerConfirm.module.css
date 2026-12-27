@@ -1,4 +1,4 @@
-.overlay {
+.overlay{
   position: fixed;
   inset: 0;
   z-index: 1300;
@@ -9,14 +9,10 @@
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(3px);
   animation: fadeIn 0.18s ease both;
-}
-
-@keyframes fadeIn {
+}@keyframes fadeIn{
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-.box {
+}.box{
   width: 100%;
   max-width: 380px;
   padding: 22px 20px 18px;
@@ -25,28 +21,21 @@
   border: 1px solid rgba(255, 70, 70, 0.35);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
   animation: dangerBoxIn 0.26s cubic-bezier(0.22, 0.92, 0.24, 1) both;
-}
-@keyframes dangerBoxIn {
+}@keyframes dangerBoxIn{
   from { opacity: 0; transform: translateY(18px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.title {
+}.title{
   font-size: calc(16px * var(--app-font-scale, 1));
   font-weight: 650;
   text-align: center;
   color: var(--dsw-alias-label-primary);
-}
-
-.stepTag {
+}.stepTag{
   margin-top: 6px;
   font-size: calc(11.5px * var(--app-font-scale, 1));
   text-align: center;
   color: var(--dsw-alias-label-tertiary);
-}
-
-/* 大红字警示 */
-.danger {
+}/* 大红字警示 */
+.danger{
   margin: 16px 0 6px;
   padding: 14px 12px;
   border-radius: 12px;
@@ -58,22 +47,18 @@
   color: #ff3b30;
   background: rgba(255, 59, 48, 0.1);
   border: 1px solid rgba(255, 59, 48, 0.25);
-}
-
-.countdown {
+}.countdown{
   margin-top: 10px;
   font-size: calc(12.5px * var(--app-font-scale, 1));
   text-align: center;
   color: var(--dsw-alias-label-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-.actions {
+}.actions{
   display: flex;
-  gap: 10px;
+
   margin-top: 18px;
 }
-
-.actions > * {
+.actions > * + * { margin-left: 10px; }
+.actions > *{
   flex: 1;
 }

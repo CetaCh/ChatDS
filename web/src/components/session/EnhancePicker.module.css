@@ -1,4 +1,4 @@
-.trigger {
+.trigger{
   display: block;
   max-width: calc(100% - 24px);
   margin: 0 12px;
@@ -13,8 +13,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.overlay {
+}.overlay{
   position: fixed;
   inset: 0;
   z-index: 1500;
@@ -23,10 +22,7 @@
   justify-content: center;
   background: rgba(0, 0, 0, .35);
   animation: epOverlayIn 0.18s ease both;
-}
-@keyframes epOverlayIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes epSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-.sheet {
+}@keyframes epOverlayIn{ from { opacity: 0; } to { opacity: 1; } }@keyframes epSheetIn{ from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }.sheet{
   width: 100%;
   max-width: 480px;
   max-height: 70vh;
@@ -37,24 +33,23 @@
   background: var(--dsw-alias-bg-layer-3);
   padding: 14px 12px calc(20px + var(--safe-bottom, 0px));
   animation: epSheetIn 0.26s cubic-bezier(0.22, 0.92, 0.24, 1) both;
-}
-.head {
+}.head{
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+
   margin-bottom: 10px;
 }
-.title {
+.head > * + * { margin-left: 10px; }
+.title{
   margin: 0 6px;
   font-family: 'ChatDS Tourney', 'Noto Serif', Georgia, serif;
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--dsw-alias-label-primary);
-}
-.close {
+}.close{
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -63,9 +58,7 @@
   color: var(--dsw-alias-label-secondary);
   font-size: 18px;
   line-height: 1;
-}
-.searchBox { flex: 0 0 auto; margin-bottom: 10px; }
-.searchInput {
+}.searchBox{ flex: 0 0 auto; margin-bottom: 10px; }.searchInput{
   width: 100%;
   box-sizing: border-box;
   height: 40px;
@@ -77,21 +70,20 @@
   font: inherit;
   font-size: calc(14px * var(--app-font-scale, 1));
   outline: none;
-}
-.searchInput:focus { border-color: var(--dsw-alias-brand-primary); }
-.list {
+}.searchInput:focus{ border-color: var(--dsw-alias-brand-primary); }.list{
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
 }
-.item {
+.list > * + * { margin-top: 8px; }
+.item{
   display: flex;
   flex-direction: column;
-  gap: 3px;
+
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--dsw-alias-border-l2);
@@ -100,22 +92,20 @@
   text-align: left;
   cursor: pointer;
 }
-.itemName {
+.item > * + * { margin-top: 3px; }
+.itemName{
   font-size: calc(14px * var(--app-font-scale, 1));
   font-weight: 500;
-}
-.itemDesc {
+}.itemDesc{
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(12px * var(--app-font-scale, 1));
   line-height: 1.5;
-}
-.empty {
+}.empty{
   padding: 16px;
   text-align: center;
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(13px * var(--app-font-scale, 1));
-}
-.itemOn {
+}.itemOn{
   border-color: var(--dsw-alias-button-ghost-active-border);
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-brand-text);

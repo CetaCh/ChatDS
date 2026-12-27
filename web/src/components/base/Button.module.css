@@ -1,4 +1,4 @@
-.button {
+.button{
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -27,41 +27,28 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
-}
-
-.l {
+}.l{
   height: var(--ds-control-height-l);
-}
-
-.m {
+}.m{
   height: var(--ds-control-height-m);
-  gap: 4px;
 
   svg {
     width: 14px;
     height: 14px;
   }
-}
-
-.s {
+}.m > * + * { margin-left: 4px; }.s{
   height: var(--ds-control-height-s);
   min-width: 58px;
-}
-
-.block {
+}.block{
   width: 100%;
-}
-
-.primary {
+}.primary{
   color: var(--dsw-alias-label-primary-foreground);
   background-color: var(--dsw-alias-button-primary-fill);
 
   &:hover:not(:disabled) {
     background-color: var(--dsw-alias-button-primary-hover);
   }
-}
-
-.outlined {
+}.outlined{
   color: var(--dsw-alias-label-primary);
   background-color: transparent;
   border-color: var(--dsw-alias-border-l2);
@@ -70,18 +57,14 @@
   &:hover:not(:disabled) {
     background-color: var(--dsw-alias-interactive-bg-hover);
   }
-}
-
-.danger {
+}.danger{
   color: var(--dsw-static-neutral-bluish-00);
   background-color: var(--dsw-alias-state-error-primary);
 
   &:hover:not(:disabled) {
     background-color: var(--dsw-alias-state-error-secondary);
   }
-}
-
-.dangerOutlined {
+}.dangerOutlined{
   color: var(--dsw-alias-state-error-primary);
   background-color: transparent;
   border-color: var(--dsw-alias-state-error-primary);

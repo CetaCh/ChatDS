@@ -1,4 +1,4 @@
-.trigger {
+.trigger{
   display: block;
   max-width: calc(100% - 24px);
   margin: 0;
@@ -13,13 +13,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.tabs {
+}.tabs{
   display: flex;
-  gap: 8px;
+
   margin: 0 6px;
 }
-.tab {
+.tabs > * + * { margin-left: 8px; }
+.tab{
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--dsw-alias-border-l2);
@@ -27,28 +27,28 @@
   color: var(--dsw-alias-label-secondary);
   font-size: calc(13px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-.tabOn {
+}.tabOn{
   border-color: var(--dsw-alias-button-ghost-active-border);
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-brand-text);
-}
-.brand {
+}.brand{
   display: flex;
   padding: 2px 8px 8px;
-}
-.modeList {
+}.modeList{
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
 }
-.capList {
+.modeList > * + * { margin-top: 8px; }
+.capList{
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
   margin-top: 8px;
 }
+.capList > * + * { margin-top: 8px; }
+

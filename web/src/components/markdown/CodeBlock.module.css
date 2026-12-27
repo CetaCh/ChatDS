@@ -1,23 +1,19 @@
-.container {
+.container{
   display: flex;
   width: 100%;
   justify-content: space-between;
   align-items: center;
   padding: 6px;
-}
-
-.name {
+}.name{
   margin-left: 8px;
   color: var(--dsw-alias-label-primary);
   font-family: var(--ds-font-family-code);
   font-size: calc(12px * var(--app-font-scale, 1));
   line-height: 18px;
-}
-
-.button {
+}.button{
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+
   height: 28px;
   padding: 0 10px;
   border: none;
@@ -45,3 +41,5 @@
     height: 14px;
   }
 }
+.button > * + * { margin-left: 3px; }
+

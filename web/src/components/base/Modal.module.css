@@ -1,4 +1,4 @@
-.overlay {
+.overlay{
   --overlay-opacity: 0.36;
   position: fixed;
   inset: 0;
@@ -14,9 +14,7 @@
   [data-ds-dark-theme] & {
     --overlay-opacity: 0.6;
   }
-}
-
-.content {
+}.content{
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -39,14 +37,10 @@
     0 12px 40px rgba(0, 0, 0, 0.22),
     0 40px 80px rgba(0, 0, 0, 0.12);
   animation: modalIn 0.32s cubic-bezier(0.22, 0.92, 0.24, 1) both;
-}
-
-@keyframes overlayIn {
+}@keyframes overlayIn{
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-@keyframes modalIn {
+}@keyframes modalIn{
   from {
     opacity: 0;
     transform: translateY(42vh) scale(0.98);
@@ -55,27 +49,23 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-.header {
+}.header{
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+
   margin-bottom: var(--modal-header-gap, 10px);
   position: relative;
 }
-
-.title {
+.header > * + * { margin-left: 8px; }
+.title{
   font-size: calc(21px * var(--app-font-scale, 1));
   line-height: 28px;
   font-weight: 600;
   text-align: left;
   flex: 1;
   letter-spacing: -0.2px;
-}
-
-.close {
+}.close{
   position: absolute;
   right: 0;
   top: 50%;
@@ -85,54 +75,41 @@
     width: 14px;
     height: 14px;
   }
-}
-
-.main {
+}.main{
   color: var(--dsw-alias-label-secondary);
   text-align: left;
   font-size: calc(15px * var(--app-font-scale, 1));
   line-height: 1.55;
-}
-
-.footer {
+}.footer{
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+
   margin-top: 22px;
 }
-.footer > * {
+.footer > * + * { margin-left: 10px; }
+.footer > *{
   min-width: 96px;
   height: 44px;
   border-radius: 999px;
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 500;
-}
-.footer > :first-child {
+}.footer > :first-child{
   background: rgba(120, 120, 128, 0.24);
   color: var(--dsw-alias-label-primary);
   border: 0;
-}
-.footer > :last-child {
+}.footer > :last-child{
   background: #0a84ff;
   color: #fff;
   border: 0;
-}
-
-/* 关闭动画：从上方滑回 */
-.overlayOut {
+}/* 关闭动画：从上方滑回 */
+.overlayOut{
   animation: overlayOut 0.22s ease both;
-}
-
-.contentOut {
+}.contentOut{
   animation: modalOut 0.26s cubic-bezier(0.4, 0, 0.75, 0.2) both;
-}
-
-@keyframes overlayOut {
+}@keyframes overlayOut{
   from { opacity: 1; }
   to   { opacity: 0; }
-}
-
-@keyframes modalOut {
+}@keyframes modalOut{
   from {
     opacity: 1;
     transform: translateY(0) scale(1);

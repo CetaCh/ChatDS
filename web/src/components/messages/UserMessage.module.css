@@ -1,4 +1,4 @@
-.container {
+.container{
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -11,23 +11,19 @@
   &:hover .actions {
     opacity: 1;
   }
-}
-
-.files {
+}.files{
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 10px;
+
   max-width: 100%;
   margin-bottom: 8px;
 }
-
-.filesWithDocuments {
+.files > * + * { margin-left: 10px; }
+.filesWithDocuments{
   --message-file-image-size: 64px;
-}
-
-.bubble {
+}.bubble{
   max-width: calc(100% - 88px);
   box-sizing: border-box;
   padding: 10px 16px;
@@ -38,26 +34,21 @@
   background-color: var(--dsw-specific-bubble);
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-@media not all and (min-width: 440px) {
-  .bubble {
+}@media not all and (min-width: 440px){.bubble{
     max-width: calc(100% - 68px);
   }
-}
-
-.bottom {
+}.bottom{
   display: flex;
   align-items: center;
-  gap: 10px;
+
   height: 28px;
   margin-top: 6px;
 }
-
-.actions {
+.bottom > * + * { margin-left: 10px; }
+.actions{
   display: flex;
   align-items: center;
-  gap: 10px;
+
   opacity: 0;
   transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
 
@@ -65,21 +56,17 @@
     opacity: 1;
   }
 }
-
-.alwaysShow {
+.actions > * + * { margin-left: 10px; }
+.alwaysShow{
   opacity: 1;
-}
-
-.editor {
+}.editor{
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-brand-primary);
   border-radius: 22px;
   background-color: var(--dsw-alias-bg-base);
   overflow: hidden;
-}
-
-.textarea {
+}.textarea{
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -94,29 +81,24 @@
   line-height: 24px;
   color: var(--dsw-alias-label-primary);
   background: transparent;
-}
-
-.editorActions {
+}.editorActions{
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+
   margin: 6px 10px 10px;
 }
-
-
+.editorActions > * + * { margin-left: 8px; }
 /* ---------- 微聊皮肤：头像列 + 内容列 ----------
  * 结构：头像独立一列，名字与气泡在右侧内容列内右对齐。
  * 宽度用 flex 自适应，不用固定像素，避免不同屏幕宽度下右侧留白过多。
  */
-.mlAvatarCol { display: none; }
-.mlBody {
+.mlAvatarCol{ display: none; }.mlBody{
   display: flex;
   flex-direction: column;
   align-items: flex-end;   /* 气泡靠右对齐 */
   width: 100%;             /* 撑满宽度，否则中文会被压成竖排 */
   min-width: 0;
-}
-.mlName { display: none; }
+}.mlName{ display: none; }
 
 /* 内容列占满剩余空间，内部右对齐 */
 /* 群组里的名字 */

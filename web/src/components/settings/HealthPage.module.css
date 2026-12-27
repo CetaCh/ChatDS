@@ -1,18 +1,20 @@
-.page {
+.page{
   display: flex;
   flex-direction: column;
-  gap: 12px;
+
 }
-.hero {
+.page > * + * { margin-top: 12px; }
+.hero{
   display: flex;
   align-items: center;
-  gap: 12px;
+
   padding: 16px;
   border-radius: 18px;
   background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
   border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
-.heroIcon {
+.hero > * + * { margin-left: 12px; }
+.heroIcon{
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -22,82 +24,70 @@
   border-radius: 12px;
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-brand-text);
-}
-.heroText { min-width: 0; }
-.heroTitle {
+}.heroText{ min-width: 0; }.heroTitle{
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
-}
-.heroDesc {
+}.heroDesc{
   margin-top: 3px;
   font-size: calc(12.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   line-height: 1.5;
-}
-.card {
+}.card{
   padding: 16px;
   border-radius: 18px;
   background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
   border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
-}
-.cardTitle {
+}.cardTitle{
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
-}
-.cardHint {
+}.cardHint{
   margin-top: 3px;
   font-size: calc(12.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   line-height: 1.5;
-}
-.actions { margin-top: 12px; }
-.value {
+}.actions{ margin-top: 12px; }.value{
   margin-top: 12px;
   font-size: calc(30px * var(--app-font-scale, 1));
   font-weight: 700;
   color: var(--dsw-alias-label-primary);
-}
-.value span {
+}.value span{
   font-size: calc(13px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   margin-left: 4px;
-}
-.error {
+}.error{
   margin-top: 10px;
   color: var(--dsw-alias-state-error-primary);
   font-size: calc(12.5px * var(--app-font-scale, 1));
-}
-.note {
+}.note{
   margin-top: 8px;
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(12.5px * var(--app-font-scale, 1));
-}
-.placeholderList {
+}.placeholderList{
   margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
 }
-.placeholder {
+.placeholderList > * + * { margin-top: 8px; }
+.placeholder{
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(13px * var(--app-font-scale, 1));
-}
-
-.deviceList {
+}.deviceList{
   margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
 }
-.device {
+.deviceList > * + * { margin-top: 8px; }
+.device{
   display: flex;
   flex-direction: column;
-  gap: 2px;
+
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
@@ -107,45 +97,42 @@
   text-align: left;
   cursor: pointer;
 }
-.deviceOn {
+.device > * + * { margin-top: 2px; }
+.deviceOn{
   border-color: var(--dsw-alias-button-ghost-active-border);
   background: var(--dsw-alias-button-ghost-active-fill);
-}
-.deviceName {
+}.deviceName{
   font-size: calc(13.5px * var(--app-font-scale, 1));
   font-weight: 500;
-}
-.deviceAddr {
+}.deviceAddr{
   font-size: calc(11.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
-}
-.boundRow {
+}.boundRow{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+
   margin-top: 12px;
 }
-.confirmText { margin: 0; font-size: calc(14px * var(--app-font-scale, 1)); line-height: 1.6; color: var(--dsw-alias-label-secondary); }
-
-.placeholderCard {
+.boundRow > * + * { margin-left: 10px; }
+.confirmText{ margin: 0; font-size: calc(14px * var(--app-font-scale, 1)); line-height: 1.6; color: var(--dsw-alias-label-secondary); }.placeholderCard{
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+
   padding: 44px 20px;
   border-radius: 18px;
   background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
   border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
   text-align: center;
 }
-.placeholderTitle {
+.placeholderCard > * + * { margin-top: 8px; }
+.placeholderTitle{
   font-size: calc(18px * var(--app-font-scale, 1));
   font-weight: 700;
   color: var(--dsw-alias-label-primary);
-}
-.placeholderDesc {
+}.placeholderDesc{
   font-size: calc(13px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   line-height: 1.6;

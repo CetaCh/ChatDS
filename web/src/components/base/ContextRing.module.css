@@ -1,7 +1,7 @@
-.ring {
+.ring{
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+
   padding: 0;
   border: 0;
   background: transparent;
@@ -11,39 +11,40 @@
   line-height: 1;
   flex: none;
 }
-.ring svg { display: block; }
-.pct {
+.ring > * + * { margin-left: 4px; }
+.ring svg{ display: block; }.pct{
   font-variant-numeric: tabular-nums;
   min-width: 2.2em;
-}
-
-.detail {
+}.detail{
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
   font-size: calc(13px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-secondary);
 }
-.line {
+.detail > * + * { margin-top: 8px; }
+.line{
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+
 }
-.line b {
+.line > * + * { margin-left: 12px; }
+.line b{
   color: var(--dsw-alias-label-primary);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.actions { display: flex; gap: 8px; margin-top: 4px; }
-.limitRow {
+}.actions{ display: flex; margin-top: 4px; }
+.actions > * + * { margin-left: 8px; }
+.limitRow{
   display: flex;
   align-items: center;
-  gap: 8px;
+
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--dsw-alias-border-l1);
 }
-.input {
+.limitRow > * + * { margin-left: 8px; }
+.input{
   flex: 1;
   min-width: 0;
   height: 30px;
@@ -53,20 +54,19 @@
   background: var(--dsw-alias-bg-layer-3);
   color: var(--dsw-alias-label-primary);
   font-size: calc(13px * var(--app-font-scale, 1));
-}
-
-/* 「用量」弹层：分区 + 卡片 + 大数值 */
-.sheet {
+}/* 「用量」弹层：分区 + 卡片 + 大数值 */
+.sheet{
   display: flex;
   flex-direction: column;
-  gap: 10px;
+
 }
-.sectionTitle {
+/* 「用量」弹层：分区 + 卡片 + 大数值 */
+.sheet > * + * { margin-top: 10px; }
+.sectionTitle{
   font-size: calc(14px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
-}
-.card {
+}.card{
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
 
@@ -74,68 +74,60 @@
   border-radius: 16px;
   background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 80%, transparent);
   border: 1px solid var(--dsw-alias-border-l1);
-}
-.cardLabel {
+}.cardLabel{
   font-size: calc(12px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
-}
-.bigRow {
+}.bigRow{
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+
   margin-top: 4px;
 }
-.bigValue {
+.bigRow > * + * { margin-left: 12px; }
+.bigValue{
   font-size: calc(34px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
   line-height: 1.1;
-}
-.unit {
+}.unit{
   font-size: calc(16px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   margin-left: 2px;
-}
-.range {
+}.range{
   font-size: calc(12.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   font-variant-numeric: tabular-nums;
-}
-.bar {
+}.bar{
   margin-top: 10px;
   height: 6px;
   border-radius: 3px;
   background: var(--dsw-alias-border-l2);
   overflow: hidden;
-}
-.barFill {
+}.barFill{
   height: 100%;
   border-radius: 3px;
   background: var(--dsw-alias-label-primary);
-}
-.subLine {
+}.subLine{
   margin-top: 10px;
   font-size: calc(12.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-secondary);
-}
-.hint {
+}.hint{
   margin-top: 4px;
   font-size: calc(11.5px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
-}
-.statRow {
+}.statRow{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-}
-.stat {
+}.stat{
   display: flex;
   flex-direction: column;
-  gap: 2px;
+
   min-width: 0;
 }
-.statValue {
+.stat > * + * { margin-top: 2px; }
+.statValue{
   font-size: calc(17px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);
@@ -144,19 +136,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.25;
-}
-.statLabel {
+}.statLabel{
   font-size: calc(11px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   white-space: nowrap;
-}
-.balanceRow {
+}.balanceRow{
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+
 }
-.balanceValue {
+.balanceRow > * + * { margin-left: 12px; }
+.balanceValue{
   font-size: calc(26px * var(--app-font-scale, 1));
   font-weight: 600;
   color: var(--dsw-alias-label-primary);

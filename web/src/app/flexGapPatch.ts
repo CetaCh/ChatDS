@@ -2,8 +2,10 @@
  * flex gap 兜底（Chrome < 84 / vivo Y31s WebView 83）。
  *
  * 这些浏览器不支持 flex 容器上的 gap，元素会贴在一起。
- * 这里在运行时给所有 flex 容器生成一条 CSS 规则：
- * 用子元素的 margin 模拟 gap（margin 值读取该容器的 computed gap）。
+ * 实现要点（低端机性能敏感）：
+ *  - 只处理 MutationObserver 报告的新增节点，不全量扫描 DOM
+ *  - 用 data-fgap 记录已处理过的容器，跳过重复计算
+ *  - 合并到一次 rAF，避免多个 Mutation 触发重复计算
  */
 
 let installed = false
@@ -27,16 +29,26 @@ const supportsFlexGap = (): boolean => {
   }
 }
 
-/** 给容器生成唯一 class 并注入 margin 规则 */
-const patchContainers = (root: ParentNode): void => {
-  const style = document.getElementById('dsfc-flex-gap') as HTMLStyleElement | null
-  if (!style) {
-    return
+const STYLE_ID = 'dsfc-flex-gap'
+let ruleSeq = 0
+
+/** 收集一个元素（及其子树）里的 flex 容器并生成规则 */
+const collectRules = (root: Element, css: string[]): void => {
+  const candidates: Element[] = []
+  const visit = (el: Element) => {
+    candidates.push(el)
+    const children = el.children
+    for (let i = 0; i < children.length; i += 1) {
+      visit(children[i])
+    }
   }
-  let css = ''
-  const els = root.querySelectorAll<HTMLElement>('*')
-  for (let i = 0; i < els.length; i += 1) {
-    const el = els[i]
+  visit(root)
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const el = candidates[i] as HTMLElement
+    if (el.hasAttribute('data-fgap')) {
+      continue
+    }
     const cs = getComputedStyle(el)
     if (cs.display !== 'flex' && cs.display !== 'inline-flex') {
       continue
@@ -46,22 +58,16 @@ const patchContainers = (root: ParentNode): void => {
     if (rowGap <= 0 && colGap <= 0) {
       continue
     }
+    const cls = 'g' + (ruleSeq += 1).toString(36)
+    el.setAttribute('data-fgap', cls)
     const dir = cs.flexDirection
-    let cls = el.getAttribute('data-fgap')
-    if (!cls) {
-      cls = 'g' + Math.random().toString(36).slice(2, 8)
-      el.setAttribute('data-fgap', cls)
-    }
     if (dir.startsWith('column')) {
-      css += `[data-fgap="${cls}"] > * + *{margin-top:${rowGap}px !important}`
+      css.push(`[data-fgap="${cls}"]>*+*{margin-top:${rowGap}px!important}`)
     } else if (dir === 'row-reverse') {
-      css += `[data-fgap="${cls}"] > * + *{margin-right:${colGap}px !important}`
+      css.push(`[data-fgap="${cls}"]>*+*{margin-right:${colGap}px!important}`)
     } else {
-      css += `[data-fgap="${cls}"] > * + *{margin-left:${colGap}px !important}`
+      css.push(`[data-fgap="${cls}"]>*+*{margin-left:${colGap}px!important}`)
     }
-  }
-  if (css) {
-    style.appendChild(document.createTextNode(css))
   }
 }
 
@@ -74,26 +80,51 @@ export const installFlexGapPatch = (): void => {
     return
   }
   const style = document.createElement('style')
-  style.id = 'dsfc-flex-gap'
+  style.id = STYLE_ID
   document.head.appendChild(style)
-  const run = () => {
-    try {
-      patchContainers(document)
-    } catch {
-      /* ignore */
-    }
-  }
-  run()
-  // 动态新增的元素也要处理（节流）
-  let timer = 0
-  const observer = new MutationObserver(() => {
-    if (timer) {
+
+  // 把生成的新规则合并写入：批量 + rAF 节流
+  const pending: Element[] = []
+  let scheduled = false
+  const flush = () => {
+    scheduled = false
+    if (pending.length === 0) {
       return
     }
-    timer = window.setTimeout(() => {
-      timer = 0
-      run()
-    }, 300)
+    const css: string[] = []
+    for (let i = 0; i < pending.length; i += 1) {
+      collectRules(pending[i], css)
+    }
+    pending.length = 0
+    if (css.length > 0) {
+      style.appendChild(document.createTextNode(css.join('')))
+    }
+  }
+  const queue = (els: ArrayLike<Node>) => {
+    for (let i = 0; i < els.length; i += 1) {
+      const n = els[i]
+      if (n.nodeType === 1) {
+        pending.push(n as Element)
+      }
+    }
+    if (pending.length > 0 && !scheduled) {
+      scheduled = true
+      requestAnimationFrame(flush)
+    }
+  }
+
+  if (document.body) {
+    queue([document.body])
+  }
+  const observer = new MutationObserver((mutations) => {
+    for (let i = 0; i < mutations.length; i += 1) {
+      const added = mutations[i].addedNodes
+      if (added.length > 0) {
+        queue(added)
+      }
+    }
   })
-  observer.observe(document.body, { childList: true, subtree: true })
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true })
+  }
 }

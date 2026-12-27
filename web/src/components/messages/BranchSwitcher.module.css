@@ -1,15 +1,13 @@
-.switcher {
+.switcher{
   display: flex;
   align-items: center;
-  gap: 2px;
+
   height: 28px;
 }
-
-.previous svg {
+.switcher > * + * { margin-left: 2px; }
+.previous svg{
   transform: rotate(180deg);
-}
-
-.count {
+}.count{
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(15px * var(--app-font-scale, 1));
   line-height: 18px;

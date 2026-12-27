@@ -1,9 +1,7 @@
-.block { flex-shrink: 0; }
-
-.cell {
+.block{ flex-shrink: 0; }.cell{
   display: flex;
   align-items: center;
-  gap: 12px;
+
   box-sizing: border-box;
   width: 100%;
   min-height: 58px;
@@ -12,26 +10,21 @@
   background: var(--dsw-settings-card-bg, var(--dsw-alias-bg-layer-2));
   border: 1px solid var(--dsw-settings-card-border, var(--dsw-alias-border-l1));
 }
-
-.label { flex: 1; font-size: calc(14.5px * var(--app-font-scale, 1)); }
-.labelBrand {
+.cell > * + * { margin-left: 12px; }
+.label{ flex: 1; font-size: calc(14.5px * var(--app-font-scale, 1)); }.labelBrand{
   display: inline-flex;
   align-items: flex-start;
-  gap: 5px;
+
   font-family: 'Noto Serif', 'Songti SC', 'SimSun', Georgia, 'Times New Roman', serif;
   letter-spacing: 0.01em;
 }
-.labelBrand > svg { margin-top: 2px; }
-.labelBrand .enhancer-brand { color: transparent; }
-
-.hint {
+.labelBrand > * + * { margin-left: 5px; }
+.labelBrand > svg{ margin-top: 2px; }.labelBrand .enhancer-brand{ color: transparent; }.hint{
   margin: 8px 4px 0;
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(12.5px * var(--app-font-scale, 1));
   line-height: 1.65;
-}
-
-.switch {
+}.switch{
   flex: none;
   position: relative;
   width: 46px;
@@ -42,10 +35,7 @@
   background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
   cursor: pointer;
   transition: background-color .2s ease;
-}
-.switch.on { background: #34C759; }
-
-.knob {
+}.switch.on{ background: #34C759; }.knob{
   position: absolute;
   top: 2.5px;
   left: 2.5px;
@@ -55,10 +45,7 @@
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
   transition: transform .2s cubic-bezier(.22, .9, .25, 1);
-}
-.switch.on .knob { transform: translateX(19px); }
-
-.textarea {
+}.switch.on .knob{ transform: translateX(19px); }.textarea{
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
@@ -71,11 +58,7 @@
   line-height: 22px;
   resize: vertical;
   outline: none;
-}
-.textarea:focus { border-color: var(--dsw-alias-brand-primary); }
-.textarea::placeholder { color: var(--dsw-alias-label-caption); }
-
-.toggleLink {
+}.textarea:focus{ border-color: var(--dsw-alias-brand-primary); }.textarea::placeholder{ color: var(--dsw-alias-label-caption); }.toggleLink{
   display: inline-flex;
   margin: 10px 4px 0;
   color: var(--dsw-alias-brand-text);
@@ -83,8 +66,7 @@
   border: 0;
   font-size: calc(13px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-.promptView {
+}.promptView{
   margin: 10px 0;
   padding: 12px;
   max-height: 320px;
@@ -98,15 +80,14 @@
   line-height: 1.7;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.sceneWrap {
+}.sceneWrap{
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+
   margin: 10px 4px 0;
 }
-.sceneChip {
+.sceneWrap > * + * { margin-left: 8px; }
+.sceneChip{
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--dsw-alias-border-l2);
@@ -115,18 +96,15 @@
   color: var(--dsw-alias-label-secondary);
   font-size: calc(12px * var(--app-font-scale, 1));
   cursor: pointer;
-}
-.sceneChipOn {
+}.sceneChipOn{
   border-color: var(--dsw-alias-button-ghost-active-border);
   background: var(--dsw-alias-button-ghost-active-fill);
   color: var(--dsw-alias-brand-text);
-}
-
-.toggleCard {
+}.toggleCard{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+
   width: 100%;
   padding: 14px 16px;
   border-radius: 18px;
@@ -137,26 +115,25 @@
   cursor: pointer;
   box-sizing: border-box;
 }
-.toggleCardOn {
+.toggleCard > * + * { margin-left: 12px; }
+.toggleCardOn{
   border-color: var(--dsw-alias-button-ghost-active-border);
-}
-.toggleText {
+}.toggleText{
   display: flex;
   flex-direction: column;
-  gap: 4px;
+
   min-width: 0;
 }
-.toggleTitle {
+.toggleText > * + * { margin-top: 4px; }
+.toggleTitle{
   font-size: calc(14.5px * var(--app-font-scale, 1));
   font-weight: 500;
   color: var(--dsw-alias-label-primary);
-}
-.toggleDesc {
+}.toggleDesc{
   font-size: calc(12px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
   line-height: 1.5;
-}
-.radio {
+}.radio{
   flex: none;
   width: 22px;
   height: 22px;
@@ -166,8 +143,7 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-}
-.radioOn {
+}.radioOn{
   border-color: var(--dsw-alias-brand-text);
   background: var(--dsw-alias-brand-text);
   box-shadow: inset 0 0 0 4px var(--dsw-alias-bg-base);

@@ -1,4 +1,4 @@
-.header {
+.header{
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -11,13 +11,10 @@
   backdrop-filter: blur(18px) saturate(160%);
   position: relative;
   z-index: 5;
-}
-
-.titleWrap {
+}.titleWrap{
   flex: 1;
   min-width: 0;
-}
-.title {
+}.title{
   flex: 1;
   min-width: 0;
   margin: 0 12px;
@@ -26,9 +23,7 @@
   text-overflow: ellipsis;
   font: var(--dsw-font-s-strong-14);
   color: var(--dsw-alias-label-primary);
-}
-
-.enhanceHint {
+}.enhanceHint{
   margin: 0 12px;
   overflow: hidden;
   white-space: nowrap;
@@ -36,30 +31,29 @@
   color: var(--dsw-alias-label-tertiary);
   font-size: calc(11px * var(--app-font-scale, 1));
   line-height: 14px;
-}
-
-.rightIcons {
+}.rightIcons{
   display: flex;
   align-items: center;
-  gap: 2px;
+
   margin-left: auto;
 }
-
-.pickers {
+.rightIcons > * + * { margin-left: 2px; }
+.pickers{
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 0;
+
   margin: 0 12px;
   justify-content: flex-start;
   text-align: left;
 }
-.pickers > * {
+.pickers > * + * { margin-left: 0; }
+.pickers > *{
   margin: 0 0 0 0;
-}
-
-.headerRight {
+}.headerRight{
   display: flex;
   align-items: center;
-  gap: 2px;
+
   flex: none;
 }
+.headerRight > * + * { margin-left: 2px; }
+

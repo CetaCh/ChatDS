@@ -81,10 +81,14 @@ export const useMobileViewport = (enabled: boolean) => {
         reset()
         return
       }
-      frame.style.setProperty(
-        '--app-viewport-height',
-        `${viewport?.height ?? window.innerHeight}px`
-      )
+      // 低版本 WebView（Android 11 / WebView 83）里 visualViewport.height 不随键盘缩小，
+      // 用原生传入的 --ime-bottom（键盘高度）兜底：高度 = 窗口高度 - 键盘高度
+      const ime = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ime-bottom')) || 0
+      const innerH = window.innerHeight || document.documentElement.clientHeight
+      const vvH = viewport?.height ?? innerH
+      const baseH = Math.min(vvH, innerH)
+      const height = ime > 0 && vvH >= innerH ? Math.max(0, baseH - ime) : baseH
+      frame.style.setProperty('--app-viewport-height', `${height}px`)
       // 只调整高度；offsetTop 在 WebView 里不稳定，可能把整个页面顶到屏幕外
       frame.style.setProperty('--app-viewport-top', '0px')
     }
