@@ -4,6 +4,11 @@ import { createPortal } from 'react-dom'
 import {
   IconShieldOutline16,
   IconZapOutline16,
+  IconGlassOutline16,
+  IconVibrateOutline16,
+  IconSlidersOutline16,
+  IconHomeOutline16,
+  IconAboutOutline16,
   IconSpeakerOutline16,
   IconChevronRightOutline14,
   IconDarkOutline16,
@@ -419,14 +424,14 @@ const MainList = ({
         ) : null}
         {match(t('setContextTitle')) ? (
           <RowButton
-            icon={<IconSettingsOutline16 />}
+            icon={<IconSlidersOutline16 />}
             title={t('setContextTitle')}
             onClick={() => onOpen('context')}
           />
         ) : null}
         {match(t('setTokenTitle')) ? (
           <RowButton
-            icon={<IconSettingsOutline16 />}
+            icon={<IconSlidersOutline16 />}
             title={t('setTokenTitle')}
             onClick={() => onOpen('token')}
           />
@@ -441,7 +446,7 @@ const MainList = ({
             }}
           >
             <span className={styles.rowIcon}>
-              <IconShieldOutline16 />
+              <IconGlassOutline16 />
             </span>
             <span className={styles.rowTitle}>{t('setLabelGlass')}</span>
             <span className={styles.rowValue}>
@@ -461,7 +466,7 @@ const MainList = ({
             }}
           >
             <span className={styles.rowIcon}>
-              <IconZapOutline16 />
+              <IconVibrateOutline16 />
             </span>
             <span className={styles.rowTitle}>{t('setHapticsTitle')}</span>
             <span className={styles.rowValue}>
@@ -520,7 +525,7 @@ const MainList = ({
           <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} appOnly onClick={() => onOpen('roles')} />
         ) : null}
         {match(t('addToHomeTitle')) && __WEB_ONLY__ && getWebEntry() === 'webkitapp' ? (
-          <RowButton icon={<IconSettingsOutline16 />} title={t('addToHomeTitle')} onClick={() => onOpen('addhome')} />
+          <RowButton icon={<IconHomeOutline16 />} title={t('addToHomeTitle')} onClick={() => onOpen('addhome')} />
         ) : null}
         {match(t('setDebugTitle')) ? (
           <RowButton
@@ -534,7 +539,7 @@ const MainList = ({
           <RowButton icon={<IconSettingsOutline16 />} title={t('helpTitle')} onClick={() => onOpen('help')} />
         ) : null}
         {match(t('setAboutTitle')) ? (
-          <RowButton icon={<IconSettingsOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
+          <RowButton icon={<IconAboutOutline16 />} title={t('setAboutTitle')} onClick={() => onOpen('about')} />
         ) : null}
       </div>
       </>

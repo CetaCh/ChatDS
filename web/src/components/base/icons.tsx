@@ -724,6 +724,48 @@ export const IconZapOutline16 = () => (
   </svg>
 )
 
+/** 玻璃（WeUI 开关，16） */
+export const IconGlassOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 2.5h10l-1 5.2A4 4 0 0 1 8 11.4 4 4 0 0 1 4 7.7L3 2.5Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    <path d="M8 11.4v2.1M5.6 13.5h4.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+/** 震动（触感反馈，16） */
+export const IconVibrateOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5.2" y="3.2" width="5.6" height="9.6" rx="1.2" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M2.6 5.4v5.2M13.4 5.4v5.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+/** 滑杆（上下文 / Token 设置，16） */
+export const IconSlidersOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2.5 4.6h6M11.5 4.6h2M2.5 11.4h2M7.5 11.4h6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <circle cx="10" cy="4.6" r="1.5" stroke="currentColor" strokeWidth="1.3" />
+    <circle cx="6" cy="11.4" r="1.5" stroke="currentColor" strokeWidth="1.3" />
+  </svg>
+)
+
+/** 房屋（添加到桌面，16） */
+export const IconHomeOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2.6 7.4 8 2.8l5.4 4.6v5.2a1 1 0 0 1-1 1H3.6a1 1 0 0 1-1-1V7.4Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    <path d="M6.4 13.2V9.6h3.2v3.6" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+  </svg>
+)
+
+/** 书包/文本（关于，16） */
+export const IconAboutOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M8 7.2v3.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <circle cx="8" cy="5.1" r="0.8" fill="currentColor" />
+  </svg>
+)
+
 export const IconCameraOutline20 = () => (
   <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />

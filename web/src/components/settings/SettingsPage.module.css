@@ -125,7 +125,7 @@
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
 /* 内联单元格（语言 / 外观分段 / 字体折叠） */
-.cellCol > * + * { margin-top: 10px; }
+.cellCol > *:not(.cellIcon) + * { margin-top: 10px; }
 .cellIcon{
   position: absolute;
   top: 14px;
