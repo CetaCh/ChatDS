@@ -3,7 +3,14 @@
   display: flex; flex-direction: column;
   background: var(--dsw-alias-bg-base, #fff);
   overscroll-behavior: contain;
-}.sheet{
+  animation: marketIn .22s ease both;
+}
+@keyframes marketIn{
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.sheet{
+  animation: marketSheetIn .28s cubic-bezier(.22,.9,.25,1) both;
   display: flex; flex-direction: column;
   flex: 1 1 auto; min-height: 0;
   width: 100%;
@@ -287,4 +294,9 @@
 }.creatorItem{
   content-visibility: auto;
   contain-intrinsic-size: auto 54px;
+}
+
+@keyframes marketSheetIn{
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }

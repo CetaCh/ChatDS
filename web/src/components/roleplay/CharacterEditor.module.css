@@ -6,6 +6,11 @@
   display: flex;
   flex-direction: column;
   background: var(--dsw-alias-bg-base, #fff);
+  animation: editorIn .24s ease both;
+}
+@keyframes editorIn{
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }.header{
   flex: 0 0 auto;
   display: flex;

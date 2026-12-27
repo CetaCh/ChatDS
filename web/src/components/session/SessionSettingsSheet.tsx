@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { useSettings } from '../../services/settings.js'
 import {
@@ -10,7 +10,7 @@ import {
   useChatStore,
 } from '../../services/chat/store.js'
 import { getEnhanceSceneLabel, searchEnhanceScenes } from '../../services/enhance.js'
-import { pushBack } from '../../app/backStack.js'
+import { Modal } from '../base/Modal.js'
 import styles from './SessionSettingsSheet.module.css'
 
 /** 单会话高级设置：Turbo / Enhancer / 剧情模式 / 沉浸状态 / 生活模拟 / 世界观 */
@@ -32,22 +32,16 @@ export const SessionSettingsSheet = ({
   const [worldViewOpen, setWorldViewOpen] = useState(false)
   const scenes = useMemo(() => searchEnhanceScenes('', locale), [locale])
 
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-  useEffect(() => pushBack(() => onCloseRef.current()), [])
-
   const turboOn = sessionTurbo ?? globalTurbo
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.head}>
-          <span className={styles.title}>{t('sessionSettings')}</span>
-          <button type="button" className={styles.close} aria-label={t('setClose')} onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <div className={styles.body}>
+    <Modal
+      title={t('sessionSettings')}
+      closable
+      className={styles.sheetModal}
+      mainClassName={styles.sheetMain}
+      onClose={onClose}
+    >
           <div className="weui-cells__group">
             <div className="weui-cells__title">Turbo &amp; Enhancer</div>
             <div className="weui-cells">
@@ -167,8 +161,6 @@ export const SessionSettingsSheet = ({
               </div>
             ) : null}
           </div>
-        </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
