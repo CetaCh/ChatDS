@@ -28,9 +28,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>15.6</string>
+	<string>1.0.3.02</string>
 	<key>CFBundleVersion</key>
-	<string>113</string>
+	<string>188</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>

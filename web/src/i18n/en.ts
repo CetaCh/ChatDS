@@ -259,6 +259,7 @@ export const en = {
   modHintCustom: 'Official high plus the local blocked words below',
   aboutSnapshotInternal: 'Snapshot internal test build (not in update checks)',
   aboutUpToDate: 'You are up to date',
+  iosUpdateGoWebsite: 'New version available. Please get the update from the official website',
   aboutCheckFailed: 'Failed to check for updates',
   aboutChecking: 'Checking...',
   aboutCheckUpdate: 'Check for updates',

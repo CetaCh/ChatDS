@@ -7,7 +7,7 @@ import { showToast } from '../base/toastState.js'
 import { fetchLatestVersion, type VersionInfo } from '../../services/update/index.js'
 import { UpdateDialog } from '../update/UpdateDialog.js'
 import { IconChevronRightOutline14, IconCheckedOutline14, IconChangelogOutline16 } from '../base/icons.js'
-import { currentVersionCode, currentVersionName, isSnapshotName } from '../../services/version.js'
+import { currentVersionCode, currentVersionName, isIOSNative, isSnapshotName } from '../../services/version.js'
 import logoUrl from '../../assets/logo.png'
 import styles from './AboutCard.module.css'
 
@@ -43,7 +43,12 @@ export const AboutCard = () => {
         return
       }
       if (info.versionCode > code) {
-        setLatest(info)
+        // iOS 版无法直接安装 APK：提示前往官网获取更新
+        if (isIOSNative()) {
+          showToast(t('iosUpdateGoWebsite'))
+        } else {
+          setLatest(info)
+        }
       } else {
         showToast(t('aboutUpToDate'))
       }

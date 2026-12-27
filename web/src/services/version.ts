@@ -20,7 +20,7 @@ export const builtVersionCode = (): number =>
 export const isSnapshotName = (name: string | null | undefined): boolean =>
   typeof name === 'string' && /^snapshot\b/i.test(name.trim())
 
-type NativeInfo = { version?: string; versionCode?: string | number }
+type NativeInfo = { version?: string; versionCode?: string | number; platform?: string }
 
 /** 读取原生包信息（APK 安装环境），取不到返回 null */
 export const readNativeInfo = (): NativeInfo | null => {
@@ -52,3 +52,12 @@ export const currentVersionCode = (): number => {
 
 /** 当前是否为 Snapshot 内部测试版 */
 export const isSnapshotBuild = (): boolean => isSnapshotName(currentVersionName())
+
+/** 原生平台：'ios' / 'android' / 未知空字符串（网页版等） */
+export const nativePlatform = (): string => {
+  const o = readNativeInfo()
+  return typeof o?.platform === 'string' ? o.platform.toLowerCase() : ''
+}
+
+/** 是否运行在 iOS 原生外壳（WKWebView）里 */
+export const isIOSNative = (): boolean => nativePlatform() === 'ios'

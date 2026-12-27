@@ -248,6 +248,7 @@ export const zh = {
   modHintCustom: '官方 high + 下面的本地屏蔽词',
   aboutSnapshotInternal: 'Snapshot 内部测试版本，不在更新检查范围内',
   aboutUpToDate: '已是最新版本',
+  iosUpdateGoWebsite: '发现新版本，请前往官网获取更新',
   aboutCheckFailed: '检查更新失败',
   aboutChecking: '检查中…',
   aboutCheckUpdate: '检查更新',

@@ -28,7 +28,7 @@ import { isLegacyWebView } from './webviewCompat.js'
 
 
 import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
-import { currentVersionCode as currentVersionCodeFromLib, isSnapshotBuild } from '../services/version.js'
+import { currentVersionCode as currentVersionCodeFromLib, isIOSNative, isSnapshotBuild } from '../services/version.js'
 import { Toast } from '../components/base/Toast.js'
 import { TurboOverlay } from '../components/turbo/TurboOverlay.js'
 import { restoreTurboCss } from '../services/turboRuntime.js'
@@ -180,7 +180,11 @@ export const App = () => {
           const info = await fetchLatestVersion()
           if (cancelled) return
           const cur = currentVersionCode()
-          if (info.versionCode > cur) setUpdate(info)
+          if (info.versionCode > cur) {
+            // iOS 版提示前往官网获取更新，不弹 APK 下载框
+            if (isIOSNative()) showToast(t('iosUpdateGoWebsite'))
+            else setUpdate(info)
+          }
         } catch {
           // 网络不可用 / 解析失败：轻提示，不打断使用
           if (!cancelled) showToast(t('toastCheckUpdateFailed'))

@@ -20,8 +20,8 @@ DEFAULTS = {
     "PRODUCT_MODULE_NAME": "DSFC",
     "PRODUCT_BUNDLE_IDENTIFIER": "com.cetach.dsfc",
     "TARGET_NAME": "DSFC",
-    "MARKETING_VERSION": "15.6",
-    "CURRENT_PROJECT_VERSION": "113",
+    "MARKETING_VERSION": "1.0.3.02",
+    "CURRENT_PROJECT_VERSION": "188",
     "DEVELOPMENT_LANGUAGE": "zh-Hans",
     "CFBundleDevelopmentRegion": "zh-Hans",
 }
