@@ -186,11 +186,11 @@ img{display:block;}
 <section id="seg-intro">
   <div class="tagline"><span class="q">“</span>专注、轻量的 AI 对话客户端<span class="q">”</span></div>
   <div class="shots" id="shots">
-    <div class="shot"><img src="docs/doc/03-chat-home.png" alt="对话" loading="lazy"></div>
-    <div class="shot"><img src="docs/doc/10-drawer.png" alt="会话列表" loading="lazy"></div>
-    <div class="shot"><img src="docs/doc/12-settings.png" alt="设置" loading="lazy"></div>
-    <div class="shot"><img src="docs/doc/28-enhancer.png" alt="增强器" loading="lazy"></div>
-    <div class="shot"><img src="docs/doc/22-settings-dark.png" alt="深色模式" loading="lazy"></div>
+    <div class="shot"><img data-shot="docs/doc/03-chat-home.png" alt="对话"></div>
+    <div class="shot"><img data-shot="docs/doc/10-drawer.png" alt="会话列表"></div>
+    <div class="shot"><img data-shot="docs/doc/12-settings.png" alt="设置"></div>
+    <div class="shot"><img data-shot="docs/doc/28-enhancer.png" alt="增强器"></div>
+    <div class="shot"><img data-shot="docs/doc/22-settings-dark.png" alt="深色模式"></div>
   </div>
   <div class="chips">
     <span class="chip">AI 对话</span>
@@ -239,11 +239,24 @@ img{display:block;}
   var $ = function (s) { return document.querySelector(s); };
   var version = null;
 
+  var RAW_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/CetaCh/ChatDS/main/';
   function fetchText(path) {
-    return fetch(path, { cache: 'no-store' }).then(function (r) {
+    var local = fetch(path, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     });
+    return local.catch(function () {
+      return fetch(RAW_BASE + path.replace(/^\/+/, ''), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+    });
+  }
+  // 图片/资源统一走 gh-proxy 的 raw 地址（相对路径仅对 GitHub Pages 生效）
+  function rawUrl(path) {
+    var p = String(path || '');
+    if (/^(https?:)?\/\//i.test(p)) return p;
+    return RAW_BASE + p.replace(/^\/+/, '');
   }
 
   function parseVersionTxt(txt) {
@@ -306,6 +319,12 @@ img{display:block;}
       $('#dockNote').textContent = '暂无下载地址';
     }
   }
+
+  // 截图资源走 gh-proxy
+  Array.prototype.forEach.call(document.querySelectorAll('img[data-shot]'), function (img) {
+    img.src = rawUrl(img.getAttribute('data-shot'));
+    img.setAttribute('loading', 'lazy');
+  });
 
   fetchText('version.txt')
     .then(function (t) { fill(parseVersionTxt(t)); })

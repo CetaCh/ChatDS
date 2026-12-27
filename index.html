@@ -756,10 +756,22 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     return res;
   }
 
+  var RAW_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/CetaCh/ChatDS/main/';
+  function rawUrl(path) {
+    var p = String(path || '');
+    if (/^(https?:)?\/\//i.test(p)) return p;
+    return RAW_BASE + p.replace(/^\/+/, '');
+  }
   function fetchText(path) {
-    return fetch(path, { cache: 'no-store' }).then(function (r) {
+    var local = fetch(path, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
+    });
+    return local.catch(function () {
+      return fetch(rawUrl(path), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
     });
   }
 
@@ -899,7 +911,9 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     var dark = curTheme() === 'dark';
     document.querySelectorAll('img[data-light][data-dark]').forEach(function (img) {
       var src = dark ? img.getAttribute('data-dark') : img.getAttribute('data-light');
-      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      if (!src) return;
+      var u = rawUrl(src);
+      if (img.getAttribute('src') !== u) img.setAttribute('src', u);
     });
   }
   (function initTheme() {
@@ -975,7 +989,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     text = text.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, function(m,l,c){ blocks.push('<pre><code>'+escapeHtml(c)+'</code></pre>'); return '\u0000'+(blocks.length-1)+'\u0000'; });
     text = escapeHtml(text);
     function inline(x){
-      x = x.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function(m,alt,src){ return '<img src="'+src+'" alt="'+alt+'">'; });
+      x = x.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function(m,alt,src){ return '<img src="'+rawUrl(src)+'" alt="'+alt+'">'; });
       x = x.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(m,t,h){ var href=h; if(/^#/.test(href)) return t; return '<a href="'+href+'" target="_blank" rel="noopener">'+t+'</a>'; });
       x = x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       x = x.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -1025,7 +1039,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     }
     return out.join('');
   }
-  fetch('README.md',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).then(function(t){
+  fetchText('README.md').then(function(t){
     var box=document.getElementById('readmeBox'); if(box) box.innerHTML=renderReadmeMd(t);
   }).catch(function(){
     var box=document.getElementById('readmeBox'); if(box) box.innerHTML='<div class="log-empty">无法加载 README.md</div>';
