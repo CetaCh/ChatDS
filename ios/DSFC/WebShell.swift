@@ -29,7 +29,9 @@ final class WebShell: UIView {
         let controller = DSFCScriptHandler()
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
-        config.defaultWebpagePreferences.allowsContentJavaScript = true
+        if #available(iOS 14.0, *) {
+            config.defaultWebpagePreferences.allowsContentJavaScript = true
+        }
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
         // 手机上按手机版式排版
         if #available(iOS 14.0, *) {
