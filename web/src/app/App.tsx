@@ -24,6 +24,7 @@ import { ImportProgressBar } from '../components/import/ImportProgressBar.js'
 import { NewChatPicker } from '../components/roleplay/NewChatPicker.js'
 import { logUi } from '../services/debug/log.js'
 import { Onboarding } from '../components/onboarding/Onboarding.js'
+import { isLegacyWebView } from './webviewCompat.js'
 
 
 import { fetchLatestVersion, type VersionInfo } from '../services/update/index.js'
@@ -146,6 +147,15 @@ export const App = () => {
       if (prev) g.__dsfcBack = prev
       else delete g.__dsfcBack
     }
+  }, [t])
+
+  // 低版本 WebView / 系统：每次启动提示部分功能受限，建议升级（仅提示，不阻断）
+  useEffect(() => {
+    if (isLegacyWebView()) {
+      const timer = setTimeout(() => showToast(t('oldWebViewToast')), 600)
+      return () => clearTimeout(timer)
+    }
+    return undefined
   }, [t])
 
   // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明

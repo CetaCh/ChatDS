@@ -187,6 +187,7 @@ export const zh = {
   settingsLocaleZhCN: '简体中文',
   settingsLocaleEnUS: 'English',
   toastCheckUpdateFailed: '检查更新失败',
+  oldWebViewToast: '当前系统或 WebView 版本过低，部分功能受限，请升级系统版本和 WebView 版本',
   toastOpenLinkFailed: '无法打开下载链接',
   toastVoiceRecognizeFailed: '语音识别失败',
   toastDoNotLeave: '请勿离开本页面，请勿息屏',

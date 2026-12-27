@@ -196,6 +196,7 @@ export const en = {
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
   toastCheckUpdateFailed: 'Failed to check for updates',
+  oldWebViewToast: 'Your system or WebView is outdated. Some features are limited; please update your system and WebView',
   toastOpenLinkFailed: 'Cannot open the download link',
   toastVoiceRecognizeFailed: 'Voice recognition failed',
   toastDoNotLeave: 'Do not leave this page or let the screen sleep',
