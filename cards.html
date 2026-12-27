@@ -437,7 +437,7 @@ function cardHtml(c){
     +'<span class="card-top"><span class="card-name">'+esc(c.name)+'</span><span class="pill'+(c.orient==='m'?' pm':'')+'">'+hudName(c.orient)+'</span></span>'
     +'<span class="card-tag">'+esc(c.tagline)+'</span>'
     +'<span class="card-tags">'+(c.tags||[]).slice(0,4).map(function(t){return '<span class="mini-tag">'+esc(t)+'</span>'}).join('')+'</span>'
-    +'<span class="card-author">'+esc(c.author||'佚名')+'</span>'
+    +'<span class="card-author">'+esc(c.author||'佚名')+(c.license&&c.license!=='MIT'?' · '+esc(c.license):'')+'</span>'
     +'</span>'
     +'<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>'
     +'</button>';
@@ -537,7 +537,7 @@ function openDetail(i){
     +'<div class="block"><div class="label">作者与版权</div><div class="content">'
       +'<div>作者：'+esc(c.author||'佚名')+'</div>'
       +(c.source?('<div>来源：<a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.source)+'</a></div>'):'')
-      +'<div>许可：'+esc(c.license||'MIT')+'</div>'
+      +'<div>许可：'+esc(c.license||'未标注')+'</div>'
     +'</div></div>'
     +'</div>';
   var btn=$('#dCopy');btn.textContent='复制导入代码';btn.classList.remove('ok');

@@ -242,7 +242,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                     </a>
                   </div>
                 ) : null}
-                <div>许可：{cur.license || 'MIT'}</div>
+                <div>许可：{cur.license || '未标注'}</div>
               </div>
             </div>
           </div>
@@ -339,7 +339,10 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                   <span className={styles.cardTags}>
                     {(c.tags || []).slice(0, 4).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
                   </span>
-                  <span className={styles.cardAuthor}>{c.author || '佚名'}</span>
+                  <span className={styles.cardAuthor}>
+                    {c.author || '佚名'}
+                    {c.license && c.license !== 'MIT' ? ` · ${c.license}` : ''}
+                  </span>
                 </span>
               </button>
             ))}
@@ -409,7 +412,10 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                     <span className={styles.cardTags}>
                       {(c.tags || []).slice(0, 4).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
                     </span>
-                    <span className={styles.cardAuthor}>{c.author || '佚名'}</span>
+                    <span className={styles.cardAuthor}>
+                    {c.author || '佚名'}
+                    {c.license && c.license !== 'MIT' ? ` · ${c.license}` : ''}
+                  </span>
                   </span>
                 </button>
               ))}
