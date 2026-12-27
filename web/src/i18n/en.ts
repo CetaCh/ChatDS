@@ -13,6 +13,7 @@ export const en = {
   sessionSaveFailed:
     'Chats or attachments have not been saved locally. Retry before closing this page.',
   sessionDeleteFailed: 'Unable to delete this chat. Please try again.',
+  setHapticsTitle: 'Haptic feedback',
   settings: 'Settings',
   sessionSettings: 'Chat settings',
   sessionModes: 'Story & immersive',

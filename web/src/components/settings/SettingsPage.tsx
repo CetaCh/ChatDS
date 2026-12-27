@@ -52,6 +52,7 @@ import {
   FONT_SCALES,
   setTtsVoice,
   setGlassEnabled,
+  setHaptics,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -329,6 +330,7 @@ const MainList = ({
   const match = (text: string) => !q || text.toLowerCase().includes(q)
   const fontScale = useSettings((st) => st.fontScale)
   const glassEnabled = useSettings((st) => st.glassEnabled)
+  const haptics = useSettings((st) => st.haptics)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -444,6 +446,26 @@ const MainList = ({
             <span className={styles.rowTitle}>{t('setLabelGlass')}</span>
             <span className={styles.rowValue}>
               {glassEnabled ? t('setGlassOn') : t('setGlassOff')}
+            </span>
+            <span className={styles.rowChev}>
+              <IconChevronRightOutline14 />
+            </span>
+          </button>
+        ) : null}
+        {match(t('setHapticsTitle')) || !q ? (
+          <button
+            type="button"
+            className={styles.row}
+            onClick={() => {
+              setHaptics(!useSettings.getState().haptics)
+            }}
+          >
+            <span className={styles.rowIcon}>
+              <IconDarkOutline16 />
+            </span>
+            <span className={styles.rowTitle}>{t('setHapticsTitle')}</span>
+            <span className={styles.rowValue}>
+              {haptics ? t('setGlassOn') : t('setGlassOff')}
             </span>
             <span className={styles.rowChev}>
               <IconChevronRightOutline14 />

@@ -3,6 +3,7 @@ import { useTranslate } from '../../i18n/index.js'
 import {
   FONT_SCALES,
   setGlassEnabled,
+  setHaptics,
   setLocale,
   setThemePreference,
   setTtsVoice,
@@ -47,6 +48,7 @@ export const SettingsWeui = ({
   const match = (text: string) => !q || text.toLowerCase().includes(q)
   const fontScale = useSettings((st) => st.fontScale)
   const glassEnabled = useSettings((st) => st.glassEnabled)
+  const haptics = useSettings((st) => st.haptics)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -195,6 +197,18 @@ export const SettingsWeui = ({
                 </div>
               </label>
             ) : null}
+            <label className="weui-cell weui-cell_active weui-cell_switch">
+              <div className="weui-cell__bd">{t('setHapticsTitle')}</div>
+              <div className="weui-cell__ft">
+                <input
+                  type="checkbox"
+                  className="weui-switch"
+                  checked={haptics}
+                  aria-label={t('setHapticsTitle')}
+                  onChange={(e) => setHaptics(e.target.checked)}
+                />
+              </div>
+            </label>
           </div>
         </div>
       )}

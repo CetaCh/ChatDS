@@ -50,6 +50,8 @@ type Settings = {
   contextLimit: number
   /** Liquid Glass（Android 原生毛玻璃）开关 */
   glassEnabled: boolean
+  /** 触感反馈（按钮点按/长按震动） */
+  haptics: boolean
   /** 思考深度：low / medium / high；空表示不传 */
   thinkingDepth: 'low' | 'medium' | 'high' | ''
   /** 回复字数上限（0 表示不限制） */
@@ -88,6 +90,7 @@ const KEYS = {
   moderationLevel: 'chat-demo:moderation-level',
   moderationCustomWords: 'chat-demo:moderation-custom-words',
   glassEnabled: 'chat-demo:glass-enabled',
+  haptics: 'chat-demo:haptics',
   thinkingDepth: 'chat-demo:thinking-depth',
   replyWordLimit: 'chat-demo:reply-word-limit',
   stepTokenLimit: 'chat-demo:step-token-limit',
@@ -192,6 +195,7 @@ export const useSettings = create<Settings>(() => ({
   turbo: (() => (isWebOnlyRuntime() ? false : read(KEYS.turbo) === 'true'))(),
   // WeUI 只对内部测试版开放：Release 构建强制关闭
   glassEnabled: __INTERNAL_BUILD__ && read(KEYS.glassEnabled) === 'true',
+  haptics: read(KEYS.haptics) !== 'false',
   segmentedReply: read(KEYS.segmentedReply) === 'true',
   thinkingDepth: (() => {
     const v = read(KEYS.thinkingDepth)
@@ -337,6 +341,9 @@ export const readSystemFontScale = (): number | null => {
 export const applyFontScale = (scale: number) => {
   try {
     document.documentElement.style.setProperty('--app-font-scale', String(scale))
+    // 间距跟随字号一起放大/缩小（幅度小一些，避免大字时过松）
+    const space = 1 + (scale - 1) * 0.6
+    document.documentElement.style.setProperty('--app-space-scale', space.toFixed(4))
     document.documentElement.style.fontSize = `${scale * 100}%`
   } catch {
     /* ignore */
@@ -446,6 +453,11 @@ export const setStepTokenLimit = (limit: number) => {
   const v = Number.isFinite(limit) && limit > 0 ? Math.min(100000, Math.floor(limit)) : 0
   write(KEYS.stepTokenLimit, String(v))
   useSettings.setState({ stepTokenLimit: v })
+}
+
+export const setHaptics = (enabled: boolean) => {
+  write(KEYS.haptics, String(enabled))
+  useSettings.setState({ haptics: enabled })
 }
 
 export const setGlassEnabled = (enabled: boolean) => {

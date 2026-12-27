@@ -1,4 +1,5 @@
 import './app/polyfills.js'
+import { installFlexGapPatch } from './app/flexGapPatch.js'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.js'
 import { ErrorBoundary } from './app/ErrorBoundary.js'
@@ -15,6 +16,7 @@ import './app/global.css'
 ensureKatex()
 setupInsets()
 installHapticFeedback()
+installFlexGapPatch()
 setupTheme()
 applyStoredFontScale()
 watchSystemBarColor()

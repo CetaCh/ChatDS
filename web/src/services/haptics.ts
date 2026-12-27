@@ -11,6 +11,10 @@ let installed = false
 
 export const haptic = (kind: HapticKind = 'tick'): void => {
   try {
+    // 设置里关闭触感反馈后不再震动
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('chat-demo:haptics') === 'false') {
+      return
+    }
     const native = window.DSFC_NATIVE
     if (native?.haptic) {
       native.haptic(kind)
