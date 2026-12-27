@@ -277,3 +277,44 @@
   font-size: calc(12px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
 }
+.progressBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 8px;
+}
+.progressTrack {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dsw-alias-bg-layer-2);
+  overflow: hidden;
+  position: relative;
+}
+.progressCheck::before,
+.progressUpdate::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--dsw-alias-brand-primary, #3964FE);
+}
+.progressCheck::before {
+  width: 30%;
+  animation: progressIndeterminate 1.2s ease-in-out infinite;
+}
+.progressUpdate::before {
+  width: 30%;
+  animation: progressIndeterminate 0.8s ease-in-out infinite;
+}
+@keyframes progressIndeterminate {
+  0% { left: -30%; }
+  100% { left: 100%; }
+}
+.progressText {
+  font-size: calc(11.5px * var(--app-font-scale, 1));
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+}

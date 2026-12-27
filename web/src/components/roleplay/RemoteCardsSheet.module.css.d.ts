@@ -60,5 +60,10 @@ declare const styles: {
   readonly "submitList": string;
   readonly "submitClose": string;
   readonly "recommendHint": string;
+  readonly "progressBar": string;
+  readonly "progressTrack": string;
+  readonly "progressCheck": string;
+  readonly "progressUpdate": string;
+  readonly "progressText": string;
 };
 export = styles;

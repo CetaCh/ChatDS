@@ -10,7 +10,9 @@ import {
 import { useChatStore } from '../../services/chat/store.js'
 import { buildInterestProfile, recommendCards } from '../../services/roleplay/recommendCards.js'
 import {
-  fetchRemoteCards,
+  fetchRemoteCardsVersion,
+  cachedCardsVersion,
+  downloadRemoteCards,
   flattenCards,
   filterRemoteCards,
   remoteTagCounts,
@@ -26,6 +28,8 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   const cached = useMemo(() => readCardsCache(), [])
   const [cards, setCards] = useState<RemoteCard[]>(() => (cached.data ? flattenCards(cached.data) : []))
   const [loading, setLoading] = useState(!cached.data)
+  /** 顶部小进度条：检查版本 / 更新中 */
+  const [progress, setProgress] = useState<'idle' | 'checking' | 'updating'>('idle')
   const [error, setError] = useState('')
   const [state, setState] = useState<{
     orient: 'all' | 'f' | 'm'
@@ -59,14 +63,33 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
 
   useEffect(() => {
     let alive = true
-    fetchRemoteCards()
-      .then((res) => {
+    const run = async () => {
+      setProgress('checking')
+      try {
+        // 1) 先查远程版本号
+        const ver = await fetchRemoteCardsVersion()
+        if (!alive) {
+          return
+        }
+        const localVer = cachedCardsVersion()
+        const hasCache = cached.data !== null
+        if (cached.data && localVer === ver) {
+          // 版本没变：直接用缓存，不下载
+          setCards(flattenCards(cached.data))
+          setLoading(false)
+          setProgress('idle')
+          return
+        }
+        // 2) 有新版本（或没有缓存）：下载 cards.json
+        setProgress('updating')
+        const res = await downloadRemoteCards(ver)
         if (!alive) {
           return
         }
         setCards(flattenCards(res.data))
         setLoading(false)
-        if (res.updated) {
+        setProgress('idle')
+        if (hasCache) {
           const delta = res.countDelta
           showToast(
             delta > 0
@@ -76,17 +99,22 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                 : '角色卡已更新'
           )
         }
-      })
-      .catch((e) => {
+      } catch (e) {
         if (!alive) {
           return
         }
         setLoading(false)
-        setError(e instanceof Error ? e.message : String(e))
-      })
+        setProgress('idle')
+        if (!cached.data) {
+          setError(e instanceof Error ? e.message : String(e))
+        }
+      }
+    }
+    void run()
     return () => {
       alive = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const filtered = useMemo(() => filterRemoteCards(cards, state), [cards, state])
@@ -201,6 +229,16 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           <span className={styles.title}>角色卡市场</span>
           <button type="button" className={styles.close} onClick={onClose}>×</button>
         </div>
+        {progress !== 'idle' ? (
+          <div className={styles.progressBar} role="status" aria-live="polite">
+            <div className={styles.progressTrack}>
+              <div className={progress === 'checking' ? styles.progressCheck : styles.progressUpdate} />
+            </div>
+            <span className={styles.progressText}>
+              {progress === 'checking' ? '正在检查更新…' : '正在更新…'}
+            </span>
+          </div>
+        ) : null}
         <div className={styles.searchBar}>
           <input
             className={styles.searchInput}

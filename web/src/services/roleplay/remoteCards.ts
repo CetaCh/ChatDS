@@ -222,3 +222,33 @@ export const remoteAuthorCounts = (
 
 /** 角色卡总数 */
 export const remoteCardCount = (d: RemoteCardsData | null): number => countCards(d)
+
+/** 只检查远程版本号（不下载 cards.json） */
+export const fetchRemoteCardsVersion = async (): Promise<string> => (await fetchText(CARDS_VER)).trim()
+
+/** 本地缓存的版本号 */
+export const cachedCardsVersion = (): string | null => {
+  try {
+    return localStorage.getItem(VER_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** 下载 cards.json 并写入缓存；返回数据与新增张数 */
+export const downloadRemoteCards = async (ver: string): Promise<RemoteCardsFetchResult> => {
+  const r = await fetch(CARDS_JSON, { cache: 'no-store' })
+  if (!r.ok) {
+    throw new Error(`HTTP ${r.status}`)
+  }
+  const data = (await r.json()) as RemoteCardsData
+  const cached = readCardsCache()
+  const prevCount = countCards(cached.data)
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data))
+    localStorage.setItem(VER_KEY, ver)
+  } catch {
+    /* 存储满时忽略 */
+  }
+  return { data, updated: true, countDelta: countCards(data) - prevCount }
+}
