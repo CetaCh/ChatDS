@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>ChatDS · 安卓版下载</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%2316224A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='10'%3E%3Cellipse cx='128' cy='128' rx='92' ry='36'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(60 128 128)'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(120 128 128)'/%3E%3Ccircle cx='128' cy='128' r='16' fill='%23fff' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+:root{
+  --bg:#ffffff;--card:#f5f6f8;--card-2:#eef0f4;--line:rgba(0,0,0,.06);
+  --text:#0f1115;--text-2:#61666b;--text-3:#9aa0a6;
+  --brand:#3964FE;--brand-2:#4D6BFE;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0e11;--card:#16191f;--card-2:#1d2128;--line:rgba(255,255,255,.08);
+    --text:#f2f4f7;--text-2:#a7adb5;--text-3:#6c737c;
+    --brand:#4D7BFF;--brand-2:#6E93FF;
+  }
+}
+html{height:100%;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  padding-bottom:150px;
+}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;}
+img{display:block;}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+  height:54px;padding:0 8px;background:var(--bg);}
+.top-btn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;color:var(--text);}
+.top-btn:active{background:var(--card);}
+.top-btn svg{width:22px;height:22px;}
+.top-spacer{flex:1;}
+
+/* 应用头 */
+.apphead{display:flex;align-items:center;gap:16px;padding:12px 16px 18px;}
+.appicon{width:84px;height:84px;border-radius:22px;overflow:hidden;flex:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);}
+.appicon svg{width:100%;height:100%;display:block;}
+.app-meta{min-width:0;}
+.app-name{font-size:24px;font-weight:700;line-height:1.25;letter-spacing:.2px;}
+.app-sub{margin-top:3px;font-size:13.5px;color:var(--text-2);}
+.app-sub + .app-sub{margin-top:0;}
+
+/* 数据条 */
+.stats{display:flex;margin:2px 16px 0;padding:14px 0 16px;border-top:1px solid var(--line);}
+.stat{flex:1;text-align:center;min-width:0;}
+.stat-v{display:flex;align-items:center;justify-content:center;gap:3px;
+  font-size:16.5px;font-weight:600;line-height:1.3;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.stat-v .star{color:#f5b301;font-size:16px;line-height:1;}
+.stat-l{margin-top:2px;font-size:12px;color:var(--text-3);white-space:nowrap;}
+
+/* 分段标签 */
+.segtabs{display:flex;justify-content:center;gap:26px;margin:0 16px;padding:2px 0 12px;
+  border-bottom:1px solid var(--line);}
+.segtab{position:relative;padding-bottom:8px;font-size:16px;font-weight:500;color:var(--text-3);white-space:nowrap;}
+.segtab.on{color:var(--brand);font-weight:600;}
+.segtab.on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:22px;height:3px;border-radius:2px;background:var(--brand);}
+.segtab .num{margin-left:4px;font-size:12.5px;color:var(--text-3);font-weight:400;}
+
+/* 推荐语 */
+.tagline{display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:18px 16px 12px;font-size:15px;color:var(--text-2);}
+.tagline .q{color:var(--text-3);font-size:20px;line-height:1;font-family:Georgia,"Times New Roman",serif;}
+
+/* 截图横滑 */
+.shots{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.shots::-webkit-scrollbar{display:none;}
+.shot{flex:none;width:136px;aspect-ratio:786/1704;border-radius:16px;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);scroll-snap-align:start;}
+.shot img{width:100%;height:100%;object-fit:cover;}
+
+/* 标签 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 2px;}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;
+  background:var(--card);color:var(--text-2);font-size:13px;}
+
+/* 分区 */
+.block{padding:20px 16px 0;}
+.block-title{display:flex;align-items:center;justify-content:space-between;
+  font-size:17px;font-weight:600;margin:0 0 10px;}
+.block-title .chev{color:var(--text-3);display:inline-flex;}
+.block-title .chev svg{width:20px;height:20px;}
+.desc{font-size:14px;line-height:1.75;color:var(--text-2);}
+.desc.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.desc-toggle{display:flex;justify-content:center;margin-top:2px;color:var(--text-3);}
+.desc-toggle svg{width:20px;height:20px;transition:transform .2s var(--ease);}
+.desc-toggle.on svg{transform:rotate(180deg);}
+
+/* 关于此应用 */
+.abouts{margin-top:2px;}
+.about-row{display:flex;align-items:baseline;gap:16px;padding:8px 0;font-size:14px;}
+.about-k{flex:none;width:76px;color:var(--text-3);}
+.about-v{flex:1;min-width:0;color:var(--text);word-break:break-word;}
+.about-v.link{color:var(--brand);}
+
+/* 底部悬浮安装按钮 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:12px 20px calc(14px + env(safe-area-inset-bottom,0));
+  background:linear-gradient(to bottom, transparent, var(--bg) 38%);}
+.dock-btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:520px;
+  height:50px;margin:0 auto;border-radius:999px;background:var(--brand);color:#fff;
+  font-size:16.5px;font-weight:600;letter-spacing:.2px;
+  box-shadow:0 6px 20px rgba(57,100,254,.28);transition:.18s var(--ease);}
+.dock-btn:active{transform:scale(.985);}
+.dock-note{max-width:520px;margin:8px auto 0;text-align:center;
+  font-size:11.5px;color:var(--text-3);}
+
+/* 空状态 / 提示 */
+.snack{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:40;
+  padding:9px 16px;border-radius:12px;background:var(--text);color:var(--bg);
+  font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;}
+.snack.show{opacity:1;transform:translate(-50%,0);}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="top-btn" type="button" aria-label="返回" onclick="if(history.length>1)history.back();else location.href='index.html'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div class="top-spacer"></div>
+  <button class="top-btn" type="button" aria-label="搜索" onclick="location.href='docs.html'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+  </button>
+  <button class="top-btn" type="button" aria-label="分享" id="shareBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+  </button>
+</header>
+
+<section class="apphead">
+  <div class="appicon">
+    <svg viewBox="0 0 256 256" aria-hidden="true">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16224A"/><stop offset="1" stop-color="#0F1838"/></linearGradient></defs>
+      <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+      <g fill="none" stroke="#fff" stroke-width="10"><ellipse cx="128" cy="128" rx="92" ry="36"/><ellipse cx="128" cy="128" rx="92" ry="36" transform="rotate(60 128 128)"/><ellipse cx="128" cy="128" rx="92" ry="36" transform="rotate(120 128 128)"/></g>
+      <circle cx="128" cy="128" r="16" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="app-meta">
+    <div class="app-name">ChatDS</div>
+    <div class="app-sub">免费</div>
+    <div class="app-sub">基于 DeepSeek API 的安卓客户端</div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-v" id="statVer">1.0.3.02</div>
+    <div class="stat-l">当前版本</div>
+  </div>
+  <div class="stat">
+    <div class="stat-v" id="statSize">6.4 MB</div>
+    <div class="stat-l">安装包大小</div>
+  </div>
+  <div class="stat">
+    <div class="stat-v">Android</div>
+    <div class="stat-l">6.0 及以上</div>
+  </div>
+  <div class="stat">
+    <div class="stat-v">免费</div>
+    <div class="stat-l">无内购</div>
+  </div>
+</section>
+
+<nav class="segtabs" id="segtabs">
+  <button class="segtab on" type="button" data-seg="intro">介绍</button>
+  <button class="segtab" type="button" data-seg="shots">截图</button>
+  <button class="segtab" type="button" data-seg="about">关于</button>
+</nav>
+
+<section id="seg-intro">
+  <div class="tagline"><span class="q">“</span>专注、轻量的 AI 对话客户端<span class="q">”</span></div>
+  <div class="shots" id="shots">
+    <div class="shot"><img src="docs/doc/03-chat-home.png" alt="对话" loading="lazy"></div>
+    <div class="shot"><img src="docs/doc/10-drawer.png" alt="会话列表" loading="lazy"></div>
+    <div class="shot"><img src="docs/doc/12-settings.png" alt="设置" loading="lazy"></div>
+    <div class="shot"><img src="docs/doc/28-enhancer.png" alt="增强器" loading="lazy"></div>
+    <div class="shot"><img src="docs/doc/22-settings-dark.png" alt="深色模式" loading="lazy"></div>
+  </div>
+  <div class="chips">
+    <span class="chip">AI 对话</span>
+    <span class="chip">角色卡</span>
+    <span class="chip">语音</span>
+    <span class="chip">深度思考</span>
+    <span class="chip">联网搜索</span>
+    <span class="chip">剧情模式</span>
+    <span class="chip">主题切换</span>
+    <span class="chip">数据备份</span>
+  </div>
+  <div class="block">
+    <h2 class="block-title">应用介绍</h2>
+    <p class="desc collapsed" id="appDesc">
+      ChatDS 是一款专注、轻量的 AI 对话客户端，内置 DeepSeek 官方开源 Demo，填入 API Key 即可开始对话，无需繁琐配置，开箱即用。
+      支持角色卡市场、深度思考、联网搜索、剧情与沉浸模式、语音输入与朗读、主题切换与数据备份；所有对话与附件都保存在本机，不上传服务器。
+    </p>
+    <button class="desc-toggle" type="button" id="descToggle" aria-label="展开介绍">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+</section>
+
+<section id="seg-about" hidden>
+  <div class="block">
+    <h2 class="block-title">关于此应用</h2>
+    <div class="abouts">
+      <div class="about-row"><span class="about-k">当前版本</span><span class="about-v" id="aboutVer">读取中…</span></div>
+      <div class="about-row"><span class="about-k">安装包大小</span><span class="about-v" id="aboutSize">读取中…</span></div>
+      <div class="about-row"><span class="about-k">开发者</span><span class="about-v">CetaCh</span></div>
+      <div class="about-row"><span class="about-k">系统要求</span><span class="about-v">Android 6.0 及以上</span></div>
+      <div class="about-row"><span class="about-k">开源许可</span><span class="about-v link"><a href="https://github.com/CetaCh/ChatDS" target="_blank" rel="noopener noreferrer">查看源码与许可</a></span></div>
+      <div class="about-row"><span class="about-k">更新说明</span><span class="about-v" id="aboutLog">读取中…</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="dock">
+  <a class="dock-btn" id="installBtn" href="#" target="_blank" rel="noopener noreferrer">安装</a>
+  <div class="dock-note" id="dockNote">正在获取下载地址…</div>
+</div>
+
+<div class="snack" id="snack"></div>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var version = null;
+
+  function fetchText(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    });
+  }
+
+  function parseVersionTxt(txt) {
+    var res = { version: '', code: '', dlLink: '', updateLog: '' };
+    var lines = String(txt || '').replace(/\r\n?/g, '\n').split('\n');
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (/^\s*version\s*:\s*code\s*:/i.test(line)) {
+        res.code = line.replace(/^\s*version\s*:\s*code\s*:/i, '').trim(); i++; continue;
+      }
+      if (/^\s*version\s*:/i.test(line)) {
+        res.version = line.replace(/^\s*version\s*:/i, '').trim(); i++; continue;
+      }
+      if (/^\s*dl_link\s*:/i.test(line)) {
+        res.dlLink = line.replace(/^\s*dl_link\s*:/i, '').trim(); i++; continue;
+      }
+      if (/^\s*update_log\s*:/i.test(line)) {
+        var rest = line.replace(/^\s*update_log\s*:/i, '').trim();
+        if (rest.charAt(0) === '"') {
+          var buf = [rest.slice(1)];
+          i++;
+          while (i < lines.length) {
+            var cur = lines[i];
+            if (/"\s*$/.test(cur)) { buf.push(cur.replace(/"\s*$/, '')); i++; break; }
+            buf.push(cur); i++;
+          }
+          res.updateLog = buf.join('\n');
+        } else {
+          res.updateLog = rest; i++;
+        }
+        continue;
+      }
+      i++;
+    }
+    return res;
+  }
+
+  function bytesToSize(bytes) {
+    if (!bytes || !isFinite(bytes)) return '';
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.round(bytes / 1024) + ' KB';
+  }
+
+  function fill(v) {
+    version = v;
+    var ver = v.version || '未知版本';
+    $('#statVer').textContent = ver.replace(/^Release\s*/i, '');
+    $('#aboutVer').textContent = ver + (v.code ? '（code ' + v.code + '）' : '');
+    var firstLine = (v.updateLog || '').split('\n').map(function (l) { return l.trim(); })
+      .filter(function (l) { return l && l.charAt(0) !== '#'; })[0] || '';
+    $('#aboutLog').textContent = firstLine.replace(/^[-*\s]+/, '') || '暂无更新说明';
+    var btn = $('#installBtn');
+    if (v.dlLink) {
+      btn.href = v.dlLink;
+      $('#dockNote').textContent = '点击安装 APK · 下载后直接安装';
+    } else {
+      btn.classList.add('disabled');
+      btn.setAttribute('href', '#');
+      $('#dockNote').textContent = '暂无下载地址';
+    }
+  }
+
+  fetchText('version.txt')
+    .then(function (t) { fill(parseVersionTxt(t)); })
+    .catch(function () {
+      $('#aboutVer').textContent = '读取失败';
+      $('#aboutLog').textContent = '读取失败';
+      $('#dockNote').textContent = '暂时读不到版本信息，请刷新重试';
+    });
+
+  // 安装包大小：通过 HEAD 读 Content-Length（跨域时可能读不到，读不到就隐藏）
+  (function () {
+    fetchText('version.txt').then(function (t) {
+      var v = parseVersionTxt(t);
+      if (!v.dlLink) return;
+      fetch(v.dlLink, { method: 'HEAD' }).then(function (r) {
+        var len = parseInt(r.headers.get('content-length') || '', 10);
+        if (!len || !isFinite(len)) return;
+        $('#statSize').textContent = bytesToSize(len);
+        $('#aboutSize').textContent = bytesToSize(len);
+        $('#installBtn').textContent = '安装（' + bytesToSize(len) + '）';
+      }).catch(function () { /* ignore */ });
+    }).catch(function () { /* ignore */ });
+  })();
+
+  // 介绍折叠 / 展开
+  (function () {
+    var desc = $('#appDesc');
+    var toggle = $('#descToggle');
+    if (!desc || !toggle) return;
+    toggle.addEventListener('click', function () {
+      var collapsed = desc.classList.toggle('collapsed');
+      toggle.classList.toggle('on', !collapsed);
+      toggle.setAttribute('aria-label', collapsed ? '展开介绍' : '收起介绍');
+    });
+  })();
+
+  // 分段标签：介绍 / 截图滚动定位 / 关于
+  (function () {
+    var tabs = document.querySelectorAll('.segtab');
+    var intro = $('#seg-intro');
+    var about = $('#seg-about');
+    var shots = $('#shots');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.toggle('on', t === tab); });
+        var seg = tab.getAttribute('data-seg');
+        if (seg === 'about') {
+          intro.hidden = true; about.hidden = false;
+          window.scrollTo(0, 0);
+        } else {
+          about.hidden = true; intro.hidden = false;
+          if (seg === 'shots') shots.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else window.scrollTo(0, 0);
+        }
+      });
+    });
+  })();
+
+  // 分享：优先系统分享，否则复制链接
+  (function () {
+    var btn = $('#shareBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var url = location.href;
+      var title = 'ChatDS 安卓版';
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      var done = function () {
+        var s = $('#snack');
+        s.textContent = '链接已复制';
+        s.classList.add('show');
+        setTimeout(function () { s.classList.remove('show'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
+  })();
+})();
+</script>
+</body>
+</html>

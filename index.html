@@ -394,7 +394,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
           <div><h3>Android</h3><div class="dl-sub">直接安装 APK</div></div>
         </div>
         <div class="dl-actions">
-          <a class="btn primary" id="downloadBtn" href="#" target="_blank" rel="noopener noreferrer">下载 APK</a>
+          <a class="btn primary" href="android.html">查看安卓版下载页</a>
         </div>
         <div class="dl-note2" id="dlNote">正在获取下载地址</div>
       </div>
@@ -777,10 +777,9 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       verText.textContent = '版本未知';
       verCode.textContent = '';
       logBox.innerHTML = '<div class="log-empty">未找到 version.txt</div>';
-      dlBtn.classList.add('disabled');
-      dlBtn.setAttribute('href', '#');
+      if (dlBtn) { dlBtn.classList.add('disabled'); dlBtn.setAttribute('href', '#'); }
       if (dlBtn2) { dlBtn2.classList.add('disabled'); dlBtn2.setAttribute('href', '#'); }
-      dlNote.textContent = '暂时读不到版本信息，请刷新重试';
+      if (dlNote) dlNote.textContent = '暂时读不到版本信息，请刷新重试';
       return;
     }
 
@@ -798,15 +797,13 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     if (v.dlLink && v.dlLink.trim()) {
       var link = v.dlLink.trim();
       if (!/^https?:\/\//i.test(link) && !/^\/\//.test(link)) link = 'https://' + link;
-      dlBtn.href = link;
-      dlBtn.classList.remove('disabled');
+      if (dlBtn) { dlBtn.href = link; dlBtn.classList.remove('disabled'); }
       if (dlBtn2) { dlBtn2.href = link; dlBtn2.classList.remove('disabled'); }
-      dlNote.textContent = '点击前往下载页面';
+      if (dlNote) dlNote.textContent = '点击前往下载页面';
     } else {
-      dlBtn.classList.add('disabled');
-      dlBtn.setAttribute('href', '#');
+      if (dlBtn) { dlBtn.classList.add('disabled'); dlBtn.setAttribute('href', '#'); }
       if (dlBtn2) { dlBtn2.classList.add('disabled'); dlBtn2.setAttribute('href', '#'); }
-      dlNote.textContent = '暂无下载地址';
+      if (dlNote) dlNote.textContent = '暂无下载地址';
     }
   }
 
