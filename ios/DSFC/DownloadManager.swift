@@ -120,9 +120,10 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
             var base64 = ""
             if let file = try? FileHandle(forReadingFrom: URL(fileURLWithPath: resolved)) {
                 defer { try? file.close() }
-                let fileLength = (try? file.seekToEnd()) ?? 0
+                let fileLength: UInt64 = (try? file.seekToEnd()) ?? 0
+                let fileLength64 = Int64(fileLength)
                 let from = max(0, start)
-                let to = min(max(end, from), fileLength)
+                let to = min(max(end, from), fileLength64)
                 let want = min(to - from, Int64(DownloadManager.maxRange))
                 if want > 0 {
                     try? file.seek(toOffset: UInt64(from))

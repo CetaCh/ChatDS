@@ -368,8 +368,13 @@ final class RouterViewController: UIViewController, QLPreviewControllerDataSourc
             let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
             host.present(picker, animated: true)
         } else {
-            let picker = UIDocumentPickerViewController(forExporting: urls)
-            host.present(picker, animated: true)
+            // iOS 13 没有 forExporting 构造器，退回系统分享面板
+            let activity = UIActivityViewController(activityItems: urls, applicationActivities: nil)
+            if let popover = activity.popoverPresentationController {
+                popover.sourceView = host.view
+                popover.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+            }
+            host.present(activity, animated: true)
         }
     }
 
