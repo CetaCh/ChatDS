@@ -224,40 +224,43 @@ export const TurboEnhancerMenu = ({
                         <span className={styles.itemDesc}>{t('turboOffDesc')}</span>
                       </button>
                     </div>
-                    <div className={menuStyles.modeList}>
-                      <button
-                        type="button"
-                        className={
-                          useChatStore.getState().sessionCache[sessionId]?.immersiveEnabled
-                            ? `${styles.item} ${styles.itemOn}`
-                            : styles.item
-                        }
-                        onClick={() => {
-                          const cur = useChatStore.getState().sessionCache[sessionId]?.immersiveEnabled
-                          setImmersiveEnabled(sessionId, !cur)
-                        }}
-                      >
-                        <span className={styles.itemName}>{t('immersiveTitle')}</span>
-                        <span className={styles.itemDesc}>{t('immersiveModeDesc')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={
-                          useChatStore.getState().sessionCache[sessionId]?.storyEnabled
-                            ? `${styles.item} ${styles.itemOn}`
-                            : styles.item
-                        }
-                        onClick={() => {
-                          const cur = useChatStore.getState().sessionCache[sessionId]?.storyEnabled
-                          setStoryEnabled(sessionId, !cur)
-                        }}
-                      >
-                        <span className={styles.itemName}>{t('storyTitle')}</span>
-                        <span className={styles.itemDesc}>{t('storyModeDesc')}</span>
-                      </button>
-                      
-                    </div>
-                    <WorldViewEditor sessionId={sessionId} />
+                    {__INTERNAL_BUILD__ ? (
+                      <>
+                        <div className={menuStyles.modeList}>
+                          <button
+                            type="button"
+                            className={
+                              useChatStore.getState().sessionCache[sessionId]?.immersiveEnabled
+                                ? `${styles.item} ${styles.itemOn}`
+                                : styles.item
+                            }
+                            onClick={() => {
+                              const cur = useChatStore.getState().sessionCache[sessionId]?.immersiveEnabled
+                              setImmersiveEnabled(sessionId, !cur)
+                            }}
+                          >
+                            <span className={styles.itemName}>{t('immersiveTitle')}</span>
+                            <span className={styles.itemDesc}>{t('immersiveModeDesc')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={
+                              useChatStore.getState().sessionCache[sessionId]?.storyEnabled
+                                ? `${styles.item} ${styles.itemOn}`
+                                : styles.item
+                            }
+                            onClick={() => {
+                              const cur = useChatStore.getState().sessionCache[sessionId]?.storyEnabled
+                              setStoryEnabled(sessionId, !cur)
+                            }}
+                          >
+                            <span className={styles.itemName}>{t('storyTitle')}</span>
+                            <span className={styles.itemDesc}>{t('storyModeDesc')}</span>
+                          </button>
+                        </div>
+                        <WorldViewEditor sessionId={sessionId} />
+                      </>
+                    ) : null}
                     <div className={menuStyles.capList}>
                       {turboResults.map((f) => (
                         <div key={f.id} className={styles.item}>

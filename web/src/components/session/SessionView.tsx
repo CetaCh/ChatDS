@@ -42,7 +42,7 @@ export const SessionView = ({
         </div>
       )}
       <ImmersiveCard sessionId={session.id} />
-      {session.storyEnabled ? (
+      {__INTERNAL_BUILD__ && session.storyEnabled ? (
         <StoryStage sessionId={session.id} />
       ) : (
         <MessageList

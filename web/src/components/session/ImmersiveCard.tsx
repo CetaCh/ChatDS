@@ -8,7 +8,7 @@ export const ImmersiveCard = ({ sessionId }: { sessionId: string }) => {
   const t = useTranslate()
   const session = useChatStore((s) => s.sessionCache[sessionId])
   const immersive = session?.immersive
-  if (!session?.immersiveEnabled || !immersive || immersive.fields.length === 0) return null
+  if (!__INTERNAL_BUILD__ || !session?.immersiveEnabled || !immersive || immersive.fields.length === 0) return null
   const canUndo = immersive.history.length > 0
   // 姓名未设定时用当前角色名兜底，避免一直显示「未设定」
   const charName = roleContext(sessionId).members[0]?.name ?? ''
