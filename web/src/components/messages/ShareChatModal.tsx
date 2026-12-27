@@ -104,11 +104,26 @@ export const ShareChatModal = ({
       ? m.blocks.filter((b) => b.type === 'text').map((b) => (b.type === 'text' ? b.text : '')).join('').slice(0, 40)
       : m.content.slice(0, 40)
 
+  const fileName = () => `ChatDS-${Date.now()}.png`
+
   const download = () => {
     if (!url) return
+    const name = fileName()
+    const native = (window as unknown as { DSFC_NATIVE?: { saveFile?: (n: string, d: string) => void } })
+      .DSFC_NATIVE
+    // Android WebView 里 a[download] 不可用：交给原生保存到 下载/ChatDS
+    if (native?.saveFile) {
+      try {
+        native.saveFile(name, url)
+        showToast('已保存分享图')
+        return
+      } catch {
+        /* 回退到浏览器下载 */
+      }
+    }
     const a = document.createElement('a')
     a.href = url
-    a.download = `ChatDS-${Date.now()}.png`
+    a.download = name
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -117,10 +132,22 @@ export const ShareChatModal = ({
 
   const share = async () => {
     if (!url) return
+    const name = fileName()
+    const native = (window as unknown as { DSFC_NATIVE?: { shareImage?: (n: string, d: string) => void } })
+      .DSFC_NATIVE
+    // Android WebView 没有 navigator.share(files)：走原生系统分享面板发 PNG
+    if (native?.shareImage) {
+      try {
+        native.shareImage(name, url)
+        return
+      } catch {
+        /* 回退 */
+      }
+    }
     try {
       const res = await fetch(url)
       const blob = await res.blob()
-      const file = new File([blob], `ChatDS-${Date.now()}.png`, { type: 'image/png' })
+      const file = new File([blob], name, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: 'ChatDS 聊天记录' })
         return
