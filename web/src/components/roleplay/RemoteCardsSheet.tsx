@@ -163,8 +163,8 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     }
   }
 
-  // 创作者主页：显示该作者的信息与他的全部角色
-  if (creatorHome) {
+  // 创作者主页：显示该作者的信息与他的全部角色（详情页优先）
+  if (creatorHome && !cur) {
     const list = cards.filter((c) => (c.author || '佚名') === creatorHome)
     return createPortal(
       <div className={styles.overlay} onClick={onClose}>
