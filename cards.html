@@ -308,7 +308,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 <script>
 (function(){
 'use strict';
-var DATA=null,CARDS=[],state={tab:'cards',orient:'all',tag:'',q:'',sort:'hot',author:''},cur=null,openTags=false;
+var DATA=null,CARDS=[],state={tab:'cards',orient:'all',tag:'',q:'',sort:'hot',author:''},cur=null,openTags=false,creatorHome=null;
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -413,6 +413,7 @@ function authorCounts(){
 function filtered(){
   var q=state.q.trim().toLowerCase();
   var list=CARDS.filter(function(c){
+    if(state.author && (c.author||'佚名')!==state.author) return false;
     if(state.orient!=='all'&&c.orient!==state.orient)return false;
     if(state.tag&&(c.tags||[]).indexOf(state.tag)<0)return false;
     if(q){
@@ -443,6 +444,16 @@ function cardHtml(c){
 }
 function render(){
   var el=$('#list'); var empty=$('#empty');
+  if(creatorHome){
+    var ch=creatorHome;
+    var list=CARDS.filter(function(c){return (c.author||'佚名')===ch});
+    $('#resultInfo').textContent='创作者：'+ch+' · 共 '+list.length+' 个角色';
+    el.innerHTML = '<button class="prow creator-back" data-back="1"><span class="pname">‹ 返回创作者列表</span></button>'
+      + list.map(cardHtml).join('');
+    empty.style.display=list.length?'none':'block';
+    if(!list.length) empty.innerHTML='这位创作者还没有角色';
+    return;
+  }
   if(state.tab==='creators'){
     var q=state.q.trim().toLowerCase();
     var items=authorCounts().filter(function(a){return !q||a.name.toLowerCase().indexOf(q)>=0});
@@ -550,10 +561,11 @@ $('#list').addEventListener('click',function(e){
   var pr=e.target.closest('.prow');
   if(pr){
     if(pr.dataset.author){
-      state.author=pr.dataset.author; state.tab='cards'; state.q=''; state.tag=''; state.orient='all';
-      $('#q').value=''; $('#searchBox').classList.remove('has');
-      syncTabs(); syncUI(); return;
+      creatorHome=pr.dataset.author;
+      state.q=''; $('#q').value=''; $('#searchBox').classList.remove('has');
+      render(); return;
     }
+    if(pr.dataset.back){ creatorHome=null; render(); return; }
     if(pr.dataset.tag){
       state.tag=pr.dataset.tag; state.tab='cards'; state.author=''; state.orient='all';
       syncTabs(); syncUI(); return;

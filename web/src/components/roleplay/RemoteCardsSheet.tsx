@@ -45,6 +45,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     author: '',
   })
   const [tab, setTab] = useState<'recommend' | 'cards' | 'creators' | 'tags'>('cards')
+  const [creatorHome, setCreatorHome] = useState<string | null>(null)
   const [submitOpen, setSubmitOpen] = useState(false)
   const [cur, setCur] = useState<RemoteCard | null>(null)
   const [added, setAdded] = useState<Set<string>>(new Set())
@@ -59,6 +60,12 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     }
     return pushBack(() => setCur(null))
   }, [cur])
+  useEffect(() => {
+    if (!creatorHome) {
+      return undefined
+    }
+    return pushBack(() => setCreatorHome(null))
+  }, [creatorHome])
   useEffect(() => pushBack(() => onCloseRef.current()), [])
 
   useEffect(() => {
@@ -154,6 +161,43 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     } catch {
       showToast('复制失败')
     }
+  }
+
+  // 创作者主页：显示该作者的信息与他的全部角色
+  if (creatorHome) {
+    const list = cards.filter((c) => (c.author || '佚名') === creatorHome)
+    return createPortal(
+      <div className={styles.overlay} onClick={onClose}>
+        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.head}>
+            <button type="button" className={styles.back} onClick={() => setCreatorHome(null)}>‹</button>
+            <span className={styles.title}>{creatorHome}</span>
+            <button type="button" className={styles.close} onClick={onClose}>×</button>
+          </div>
+          <div className={styles.resultInfo}>创作者主页 · 共 {list.length} 个角色</div>
+          <div className={styles.list}>
+            {list.length === 0 ? <div className={styles.empty}>这位创作者还没有角色</div> : null}
+            {list.map((c) => (
+              <button key={c._i} type="button" className={styles.card} onClick={() => setCur(c)}>
+                <span className={styles.avatar} style={{ background: remoteColorOf(c.name) }}>{c.name.slice(0, 1)}</span>
+                <span className={styles.cardMain}>
+                  <span className={styles.cardTop}>
+                    <span className={styles.name}>{c.name}</span>
+                    <span className={styles.pill}>{c.orient === 'f' ? '女性向' : '男性向'}</span>
+                    {added.has(c.name) ? <span className={styles.addedBadge}>已添加</span> : null}
+                  </span>
+                  <span className={styles.cardTag}>{c.tagline}</span>
+                  <span className={styles.cardTags}>
+                    {(c.tags || []).slice(0, 4).map((tg) => <span key={tg} className={styles.miniTag}>{tg}</span>)}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>,
+      document.body
+    )
   }
 
   if (cur) {
@@ -382,8 +426,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                 type="button"
                 className={styles.creatorItem}
                 onClick={() => {
-                  setState((s) => ({ ...s, author: s.author === a.name ? '' : a.name, orient: 'all', tag: '' }))
-                  setTab('cards')
+                  setCreatorHome(a.name)
                 }}
               >
                 <span className={styles.creatorAvatar}>{(a.name || '佚').slice(0, 1)}</span>
