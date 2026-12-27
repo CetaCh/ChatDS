@@ -9,7 +9,10 @@ import { watchSystemBarColor } from './services/skin.js'
 import { setupInsets } from './app/insets.js'
 import { installHapticFeedback } from './services/haptics.js'
 import { ensureKatex } from './services/markdown/katex.js'
-import 'weui/dist/style/weui.css'
+if (__INTERNAL_BUILD__) {
+  // 内部构建才启用 WeUI 视觉；Release 不引入 WeUI 样式
+  void import('weui/dist/style/weui.css')
+}
 import './app/theme.css'
 import './app/global.css'
 

@@ -13,7 +13,7 @@ import { getEnhanceSceneLabel, searchEnhanceScenes } from '../../services/enhanc
 import { Modal } from '../base/Modal.js'
 import styles from './SessionSettingsSheet.module.css'
 
-/** 单会话高级设置：Turbo / Enhancer / 剧情模式 / 沉浸状态 / 生活模拟 / 世界观 */
+/** 单会话高级设置：Turbo / Enhancer / 剧情模式 / 沉浸状态 / 世界观 */
 export const SessionSettingsSheet = ({
   sessionId,
   enhance,
@@ -42,125 +42,129 @@ export const SessionSettingsSheet = ({
       mainClassName={styles.sheetMain}
       onClose={onClose}
     >
-          <div className="weui-cells__group">
-            <div className="weui-cells__title">Turbo &amp; Enhancer</div>
-            <div className="weui-cells">
-              <label className="weui-cell weui-cell_active weui-cell_switch">
-                <div className="weui-cell__bd">Turbo</div>
-                <div className="weui-cell__ft">
-                  <input
-                    type="checkbox"
-                    className="weui-switch"
-                    checked={turboOn}
-                    aria-label="Turbo"
-                    onChange={(e) => setSessionTurbo(sessionId, e.target.checked)}
-                  />
-                </div>
-              </label>
-              <div className="weui-cell">
-                <div className="weui-cell__bd">Enhancer</div>
-                <div className="weui-cell__ft" style={{ fontSize: 13 }}>
-                  {enhance ? getEnhanceSceneLabel(enhance as Parameters<typeof getEnhanceSceneLabel>[0], locale) : t('enhanceOffLabel')}
-                </div>
-              </div>
-            </div>
+      <div className={styles.group}>
+        <div className={styles.groupTitle}>Turbo &amp; Enhancer</div>
+        <div className={styles.cells}>
+          <label className={styles.cell}>
+            <span className={styles.cellBd}>Turbo</span>
+            <span className={styles.cellFt}>
+              <input
+                type="checkbox"
+                className={styles.switch}
+                checked={turboOn}
+                aria-label="Turbo"
+                onChange={(e) => setSessionTurbo(sessionId, e.target.checked)}
+              />
+            </span>
+          </label>
+          <div className={styles.cell}>
+            <span className={styles.cellBd}>Enhancer</span>
+            <span className={styles.cellFt}>
+              {enhance
+                ? getEnhanceSceneLabel(enhance as Parameters<typeof getEnhanceSceneLabel>[0], locale)
+                : t('enhanceOffLabel')}
+            </span>
           </div>
-          <div className="weui-cells__group">
-            <div className="weui-cells__title">{t('enhanceSceneTitle')}</div>
-            <div className="weui-cells">
-              <div
-                className="weui-cell weui-cell_access"
-                role="button"
-                tabIndex={0}
-                onClick={() => setEnhanceScene(sessionId, undefined)}
-              >
-                <div className="weui-cell__bd">{t('enhanceOffLabel')}</div>
-                <div className="weui-cell__ft">{!enhance ? '✓' : ''}</div>
+        </div>
+      </div>
+
+      <div className={styles.group}>
+        <div className={styles.groupTitle}>{t('enhanceSceneTitle')}</div>
+        <div className={styles.cells}>
+          <button
+            type="button"
+            className={styles.cell}
+            onClick={() => setEnhanceScene(sessionId, undefined)}
+          >
+            <span className={styles.cellBd}>{t('enhanceOffLabel')}</span>
+            <span className={styles.cellFt}>{!enhance ? '✓' : ''}</span>
+          </button>
+          {scenes.map((sc) => (
+            <button
+              key={sc.id}
+              type="button"
+              className={styles.cell}
+              onClick={() => setEnhanceScene(sessionId, sc.id)}
+            >
+              <span className={styles.cellBd}>{getEnhanceSceneLabel(sc.id, locale)}</span>
+              <span className={styles.cellFt}>{sc.id === enhance ? '✓' : ''}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {__INTERNAL_BUILD__ ? (
+        <div className={styles.group}>
+          <div className={styles.groupTitle}>{t('sessionModes')}</div>
+          <div className={styles.cells}>
+            <label className={styles.cell}>
+              <span className={styles.cellBd}>{t('storyTitle')}</span>
+              <span className={styles.cellFt}>
+                <input
+                  type="checkbox"
+                  className={styles.switch}
+                  checked={!!session?.storyEnabled}
+                  aria-label={t('storyTitle')}
+                  onChange={(e) => setStoryEnabled(sessionId, e.target.checked)}
+                />
+              </span>
+            </label>
+            <label className={styles.cell}>
+              <span className={styles.cellBd}>{t('immersiveTitle')}</span>
+              <span className={styles.cellFt}>
+                <input
+                  type="checkbox"
+                  className={styles.switch}
+                  checked={!!session?.immersiveEnabled}
+                  aria-label={t('immersiveTitle')}
+                  onChange={(e) => setImmersiveEnabled(sessionId, e.target.checked)}
+                />
+              </span>
+            </label>
+          </div>
+        </div>
+      ) : null}
+
+      {__INTERNAL_BUILD__ ? (
+        <div className={styles.group}>
+          <div className={styles.cells}>
+            <button
+              type="button"
+              className={styles.cell}
+              onClick={() => setWorldViewOpen((v) => !v)}
+            >
+              <span className={styles.cellBd}>
+                {worldViewOpen ? t('worldViewHide') : t('worldViewEdit')}
+              </span>
+            </button>
+          </div>
+          {worldViewOpen ? (
+            <div className={styles.cells}>
+              <div className={styles.cell}>
+                <textarea
+                  className={styles.textarea}
+                  value={worldView}
+                  onChange={(e) => setWorldViewValue(e.target.value)}
+                  placeholder={t('worldViewPlaceholder')}
+                  rows={4}
+                />
               </div>
-              {scenes.map((sc) => (
-                <div
-                  key={sc.id}
-                  className="weui-cell weui-cell_access"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setEnhanceScene(sessionId, sc.id)}
+              <div className={styles.cell}>
+                <button
+                  type="button"
+                  className={styles.saveBtn}
+                  onClick={() => {
+                    setWorldView(sessionId, worldView)
+                    setWorldViewOpen(false)
+                  }}
                 >
-                  <div className="weui-cell__bd">{getEnhanceSceneLabel(sc.id, locale)}</div>
-                  <div className="weui-cell__ft">{sc.id === enhance ? '✓' : ''}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="weui-cells__group">
-            <div className="weui-cells__title">{t('sessionModes')}</div>
-            <div className="weui-cells">
-              <label className="weui-cell weui-cell_active weui-cell_switch">
-                <div className="weui-cell__bd">{t('storyTitle')}</div>
-                <div className="weui-cell__ft">
-                  <input
-                    type="checkbox"
-                    className="weui-switch"
-                    checked={!!session?.storyEnabled}
-                    aria-label={t('storyTitle')}
-                    onChange={(e) => setStoryEnabled(sessionId, e.target.checked)}
-                  />
-                </div>
-              </label>
-              <label className="weui-cell weui-cell_active weui-cell_switch">
-                <div className="weui-cell__bd">{t('immersiveTitle')}</div>
-                <div className="weui-cell__ft">
-                  <input
-                    type="checkbox"
-                    className="weui-switch"
-                    checked={!!session?.immersiveEnabled}
-                    aria-label={t('immersiveTitle')}
-                    onChange={(e) => setImmersiveEnabled(sessionId, e.target.checked)}
-                  />
-                </div>
-              </label>
-              
-            </div>
-          </div>
-          <div className="weui-cells__group">
-            <div className="weui-cells">
-              <div
-                className="weui-cell weui-cell_access"
-                role="button"
-                tabIndex={0}
-                onClick={() => setWorldViewOpen((v) => !v)}
-              >
-                <div className="weui-cell__bd">
-                  {worldViewOpen ? t('worldViewHide') : t('worldViewEdit')}
-                </div>
+                  {t('worldViewSave')}
+                </button>
               </div>
             </div>
-            {worldViewOpen ? (
-              <div className="weui-cells">
-                <div className="weui-cell">
-                  <textarea
-                    className="weui-textarea"
-                    value={worldView}
-                    onChange={(e) => setWorldViewValue(e.target.value)}
-                    placeholder={t('worldViewPlaceholder')}
-                    rows={4}
-                    style={{ width: '100%', border: 0, outline: 'none', resize: 'vertical' }}
-                  />
-                </div>
-                <div className="weui-cell">
-                  <button
-                    type="button"
-                    className="weui-btn weui-btn_primary"
-                    onClick={() => {
-                      setWorldView(sessionId, worldView)
-                      setWorldViewOpen(false)
-                    }}
-                  >
-                    {t('worldViewSave')}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
+          ) : null}
+        </div>
+      ) : null}
     </Modal>
   )
 }
