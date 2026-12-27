@@ -308,6 +308,13 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .cards-embed iframe{display:block;width:100%;height:calc(100vh - 147px);min-height:560px;border:0}
 @media (max-width:640px){.cards-embed iframe{min-height:520px}}
 
+/* 角色卡市场确认弹窗 */
+.confirm-mask{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.5)}
+.confirm-mask[hidden]{display:none}
+.confirm-card{width:100%;max-width:360px;padding:20px 18px;border-radius:16px;background:var(--bg-layer-2);border:1px solid var(--line-2);box-sizing:border-box}
+.confirm-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+.confirm-text{font-size:13px;line-height:1.6;color:var(--text-2);margin-bottom:16px}
+.confirm-actions{display:flex;gap:8px;justify-content:flex-end}
 /* WebKit 内测标签 */
 .beta-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;
   background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);vertical-align:middle;}
@@ -504,10 +511,27 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 <div class="tabpane" id="pane-cards">
   <section class="section">
     <p class="section-label">角色卡</p>
-    <div class="cards-embed">
-      <iframe src="cards.html" title="ChatDS 角色卡" loading="lazy"></iframe>
+    <div class="dl-card" style="max-width:520px;margin:0 auto;text-align:center;align-items:center">
+      <div class="dl-card-head" style="justify-content:center">
+        <div class="dl-platform-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+        <div><h3>角色卡市场</h3><div class="dl-sub">浏览并导入角色卡</div></div>
+      </div>
+      <div class="dl-note2">打开角色卡市场，搜索角色、按创作者或标签筛选，一键复制导入代码。</div>
+      <div class="dl-actions">
+        <button type="button" class="btn primary" id="openCardsMarket">打开角色卡市场</button>
+      </div>
     </div>
   </section>
+</div>
+<div class="confirm-mask" id="cardsConfirm" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-label="打开角色卡市场">
+    <div class="confirm-title">打开角色卡市场？</div>
+    <div class="confirm-text">将跳转到独立的角色卡页面（本站 cards.html）。</div>
+    <div class="confirm-actions">
+      <button type="button" class="btn ghost" id="cardsCancel">取消</button>
+      <button type="button" class="btn primary" id="cardsGo">前往</button>
+    </div>
+  </div>
 </div>
 <div class="tabpane" id="pane-help">
   <section class="section">
@@ -918,11 +942,31 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       Object.keys(panes).forEach(function(k){ var p=panes[k]; if(p) p.classList.toggle('on', k===t); });
       window.scrollTo(0,0);
     }
-    btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
+    btns.forEach(function(b){ b.addEventListener('click', function(){
+      var t = b.getAttribute('data-tab');
+      if (t === 'cards') {
+        // 角色卡是独立页面：点击 tab 先做二级确认，不切页面内面板
+        var m = document.getElementById('cardsConfirm');
+        if (m) m.hidden = false;
+        return;
+      }
+      show(t);
+    }); });
     var go = document.getElementById('goDownload');
     if (go) go.addEventListener('click', function(){ show('download'); });
     var gc = document.getElementById('goCards');
     if (gc) gc.addEventListener('click', function(){ show('cards'); });
+
+    // 角色卡市场：二级确认后跳转到独立页面
+    var mask = document.getElementById('cardsConfirm');
+    function openConfirm(){ if (mask) mask.hidden = false; }
+    var openBtn = document.getElementById('openCardsMarket');
+    if (openBtn) openBtn.addEventListener('click', openConfirm);
+    var cancelBtn = document.getElementById('cardsCancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', function(){ if (mask) mask.hidden = true; });
+    var goBtn = document.getElementById('cardsGo');
+    if (goBtn) goBtn.addEventListener('click', function(){ location.href = 'cards.html'; });
+    if (mask) mask.addEventListener('click', function(e){ if (e.target === mask) mask.hidden = true; });
   })();
 
   /* ---------- README 渲染（介绍 Tab） ---------- */

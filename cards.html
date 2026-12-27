@@ -177,6 +177,43 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   .avatar{width:42px;height:42px;border-radius:14px;font-size:16px;}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+/* 主 tab（推荐/角色卡/创作者/标签） */
+.maintabs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.maintabs::-webkit-scrollbar{display:none;}
+.maintabs button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line-2);background:transparent;
+  color:var(--text-2);font-size:13.5px;white-space:nowrap;transition:.16s var(--ease);}
+.maintabs button.on{background:var(--bg-layer-3);color:var(--text);font-weight:600;border-color:var(--line-2);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.toolrow{display:flex;align-items:center;gap:8px;}
+.toolrow .segs{flex:1;min-width:0;}
+.submit-btn{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;
+  font-size:13px;font-weight:600;white-space:nowrap;}
+/* 顶部进度条 */
+.progress{display:flex;align-items:center;gap:10px;margin:6px 0 8px;}
+.progress[hidden]{display:none;}
+.progress-track{flex:1;height:3px;border-radius:2px;background:var(--bg-skeleton);overflow:hidden;position:relative;}
+.progress-bar{position:absolute;top:0;bottom:0;width:30%;border-radius:2px;background:var(--brand);animation:prog 1.1s ease-in-out infinite;}
+@keyframes prog{0%{left:-30%}100%{left:100%}}
+.progress-text{font-size:12px;color:var(--text-3);white-space:nowrap;}
+/* 创作者列表项 / 标签项 */
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;
+  background:var(--bg-layer-2);box-shadow:var(--shadow-card);border:1px solid transparent;}
+.prow .pavatar{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:#fff;background:#3a3a40;overflow:hidden;}
+.prow .pavatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.prow .pname{flex:1;min-width:0;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prow .pcount{flex:none;font-size:12px;color:var(--text-3);}
+/* 投稿弹窗 */
+.submit-mask{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:24px;
+  box-sizing:border-box;background:rgba(0,0,0,.5);}
+.submit-mask[hidden]{display:none;}
+.submit-card{width:100%;max-width:340px;padding:20px 18px;border-radius:16px;background:var(--bg-layer-2);
+  border:1px solid var(--line-2);box-sizing:border-box;}
+.submit-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.submit-text{font-size:13px;line-height:1.7;color:var(--text-2);margin-bottom:14px;}
+.submit-text a{color:var(--brand);}
+.submit-ok{width:100%;height:44px;border-radius:12px;background:var(--brand);color:#fff;font-size:14.5px;font-weight:600;}
+/* 推荐说明 */
+.rec-hint{padding:4px 2px 8px;font-size:12px;color:var(--text-3);}
 </style>
 </head>
 <body>
@@ -200,13 +237,27 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     角色卡里的「设定」是给人看的，导入代码是给 App 读的，两个都能拿走自己改。
   </div>
 
+  <div class="progress" id="progress" hidden>
+    <div class="progress-track"><div class="progress-bar"></div></div>
+    <span class="progress-text" id="progressText">正在检查更新…</span>
+  </div>
+
   <div class="tools" id="tools">
     <div class="search" id="searchBox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
-      <input id="q" type="search" placeholder="搜索角色 / 标签 / 设定关键词（如：医生、古风、病娇）" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="search" placeholder="搜索角色名、设定…" autocomplete="off" enterkeyhint="search">
       <button class="clear" id="qClear" aria-label="清空">×</button>
     </div>
-    <div class="segs" id="segs"></div>
+    <div class="maintabs" id="maintabs">
+      <button type="button" data-tab="recommend">推荐</button>
+      <button type="button" data-tab="cards" class="on">角色卡</button>
+      <button type="button" data-tab="creators">创作者</button>
+      <button type="button" data-tab="tags">标签</button>
+    </div>
+    <div class="toolrow" id="toolRow">
+      <div class="segs" id="segs"></div>
+      <button type="button" class="submit-btn" id="submitBtn">投稿</button>
+    </div>
     <div class="tags" id="tagRow"></div>
   </div>
 
@@ -245,12 +296,19 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   </div>
 </div>
 
+<div class="submit-mask" id="submitMask" hidden>
+  <div class="submit-card" role="dialog" aria-modal="true" aria-label="投稿角色卡">
+    <div class="submit-title">投稿角色卡</div>
+    <div class="submit-text">欢迎投稿角色卡，请发送邮件至 <a href="mailto:3645017634@qq.com">3645017634@qq.com</a>，注明角色卡名称、作者署名与来源链接。</div>
+    <button type="button" class="submit-ok" id="submitOk">知道了</button>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
 (function(){
 'use strict';
-var DATA=null,CARDS=[],state={orient:'all',tag:'',q:'',sort:'hot'},cur=null,openTags=false;
+var DATA=null,CARDS=[],state={tab:'cards',orient:'all',tag:'',q:'',sort:'hot',author:''},cur=null,openTags=false;
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -282,6 +340,7 @@ function applyData(d){
   buildSegs();buildTags();render();
 }
 function load(){
+  setProgress('checking');
   fetch('cardsver.txt',{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(v){return v.trim()})
@@ -291,6 +350,7 @@ function load(){
       var cached=null;
       try{ cached=JSON.parse(localStorage.getItem('chatds:cards')||'null'); }catch(e){cached=null}
       if(cached && cached.ver===ver && cached.data)return {data:cached.data};
+      setProgress('updating');
       return fetch('cards.json'+(ver?'?ver='+encodeURIComponent(ver):''),{cache:'no-store'})
         .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
         .then(function(d){
@@ -298,14 +358,21 @@ function load(){
           return {data:d};
         });
     })
-    .then(function(res){ applyData(res.data); })
+    .then(function(res){ setProgress(''); applyData(res.data); })
     .catch(function(e){
+      setProgress('');
       $('#subCount').textContent='加载失败';
       $('#list').innerHTML='';
       $('#empty').style.display='block';
       $('#empty').innerHTML='角色卡加载失败：'+esc(e.message)+'<br><button id="reload">重新加载</button>';
       document.getElementById('reload').onclick=load;
     });
+}
+function setProgress(phase){
+  var el=$('#progress'); if(!el) return;
+  if(!phase){ el.hidden=true; return; }
+  el.hidden=false;
+  $('#progressText').textContent = phase==='checking' ? '正在检查更新…' : '正在更新…';
 }
 
 function buildSegs(){
@@ -338,6 +405,10 @@ function buildTags(){
     box.appendChild(tb);
   }
 }
+function authorCounts(){
+  var m={};CARDS.forEach(function(c){var a=c.author||'佚名';m[a]=(m[a]||0)+1});
+  return Object.keys(m).map(function(k){return {name:k,count:m[k]}}).sort(function(a,b){return b.count-a.count});
+}
 
 function filtered(){
   var q=state.q.trim().toLowerCase();
@@ -357,34 +428,88 @@ function tagHtml(tags,orient){
   var arr=(tags||[]).slice(0,3).map(function(t){return '<span class="mini-tag">'+esc(t)+'</span>'});
   return '<span class="pill'+(orient==='m'?' pm':'')+'">'+hudName(orient)+'</span>'+arr.join('');
 }
+function cardHtml(c){
+  var col=colorOf(c.name);
+  return '<button class="card" data-i="'+c._i+'">'
+    +'<span class="avatar" style="background:'+col+'">'+esc(c.name.slice(0,1))+'</span>'
+    +'<span class="card-main">'
+    +'<span class="card-top"><span class="card-name">'+esc(c.name)+'</span><span class="pill'+(c.orient==='m'?' pm':'')+'">'+hudName(c.orient)+'</span></span>'
+    +'<span class="card-tag">'+esc(c.tagline)+'</span>'
+    +'<span class="card-tags">'+(c.tags||[]).slice(0,4).map(function(t){return '<span class="mini-tag">'+esc(t)+'</span>'}).join('')+'</span>'
+    +'<span class="card-author">'+esc(c.author||'佚名')+'</span>'
+    +'</span>'
+    +'<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>'
+    +'</button>';
+}
 function render(){
-  var list=filtered();
-  $('#resultInfo').textContent=(state.q||state.tag||state.orient!=='all')
-    ? '找到 '+list.length+' 个角色'
-    : '共 '+list.length+' 个角色 · 点开查看完整设定';
-  var el=$('#list');
-  if(!list.length){
-    el.innerHTML='';$('#empty').style.display='block';
-    $('#empty').innerHTML='没有找到匹配「'+esc(state.q||state.tag||'')+'」的角色<br><button id="reset">清空筛选</button>';
-    document.getElementById('reset').onclick=function(){state={orient:'all',tag:'',q:'',sort:state.sort};$('#q').value='';syncUI()};
+  var el=$('#list'); var empty=$('#empty');
+  if(state.tab==='creators'){
+    var q=state.q.trim().toLowerCase();
+    var items=authorCounts().filter(function(a){return !q||a.name.toLowerCase().indexOf(q)>=0});
+    $('#resultInfo').textContent='共 '+items.length+' 位创作者';
+    el.innerHTML=items.map(function(a){
+      return '<button class="prow" data-author="'+esc(a.name)+'"><span class="pavatar">'+esc(a.name.slice(0,1))+'</span>'
+        +'<span class="pname">'+esc(a.name)+'</span><span class="pcount">'+a.count+' 个角色</span></button>';
+    }).join('');
+    empty.style.display=items.length?'none':'block';
+    if(!items.length) empty.innerHTML='没有找到匹配的创作者';
     return;
   }
-  $('#empty').style.display='none';
-  el.innerHTML=list.map(function(c){
-    var col=colorOf(c.name);
-    return '<button class="card" data-i="'+c._i+'">'
-      +'<span class="avatar" style="background:'+col+'">'+esc(c.name.slice(0,1))+'</span>'
-      +'<span class="card-main">'
-      +'<span class="card-top"><span class="card-name">'+esc(c.name)+'</span><span class="pill'+(c.orient==='m'?' pm':'')+'">'+hudName(c.orient)+'</span></span>'
-      +'<span class="card-tag">'+esc(c.tagline)+'</span>'
-      +'<span class="card-author">'+esc(c.author||'佚名')+'</span>'
-      +'<span class="card-tags">'+(c.tags||[]).slice(0,4).map(function(t){return '<span class="mini-tag">'+esc(t)+'</span>'}).join('')+'</span>'
-      +'</span>'
-      +'<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>'
-      +'</button>';
-  }).join('');
+  if(state.tab==='tags'){
+    var q2=state.q.trim().toLowerCase();
+    var tlist=tagCounts(CARDS).filter(function(t){return !q2||t.toLowerCase().indexOf(q2)>=0});
+    var counts={};CARDS.forEach(function(c){(c.tags||[]).forEach(function(t){counts[t]=(counts[t]||0)+1})});
+    $('#resultInfo').textContent='共 '+tlist.length+' 个标签';
+    el.innerHTML=tlist.map(function(t){
+      return '<button class="prow" data-tag="'+esc(t)+'"><span class="pname">#'+esc(t)+'</span><span class="pcount">'+(counts[t]||0)+' 个角色</span></button>';
+    }).join('');
+    empty.style.display=tlist.length?'none':'block';
+    if(!tlist.length) empty.innerHTML='没有找到匹配的标签';
+    return;
+  }
+  if(state.tab==='recommend'){
+    var rec=recommendList();
+    $('#resultInfo').textContent=rec.hint;
+    el.innerHTML=rec.list.map(cardHtml).join('');
+    empty.style.display=rec.list.length?'none':'block';
+    if(!rec.list.length) empty.innerHTML='还没有足够的偏好信息，先去选几个角色卡吧';
+    return;
+  }
+  var list=filtered();
+  $('#resultInfo').textContent=(state.q||state.tag||state.orient!=='all'||state.author)
+    ? '找到 '+list.length+' 个角色'
+    : '共 '+list.length+' 个角色';
+  if(!list.length){
+    el.innerHTML='';empty.style.display='block';
+    empty.innerHTML='没有找到匹配「'+esc(state.q||state.tag||'')+'」的角色';
+    return;
+  }
+  empty.style.display='none';
+  el.innerHTML=list.map(cardHtml).join('');
 }
-
+/* 推荐：根据已收藏/已添加的卡（localStorage）做关键词匹配 */
+function recommendList(){
+  var fav=[];
+  try{ fav=JSON.parse(localStorage.getItem('chatds:cards:fav')||'[]'); }catch(e){}
+  if(!fav.length) return {list:[],hint:'推荐'};
+  var words={};
+  CARDS.forEach(function(c){
+    if(fav.indexOf(c.name)>=0){
+      (c.tags||[]).forEach(function(t){words[t]=(words[t]||0)+2});
+    }
+  });
+  var keys=Object.keys(words);
+  if(!keys.length) return {list:[],hint:'推荐'};
+  var list=CARDS.map(function(c){
+    var s=0;
+    (c.tags||[]).forEach(function(t){if(words[t])s+=words[t]});
+    return {c:c,s:s};
+  }).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,30).map(function(x){return x.c});
+  return {list:list,hint:'基于你添加过的 '+fav.length+' 个角色推荐'};
+}
+function syncUI(){
+  buildSegs();buildTags();render();
+}
 function openDetail(i){
   var c=CARDS[i];if(!c)return;cur=c;
   $('#dTitle').textContent=c.name;
@@ -420,8 +545,36 @@ function syncUI(){
 }
 
 $('#list').addEventListener('click',function(e){
-  var b=e.target.closest('.card');if(!b)return;openDetail(Number(b.dataset.i));
+  var b=e.target.closest('.card');
+  if(b){openDetail(Number(b.dataset.i));return;}
+  var pr=e.target.closest('.prow');
+  if(pr){
+    if(pr.dataset.author){
+      state.author=pr.dataset.author; state.tab='cards'; state.q=''; state.tag=''; state.orient='all';
+      $('#q').value=''; $('#searchBox').classList.remove('has');
+      syncTabs(); syncUI(); return;
+    }
+    if(pr.dataset.tag){
+      state.tag=pr.dataset.tag; state.tab='cards'; state.author=''; state.orient='all';
+      syncTabs(); syncUI(); return;
+    }
+  }
 });
+function syncTabs(){
+  $$('#maintabs button').forEach(function(b){b.classList.toggle('on', b.dataset.tab===state.tab);});
+  $('#toolRow').style.display = state.tab==='cards' ? '' : 'none';
+  $('#tagRow').style.display = state.tab==='cards' ? '' : 'none';
+  $('#sortBox').style.display = state.tab==='cards' ? '' : 'none';
+  $('#q').placeholder = state.tab==='cards' ? '搜索角色名、设定…' : state.tab==='creators' ? '搜索创作者…' : state.tab==='tags' ? '搜索标签…' : '在推荐里搜索…';
+  $('#q').value='';
+}
+$$('#maintabs button').forEach(function(b){
+  b.addEventListener('click', function(){ state.tab=b.dataset.tab; state.q=''; syncTabs(); syncUI(); });
+});
+var submitMask=document.getElementById('submitMask');
+if(document.getElementById('submitBtn')) document.getElementById('submitBtn').onclick=function(){submitMask.hidden=false};
+if(document.getElementById('submitOk')) document.getElementById('submitOk').onclick=function(){submitMask.hidden=true};
+if(submitMask) submitMask.addEventListener('click', function(e){ if(e.target===submitMask) submitMask.hidden=true; });
 $('#dBack').onclick=function(){closeDetail(true)};
 $('#dShare').onclick=async function(){
   if(!cur)return;
