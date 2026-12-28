@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useSettings, type ThemePreference } from '../services/settings.js'
+import { useAppearance } from '../services/appearance/appearance.js'
 
 export type Theme = 'light' | 'dark'
 
@@ -65,6 +66,12 @@ const applyTheme = (theme: Theme) => {
   setTimeout(() => {
     body.classList.remove('change-theme')
   }, 0)
+  // 主题切换后重新套用自定义美化（亮/暗双色需要按当前主题取值）
+  try {
+    import('../services/appearance/appearance.js').then((m) => m.applyAppearance(useAppearance.getState().values))
+  } catch {
+    /* ignore */
+  }
 }
 
 let appliedTheme: Theme | null = null

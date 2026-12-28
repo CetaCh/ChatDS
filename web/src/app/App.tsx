@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslate } from '../i18n/index.js'
 import { popBack } from './backStack.js'
 import { useSettings } from '../services/settings.js'
+import { applyAppearance, useAppearance, useAppearanceSync } from '../services/appearance/appearance.js'
 import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
 import { useSwipeSider } from './swipeSider.js'
 import { useSiderDrag } from '../components/sider/mobileSiderState.js'
@@ -205,7 +206,12 @@ export const App = () => {
     const root = document.documentElement
     if (liteMode) root.setAttribute('data-lite', '1')
     else root.removeAttribute('data-lite')
+    // 流畅模式把高斯模糊转成半透明：重新套用美化变量
+    applyAppearance(useAppearance.getState().values)
   }, [liteMode])
+
+  // 自定义美化：订阅设置并实时应用到 :root
+  useAppearanceSync()
 
   useEffect(() => {
     void initChat()

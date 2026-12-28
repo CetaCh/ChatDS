@@ -300,3 +300,18 @@
   margin-top: 16px;
   text-align: center;
 }
+
+.channelRow:active,
+.addChannel:active,
+.linkBtn:active,
+.backBtn:active,
+.editBtn:active,
+.saveBar button:active,
+.channelRow:active{
+  transform: scale(0.97);
+  transition: transform .12s cubic-bezier(.22,.9,.25,1);
+}
+.seg:active{
+  transform: scale(0.96);
+  transition: transform .12s cubic-bezier(.22,.9,.25,1);
+}

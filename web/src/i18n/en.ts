@@ -603,6 +603,8 @@ export const en = {
   save: 'Save',
   add: 'Add',
   bookmarksTitle: 'Bookmarks',
+  appearanceTitle: 'Customize appearance',
+  appearanceCount: '{n} items',
   bookmarkEmpty: 'No bookmarked messages yet',
   bookmarkCount: '{n} bookmarked messages',
   bookmarkUntitledSession: 'Untitled chat',

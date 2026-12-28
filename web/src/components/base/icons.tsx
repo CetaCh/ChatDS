@@ -712,6 +712,16 @@ export const IconPlusOutline16 = () => (
     <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
   </svg>
 )
+
+/** 调色盘（自定义美化，16） */
+export const IconPaletteOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 1.8a6.2 6.2 0 1 0 0 12.4c.9 0 1.3-.5 1.3-1.1 0-.4-.2-.7-.2-1 0-.5.4-.9 1-.9h1.2c1.4 0 2.5-1.1 2.5-2.6C13.8 4.6 11.2 1.8 8 1.8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    <circle cx="5.3" cy="6.3" r=".9" fill="currentColor" />
+    <circle cx="8" cy="4.9" r=".9" fill="currentColor" />
+    <circle cx="10.7" cy="6.3" r=".9" fill="currentColor" />
+  </svg>
+)
 /** 闪电（Turbo，16） */
 export const IconZapOutline16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">

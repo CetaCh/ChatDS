@@ -6,6 +6,7 @@ import {
   IconZapOutline16,
   IconKeyboardOutline16,
   IconBookmarkOutline16,
+  IconPaletteOutline16,
   IconGlassOutline16,
   IconVibrateOutline16,
   IconSlidersOutline16,
@@ -44,6 +45,7 @@ import { AddToHomePage } from './AddToHomePage.js'
 import { HelpPage } from './HelpPage.js'
 import { DebugPage } from './DebugPage.js'
 import { BookmarksPage } from './BookmarksPage.js'
+import { AppearancePage } from './AppearancePage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -78,7 +80,7 @@ import { setImportProgress } from '../import/importState.js'
 import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug' | 'bookmarks'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug' | 'bookmarks' | 'appearance'
 
 const SUB_TITLE_KEYS = {
   help: 'helpTitle',
@@ -97,6 +99,7 @@ const SUB_TITLE_KEYS = {
   token: 'setTokenTitle',
   debug: 'setDebugTitle',
   bookmarks: 'bookmarksTitle',
+  appearance: 'appearanceTitle',
 } as const
 
 const RowButton = ({
@@ -177,6 +180,10 @@ const SettingsPage = () => {
   const providersBackRef = useRef<(() => boolean) | null>(null)
   const [shown, setShown] = useState(false)
   const [closing, setClosing] = useState(false)
+  const bodyRef = useRef<HTMLDivElement | null>(null)
+  const scrollBySub = useRef<Record<string, number>>({})
+  const prevSubRef = useRef<Sub>(sub)
+  const restoreScrollRef = useRef<number | null>(null)
   const theme = useSettings((s) => s.themePreference)
   const locale = useSettings((s) => s.locale)
   const ttsVoice = useSettings((s) => s.ttsVoice)
@@ -208,6 +215,16 @@ const SettingsPage = () => {
   // 系统返回键：子页回主页，主页关闭设置
   useEffect(() => pushBack(() => close()), [sub])
 
+  // 子页切换后恢复该层之前的滚动位置（列表返回不回到顶部）
+  useEffect(() => {
+    if (prevSubRef.current === sub) return
+    prevSubRef.current = sub
+    const saved = scrollBySub.current[sub ?? 'root'] ?? 0
+    requestAnimationFrame(() => {
+      if (bodyRef.current) bodyRef.current.scrollTop = saved
+    })
+  }, [sub])
+
   return createPortal(
     <div
       className={clsx(
@@ -234,7 +251,14 @@ const SettingsPage = () => {
           <div className={styles.headSpacer} />
         </div>
       ) : null}
-      <div className={clsx(styles.body, sub === 'turbo' && 'settings-sub-dark', sub ? styles.bodyForward : styles.bodyBack)} key={sub ?? 'root'}>
+      <div
+        ref={bodyRef}
+        onScroll={(e) => {
+          scrollBySub.current[sub ?? 'root'] = (e.target as HTMLDivElement).scrollTop
+        }}
+        className={clsx(styles.body, sub === 'turbo' && 'settings-sub-dark', sub ? styles.bodyForward : styles.bodyBack)}
+        key={sub ?? 'root'}
+      >
         {sub === null ? (
           glassEnabled ? (
             <SettingsWeui
@@ -313,6 +337,10 @@ const SettingsPage = () => {
           <div className={styles.sub}>
             <BookmarksPage />
           </div>
+        ) : sub === 'appearance' ? (
+          <div className={styles.sub}>
+            <AppearancePage />
+          </div>
         ) : sub === 'data' ? (
           <DataSub />
         ) : null}
@@ -390,7 +418,7 @@ const MainList = ({
         </>
       ) : null}
 
-      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle'))) && (
+      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle')) || match(t('appearanceTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupUi')}</div>
       <div className={styles.card} data-glass="card">
@@ -536,6 +564,14 @@ const MainList = ({
               <span className={styles.toggleKnob} />
             </button>
           </div>
+        ) : null}
+        {match(t('appearanceTitle')) || !q ? (
+          <RowButton
+            icon={<IconPaletteOutline16 />}
+            title={t('appearanceTitle')}
+            value={t('appearanceCount').replace('{n}', '154')}
+            onClick={() => onOpen('appearance')}
+          />
         ) : null}
       </div>
       </>

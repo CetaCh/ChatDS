@@ -97,3 +97,11 @@
   font-size: calc(13px * var(--app-font-scale, 1));
   color: var(--dsw-alias-label-tertiary);
 }
+
+.row:active{
+  background: var(--dsw-alias-interactive-bg-active);
+  transform: scale(0.988);
+}
+.row{
+  transition: background-color .18s ease, transform .12s ease;
+}

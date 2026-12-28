@@ -54,11 +54,27 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   const [creatorHome, setCreatorHome] = useState<string | null>(null)
   const [submitOpen, setSubmitOpen] = useState(false)
   const [cur, setCur] = useState<RemoteCard | null>(null)
+  const listScrollRef = useRef<number>(0)
+  const listElRef = useRef<HTMLDivElement | null>(null)
   const [added, setAdded] = useState<Set<string>>(new Set())
   const ownCount = useCharacters((s) => s.list.length)
 
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  // 从详情/作者主页返回列表时恢复之前的滚动位置（切 tab 不需要恢复）
+  const inListView = !cur && !creatorHome
+  const prevInListView = useRef(inListView)
+  useEffect(() => {
+    const was = prevInListView.current
+    prevInListView.current = inListView
+    if (!inListView || was) return
+    const el = listElRef.current
+    if (el && listScrollRef.current > 0) {
+      requestAnimationFrame(() => {
+        el.scrollTop = listScrollRef.current
+      })
+    }
+  }, [inListView])
   // 详情页和列表页各注册一层返回：返回键先进出详情 → 再关闭市场
   useEffect(() => {
     if (!cur) {
@@ -174,14 +190,15 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     const list = cards.filter((c) => (c.author || '佚名') === creatorHome)
     return createPortal(
       <div className={styles.overlay} onClick={onClose}>
-        <div key={`winner-${creatorHome}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
           <div className={styles.head}>
             <button type="button" className={styles.back} onClick={() => setCreatorHome(null)}>‹</button>
             <span className={styles.title}>{creatorHome}</span>
             <button type="button" className={styles.close} onClick={onClose}>×</button>
           </div>
+          <div key={`winner-${creatorHome}`} className={styles.viewBody}>
           <div className={styles.resultInfo}>创作者主页 · 共 {list.length} 个角色</div>
-          <div className={styles.list}>
+          <div className={styles.list} ref={listElRef} onScroll={(e) => { listScrollRef.current = (e.target as HTMLDivElement).scrollTop }}>
             {list.length === 0 ? <div className={styles.empty}>这位创作者还没有角色</div> : null}
             {list.map((c) => (
               <button key={c._i} type="button" className={cellClass(c)} onClick={() => setCur(c)}>
@@ -200,6 +217,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
               </button>
             ))}
           </div>
+          </div>
         </div>
       </div>,
       document.body
@@ -209,12 +227,13 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   if (cur) {
     return createPortal(
       <div className={styles.overlay} onClick={onClose}>
-        <div key={`card-${cur._i ?? cur.name}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
           <div className={styles.head}>
             <button type="button" className={styles.back} onClick={() => setCur(null)}>‹</button>
             <span className={styles.title}>{cur.name}</span>
             <button type="button" className={styles.close} onClick={onClose}>×</button>
           </div>
+          <div key={`card-${cur._i ?? cur.name}`} className={styles.viewBody}>
           <div className={styles.body}>
             <div className={styles.detailHead}>
               <span className={styles.avatar} style={{ background: remoteColorOf(cur.name) }}>{cur.name.slice(0, 1)}</span>
@@ -263,6 +282,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
               {added.has(cur.name) ? '已添加' : '添加到我的角色'}
             </button>
           </div>
+          </div>
         </div>
       </div>,
       document.body
@@ -274,11 +294,12 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   const tagList = tags.filter((tg) => !q || tg.toLowerCase().includes(q))
   return createPortal(
     <div className={styles.overlay} onClick={onClose}>
-      <div key={`list-${tab}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
         <div className={styles.head}>
           <span className={styles.title}>角色卡市场</span>
           <button type="button" className={styles.close} onClick={onClose}>×</button>
         </div>
+        <div key={`list-${tab}`} className={styles.viewBody}>
         {progress !== 'idle' ? (
           <div className={styles.progressBar} role="status" aria-live="polite">
             <div className={styles.progressTrack}>
@@ -313,8 +334,12 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
               type="button"
               className={tab === k ? `${styles.seg} ${styles.segOn}` : styles.seg}
               onClick={() => {
+                listScrollRef.current = 0
                 setTab(k)
                 setState((s) => ({ ...s, q: k === 'cards' ? s.q : '', tag: k === 'cards' ? s.tag : '' }))
+                requestAnimationFrame(() => {
+                  if (listElRef.current) listElRef.current.scrollTop = 0
+                })
               }}
             >
               {label}
@@ -322,7 +347,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           ))}
         </div>
         {tab === 'recommend' ? (
-          <div className={styles.list}>
+          <div className={styles.list} ref={listElRef} onScroll={(e) => { listScrollRef.current = (e.target as HTMLDivElement).scrollTop }}>
             {profile.sources.length > 0 ? (
               <div className={styles.recommendHint}>
                 基于{profile.sources.join('、')}推荐
@@ -393,7 +418,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
                 ? `找到 ${filtered.length} 个角色`
                 : `共 ${filtered.length} 个角色 · 已拥有 ${ownCount} 个`}
             </div>
-            <div className={styles.list}>
+            <div className={styles.list} ref={listElRef} onScroll={(e) => { listScrollRef.current = (e.target as HTMLDivElement).scrollTop }}>
               {loading ? <div className={styles.empty}>正在加载角色卡…</div> : null}
               {!loading && error ? (
                 <div className={styles.empty}>
@@ -430,7 +455,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
         ) : null}
 
         {tab === 'creators' ? (
-          <div className={styles.list}>
+          <div className={styles.list} ref={listElRef} onScroll={(e) => { listScrollRef.current = (e.target as HTMLDivElement).scrollTop }}>
             {creatorList.length === 0 ? <div className={styles.empty}>没有找到匹配的创作者</div> : null}
             {creatorList.map((a) => (
               <button
@@ -450,7 +475,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
         ) : null}
 
         {tab === 'tags' ? (
-          <div className={styles.list}>
+          <div className={styles.list} ref={listElRef} onScroll={(e) => { listScrollRef.current = (e.target as HTMLDivElement).scrollTop }}>
             {tagList.length === 0 ? <div className={styles.empty}>没有找到匹配的标签</div> : null}
             {tagList.map((tg) => (
               <button
@@ -489,6 +514,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
           </div>
         </div>
       ) : null}
+      </div>
     </div>,
     document.body
   )

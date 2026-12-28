@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useIsMobile } from '../../app/viewport.js'
+import { useSessionAppearance } from '../../services/appearance/appearance.js'
 import { useTranslate } from '../../i18n/index.js'
 import type { Session } from '../../services/chat/types.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
@@ -24,6 +25,8 @@ export const SessionView = ({
   const t = useTranslate()
   const isMobile = useIsMobile()
   const title = session.title || t('untitledChat')
+  // 按会话应用自定义美化（全局值 + 该会话覆盖），离开会话后还原
+  useSessionAppearance(session.id)
     return (
     <div className={styles.view}>
       {isMobile ? (

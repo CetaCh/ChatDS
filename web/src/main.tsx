@@ -14,6 +14,7 @@ if (__INTERNAL_BUILD__) {
   void import('weui/dist/style/weui.css')
 }
 import './app/theme.css'
+import './app/appearance.css'
 import './app/global.css'
 
 ensureKatex()
