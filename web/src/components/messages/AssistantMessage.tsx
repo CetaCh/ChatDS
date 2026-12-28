@@ -1,7 +1,7 @@
 import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
 import { memo, useState } from 'react'
-import { IconRefreshOutline16, IconWarningOutline16, IconShareOutline16 } from '../base/icons.js'
+import { IconRefreshOutline16, IconWarningOutline16, IconShareOutline16, IconBookmarkOutline16, IconBookmarkFill16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
 import { continueReply, regenerateReply, useChatStore } from '../../services/chat/store.js'
@@ -16,6 +16,7 @@ import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js
 import { ReadAloudButton } from './ReadAloudButton.js'
 import { useProviders } from '../../services/providers/index.js'
 import { CopyButton } from './CopyButton.js'
+import { toggleBookmark, useBookmarks } from '../../services/chat/bookmarks.js'
 import { ShareChatModal } from './ShareChatModal.js'
 import { ReplyArea } from './ReplyArea.js'
 import { useReplyView } from './useReplyView.js'
@@ -68,6 +69,7 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const t = useTranslate()
   const view = useReplyView(message, streaming)
+  const bookmarked = useBookmarks((st) => (st.bySession[sessionId] ?? []).includes(message.id))
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
   // 安全拒绝：已下发的思考与正文按协议丢弃，只显示模板答复。
@@ -227,6 +229,12 @@ export const AssistantMessage = memo(function AssistantMessage({
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
             {copyText ? <CopyButton text={copyText} /> : null}
+            <IconButton
+              icon={bookmarked ? <IconBookmarkFill16 /> : <IconBookmarkOutline16 />}
+              tooltip={bookmarked ? t('bookmarkRemove') : t('bookmarkAdd')}
+              tooltipPlacement="bottom"
+              onClick={() => toggleBookmark(sessionId, message.id)}
+            />
             <IconButton
               icon={<IconShareOutline16 />}
               tooltip={t('shareChat')}

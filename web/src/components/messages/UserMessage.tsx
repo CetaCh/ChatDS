@@ -2,7 +2,7 @@ import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { useIsMobile } from '../../app/viewport.js'
-import { IconEditOutline16 } from '../base/icons.js'
+import { IconEditOutline16, IconBookmarkOutline16, IconBookmarkFill16 } from '../base/icons.js'
 import { editMessage, retryUpload } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { UserMessage as UserMessageType } from '../../services/chat/types.js'
@@ -17,6 +17,9 @@ import {
 import { MessageFile } from './MessageFile.js'
 import { VoiceMessage } from './VoiceMessage.js'
 import { CopyButton } from './CopyButton.js'
+import { toggleBookmark, useBookmarks } from '../../services/chat/bookmarks.js'
+import { useSessionSearch } from '../../services/chat/sessionSearch.js'
+import { highlightText } from '../markdown/searchHighlight.js'
 import styles from './UserMessage.module.css'
 import { useMyPersona } from '../../services/roleplay/store.js'
 import { getSessionRole } from '../../services/roleplay/session.js'
@@ -53,6 +56,10 @@ export const UserMessage = memo(function UserMessage({
   const [draft, setDraft] = useState(message.content)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isMobile = useIsMobile()
+  const bookmarked = useBookmarks((st) => (st.bySession[sessionId] ?? []).includes(message.id))
+  const searchOpen = useSessionSearch((st) => st.open)
+  const searchQuery = useSessionSearch((st) => st.query)
+  const hl = searchOpen ? searchQuery : ''
   const canSend = !busy && (draft.trim() !== '' || message.files.length > 0)
 
   useLayoutEffect(() => {
@@ -138,11 +145,17 @@ export const UserMessage = memo(function UserMessage({
           {message.voice ? (
             <VoiceMessage fileId={message.voice.fileId} duration={message.voice.duration} transcript={message.content} />
           ) : message.content ? (
-            <div className={styles.bubble}>{message.content}</div>
+            <div className={styles.bubble}>{hl ? highlightText(message.content, hl) : message.content}</div>
           ) : null}
           <div className={styles.bottom}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
               {message.content ? <CopyButton text={message.content} /> : null}
+              <IconButton
+                icon={bookmarked ? <IconBookmarkFill16 /> : <IconBookmarkOutline16 />}
+                tooltip={bookmarked ? t('bookmarkRemove') : t('bookmarkAdd')}
+                tooltipPlacement="bottom"
+                onClick={() => toggleBookmark(sessionId, message.id)}
+              />
               <IconButton
                 icon={<IconEditOutline16 />}
                 tooltip={t('editMessage')}

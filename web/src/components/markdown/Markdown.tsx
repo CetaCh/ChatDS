@@ -3,6 +3,8 @@ import type { Source } from '../../services/chat/view.js'
 import { toMdAst } from '../../services/markdown/parse.js'
 import { useScrollToBottom } from '../messages/scrollContext.js'
 import { MarkdownAstRenderer } from './MarkdownAstRenderer.js'
+import { SearchHighlightContext } from './searchHighlight.js'
+import { useSessionSearch } from '../../services/chat/sessionSearch.js'
 import { useThrottleMarkdownRender } from './useThrottleMarkdownRender.js'
 import './markdown.css'
 import './highlight.css'
@@ -27,6 +29,9 @@ export const Markdown = memo(function Markdown({
   sources?: Source[]
 }) {
   const scrollToBottom = useScrollToBottom()
+  const searchOpen = useSessionSearch((st) => st.open)
+  const searchQuery = useSessionSearch((st) => st.query)
+  const highlight = searchOpen ? searchQuery : ''
   const throttledMarkdown = useThrottleMarkdownRender(content, loading)
   const hostRef = useRef<HTMLDivElement>(null)
 
@@ -35,14 +40,16 @@ export const Markdown = memo(function Markdown({
     [throttledMarkdown, sources, disableLink]
   )
   return ast ? (
-    <div ref={hostRef}>
-      <MarkdownAstRenderer
-        key={cacheKey}
-        className={className}
-        ast={ast}
-        loading={loading}
-        onUpdate={scrollToBottom}
-      />
-    </div>
+    <SearchHighlightContext.Provider value={highlight}>
+      <div ref={hostRef}>
+        <MarkdownAstRenderer
+          key={cacheKey}
+          className={className}
+          ast={ast}
+          loading={loading}
+          onUpdate={scrollToBottom}
+        />
+      </div>
+    </SearchHighlightContext.Provider>
   ) : null
 })

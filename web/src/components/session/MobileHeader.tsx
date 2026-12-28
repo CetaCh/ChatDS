@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { openSessionSearch } from '../../services/chat/sessionSearch.js'
+import { IconSearchOutline16 } from '../base/icons.js'
 import { IconMenuOutline20, IconNewChatOutline20, IconMicOutline16, IconSpeakerOutline16 } from '../base/icons.js'
 import { useTranslate } from '../../i18n/index.js'
 import { newChat } from '../../services/chat/store.js'
@@ -82,6 +84,15 @@ export const MobileHeader = ({ title, enhance, sessionId }: { title?: string; en
             <div className={styles.title}>{title}</div>
           </div>
           <div className={styles.headerRight}>
+            {sessionId ? (
+              <IconButton
+                size="xl"
+                tone="primary"
+                icon={<IconSearchOutline16 />}
+                aria-label={t('sessionSearchTitle')}
+                onClick={() => openSessionSearch()}
+              />
+            ) : null}
             <ContextRing sessionId={sessionId} />
             {sessionId ? (
               <>

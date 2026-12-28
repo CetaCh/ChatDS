@@ -4,6 +4,7 @@ import { useTranslate } from '../../i18n/index.js'
 import type { Session } from '../../services/chat/types.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
 import { MessageList } from '../messages/MessageList.js'
+import { SessionSearchBar } from './SessionSearchBar.js'
 import { MobileHeader } from './MobileHeader.js'
 import { TurboEnhancerMenu } from './TurboEnhancerMenu.js'
 import { ImmersiveCard } from './ImmersiveCard.js'
@@ -42,6 +43,7 @@ export const SessionView = ({
         </div>
       )}
       <ImmersiveCard sessionId={session.id} />
+      <SessionSearchBar />
       {__INTERNAL_BUILD__ && session.storyEnabled ? (
         <StoryStage sessionId={session.id} />
       ) : (

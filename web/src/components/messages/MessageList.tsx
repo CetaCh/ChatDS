@@ -8,6 +8,7 @@ import {
 import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
+import { useSessionSearch } from '../../services/chat/sessionSearch.js'
 import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
@@ -89,6 +90,43 @@ export const MessageList = ({
 
   useEffect(closeSearchPanel, [session.id, lastMessageId])
 
+  // 会话内搜索（Ctrl+F 风格）：按关键词算出匹配消息，并滚动到当前匹配
+  const searchOpen = useSessionSearch((st) => st.open)
+  const searchQuery = useSessionSearch((st) => st.query)
+  const searchCurrent = useSessionSearch((st) => st.current)
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!searchOpen || !q) return []
+    const hit: string[] = []
+    for (const m of messages) {
+      const text =
+        m.role === 'user'
+          ? m.content
+          : m.blocks
+              .filter((b) => b.type === 'text')
+              .map((b) => (b.type === 'text' ? b.text : ''))
+              .join('')
+      if (text.toLowerCase().includes(q)) hit.push(m.id)
+    }
+    return hit
+  }, [messages, searchOpen, searchQuery])
+  const searchKey = searchMatches.join(',')
+  useEffect(() => {
+    if (!searchOpen) return
+    useSessionSearch.setState({ matches: searchMatches, current: 0 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchOpen, searchQuery, searchKey])
+  useEffect(() => {
+    if (!searchOpen || searchMatches.length === 0) return
+    const id = searchMatches[searchCurrent % searchMatches.length]
+    const index = messages.findIndex((m) => m.id === id)
+    if (index >= 0) {
+      stickyRef.current = false
+      virtuosoRef.current?.scrollToIndex({ index, align: 'center' })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchOpen, searchMatches, searchCurrent])
+
   const selectVersion = useCallback(
     (messageId: string, anchorTop: number) => {
       if (streaming) {
@@ -124,7 +162,11 @@ export const MessageList = ({
           }}
           atBottomThreshold={40}
           itemContent={(index, message) => (
-            <div className={styles.column} data-turbo-session={session.id} data-message-id={message.id}>
+            <div
+              className={styles.column}
+              data-turbo-session={session.id}
+              data-message-id={message.id}
+            >
               {message.role === 'user' ? (
                 <UserMessage
                   sessionId={session.id}

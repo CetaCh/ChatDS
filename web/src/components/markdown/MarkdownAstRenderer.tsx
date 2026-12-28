@@ -13,6 +13,7 @@ import { CodeBlock } from './CodeBlock.js'
 import { ImageAsLink, Link } from './Link.js'
 import { InlineMath, MathBlock } from './MathFormula.js'
 import { InlineToolTag } from './InlineToolTag.js'
+import { SearchHighlightContext, highlightText, useSearchHighlight } from './searchHighlight.js'
 
 const Html = memo(function Html({ value }: { value: string }) {
   if (/^<br\s*\/?>$/i.test(value)) {
@@ -301,6 +302,7 @@ const renderInlineHtml = (text: string, key: string): ReactNode[] => {
 
 // 按 \n 拆行插 <br>：源文每个换行（含软换行）都渲染为视觉换行
 const TextContent = memo(function TextContent({ children }: { children: string }) {
+  const query = useSearchHighlight()
   const result: ReactNode[] = []
   children.split(/\r?\n/).forEach((line, index) => {
     const hasTool = line.includes('\u0001TOOL:')
@@ -317,7 +319,7 @@ const TextContent = memo(function TextContent({ children }: { children: string }
               ? renderInlineBox(line, String(index))
               : hasTool
                 ? renderInlineTool(line, String(index))
-                : line}
+                : highlightText(line, query)}
       </span>,
       <br key={index + 'br'} />
     )
@@ -403,16 +405,19 @@ export const MarkdownAstRenderer = memo(function MarkdownAstRenderer({
     onUpdateRef.current()
   }, [ast.children])
 
+  const searchQuery = useSearchHighlight()
   return useMemo(
     () => (
-      <div className={clsx('ds-markdown', className)}>
-        {/* 解析器在根节点下产出块级内容。 */}
-        <MarkdownBlockContentOrDefinitionContent
-          nodes={ast.children as Array<BlockContent | DefinitionContent>}
-          loading={loading}
-        />
-      </div>
+      <SearchHighlightContext.Provider value={searchQuery}>
+        <div className={clsx('ds-markdown', className)}>
+          {/* 解析器在根节点下产出块级内容。 */}
+          <MarkdownBlockContentOrDefinitionContent
+            nodes={ast.children as Array<BlockContent | DefinitionContent>}
+            loading={loading}
+          />
+        </div>
+      </SearchHighlightContext.Provider>
     ),
-    [className, ast.children, loading]
+    [className, ast.children, loading, searchQuery]
   )
 })

@@ -60,6 +60,8 @@ type Settings = {
   stepTokenLimit: number
   /** AI 分段消息：模型按 JSON 分段输出，拆成多条气泡 */
   segmentedReply: boolean
+  /** 流畅模式：关闭动画与毛玻璃，适合低端机 */
+  liteMode: boolean
 }
 
 const KEYS = {
@@ -95,6 +97,7 @@ const KEYS = {
   replyWordLimit: 'chat-demo:reply-word-limit',
   stepTokenLimit: 'chat-demo:step-token-limit',
   segmentedReply: 'chat-demo:segmented-reply',
+  liteMode: 'chat-demo:lite-mode',
 } as const
 
 const read = (key: string) => {
@@ -197,6 +200,7 @@ export const useSettings = create<Settings>(() => ({
   glassEnabled: __INTERNAL_BUILD__ && read(KEYS.glassEnabled) === 'true',
   haptics: read(KEYS.haptics) !== 'false',
   segmentedReply: read(KEYS.segmentedReply) === 'true',
+  liteMode: read(KEYS.liteMode) === 'true',
   thinkingDepth: (() => {
     const v = read(KEYS.thinkingDepth)
     return v === 'low' || v === 'medium' || v === 'high' ? v : ''
@@ -495,4 +499,9 @@ export const setModerationLevel = (moderationLevel: Settings['moderationLevel'])
 export const setModerationCustomWords = (moderationCustomWords: string) => {
   write(KEYS.moderationCustomWords, moderationCustomWords)
   useSettings.setState({ moderationCustomWords })
+}
+
+export const setLiteMode = (liteMode: boolean) => {
+  write(KEYS.liteMode, String(liteMode))
+  useSettings.setState({ liteMode })
 }

@@ -58,6 +58,7 @@ import {
   setTtsVoice,
   setGlassEnabled,
   setHaptics,
+  setLiteMode,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -336,6 +337,7 @@ const MainList = ({
   const fontScale = useSettings((st) => st.fontScale)
   const glassEnabled = useSettings((st) => st.glassEnabled)
   const haptics = useSettings((st) => st.haptics)
+  const liteMode = useSettings((st) => st.liteMode)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -471,6 +473,27 @@ const MainList = ({
             <span className={styles.rowTitle}>{t('setHapticsTitle')}</span>
             <span className={styles.rowValue}>
               {haptics ? t('setGlassOn') : t('setGlassOff')}
+            </span>
+            <span className={styles.rowChev}>
+              <IconChevronRightOutline14 />
+            </span>
+          </button>
+        ) : null}
+        {match(t('setLiteModeTitle')) || !q ? (
+          <button
+            type="button"
+            className={styles.row}
+            onClick={() => {
+              haptic('click')
+              setLiteMode(!useSettings.getState().liteMode)
+            }}
+          >
+            <span className={styles.rowIcon}>
+              <IconZapOutline16 />
+            </span>
+            <span className={styles.rowTitle}>{t('setLiteModeTitle')}</span>
+            <span className={styles.rowValue}>
+              {liteMode ? t('setGlassOn') : t('setGlassOff')}
             </span>
             <span className={styles.rowChev}>
               <IconChevronRightOutline14 />

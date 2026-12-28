@@ -568,4 +568,28 @@ html[data-weui-on="1"] [data-msg="assistant"]{
 }html[data-weui-on="1"] [data-msg="assistant"] [class*="title"]{
   height: 28px !important;
   margin-bottom: 0 !important;
+}/* 流畅模式（lite）：关闭动画与毛玻璃，适合低端机 */
+html[data-lite="1"] *,
+html[data-lite="1"] *::before,
+html[data-lite="1"] *::after{
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+}
+html[data-lite="1"] *{
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* 会话内搜索（Ctrl+F）荧光笔高亮 */
+mark.ds-search-highlight{
+  background: #ffe066;
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+body[data-ds-dark-theme] mark.ds-search-highlight{
+  background: #b38b00;
+  color: #fff;
 }

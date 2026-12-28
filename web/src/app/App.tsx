@@ -86,6 +86,7 @@ export const App = () => {
   const [update, setUpdate] = useState<VersionInfo | null>(null)
   const locale = useSettings((state) => state.locale)
   const glassEnabled = useSettings((state) => state.glassEnabled)
+  const liteMode = useSettings((state) => state.liteMode)
   const marketOpen = useMarket((state) => state.open)
   // 移动端侧边栏以独立抽屉管理开合状态
   const siderCollapsed = useSettings((state) => state.siderCollapsed) && !isMobile
@@ -198,6 +199,13 @@ export const App = () => {
   useEffect(() => {
     applyGlass(glassEnabled)
   }, [glassEnabled])
+
+  // 流畅模式：在根节点打标记，CSS 里关闭动画/毛玻璃
+  useEffect(() => {
+    const root = document.documentElement
+    if (liteMode) root.setAttribute('data-lite', '1')
+    else root.removeAttribute('data-lite')
+  }, [liteMode])
 
   useEffect(() => {
     void initChat()
