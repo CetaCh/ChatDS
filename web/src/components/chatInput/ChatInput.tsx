@@ -65,6 +65,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const asrDisabled = useProviders((st) => st.asr.kind === 'disabled')
   const search = useSettings((state) => state.search)
   const weuiMode = useSettings((state) => state.glassEnabled)
+  const enterToNewline = useSettings((state) => state.enterToNewline)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
@@ -265,7 +266,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           className={clsx(styles.textarea, recording && isMobile && styles.textareaHidden)}
           placeholder={t('chatInputPlaceholderChat')}
           rows={2}
-          enterKeyHint="send"
+          enterKeyHint={enterToNewline ? 'enter' : 'send'}
           // 移动端不自动聚焦，避免一打开就弹出键盘
           autoFocus={!isMobile}
           disabled={importingHistory}

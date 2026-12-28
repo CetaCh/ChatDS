@@ -517,25 +517,25 @@ const MainList = ({
           </button>
         ) : null}
         {match(t('setEnterNewlineTitle')) || !q ? (
-          <button
-            type="button"
-            className={styles.row}
-            onClick={() => {
-              haptic('click')
-              setEnterToNewline(!useSettings.getState().enterToNewline)
-            }}
-          >
+          <div className={styles.rowStatic}>
             <span className={styles.rowIcon}>
               <IconKeyboardOutline16 />
             </span>
             <span className={styles.rowTitle}>{t('setEnterNewlineTitle')}</span>
-            <span className={styles.rowValue}>
-              {enterToNewline ? t('setEnterNewlineOn') : t('setEnterNewlineOff')}
-            </span>
-            <span className={styles.rowChev}>
-              <IconChevronRightOutline14 />
-            </span>
-          </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={enterToNewline}
+              aria-label={t('setEnterNewlineTitle')}
+              className={enterToNewline ? `${styles.toggleSwitch} ${styles.on}` : styles.toggleSwitch}
+              onClick={() => {
+                haptic('click')
+                setEnterToNewline(!useSettings.getState().enterToNewline)
+              }}
+            >
+              <span className={styles.toggleKnob} />
+            </button>
+          </div>
         ) : null}
       </div>
       </>
