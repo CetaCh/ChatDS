@@ -605,6 +605,7 @@ export const en = {
   bookmarksTitle: 'Bookmarks',
   appearanceTitle: 'Customize appearance',
   appearanceCount: '{n} items',
+  transferTitle: 'Import code',
   bookmarkEmpty: 'No bookmarked messages yet',
   bookmarkCount: '{n} bookmarked messages',
   bookmarkUntitledSession: 'Untitled chat',

@@ -594,6 +594,7 @@ export const zh = {
   bookmarksTitle: '书签',
   appearanceTitle: '自定义美化',
   appearanceCount: '{n} 项',
+  transferTitle: '导入码',
   bookmarkEmpty: '还没有收藏的消息',
   bookmarkCount: '共 {n} 条收藏',
   bookmarkUntitledSession: '未命名对话',

@@ -46,6 +46,7 @@ import { HelpPage } from './HelpPage.js'
 import { DebugPage } from './DebugPage.js'
 import { BookmarksPage } from './BookmarksPage.js'
 import { AppearancePage } from './AppearancePage.js'
+import { TransferPage } from './TransferPage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -80,7 +81,7 @@ import { setImportProgress } from '../import/importState.js'
 import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug' | 'bookmarks' | 'appearance'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug' | 'bookmarks' | 'appearance' | 'transfer'
 
 const SUB_TITLE_KEYS = {
   help: 'helpTitle',
@@ -100,6 +101,7 @@ const SUB_TITLE_KEYS = {
   debug: 'setDebugTitle',
   bookmarks: 'bookmarksTitle',
   appearance: 'appearanceTitle',
+  transfer: 'transferTitle',
 } as const
 
 const RowButton = ({
@@ -341,6 +343,10 @@ const SettingsPage = () => {
           <div className={styles.sub}>
             <AppearancePage />
           </div>
+        ) : sub === 'transfer' ? (
+          <div className={styles.sub}>
+            <TransferPage />
+          </div>
         ) : sub === 'data' ? (
           <DataSub />
         ) : null}
@@ -418,7 +424,7 @@ const MainList = ({
         </>
       ) : null}
 
-      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle')) || match(t('appearanceTitle'))) && (
+      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle')) || match(t('appearanceTitle')) || match(t('transferTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupUi')}</div>
       <div className={styles.card} data-glass="card">
@@ -571,6 +577,13 @@ const MainList = ({
             title={t('appearanceTitle')}
             value={t('appearanceCount').replace('{n}', '154')}
             onClick={() => onOpen('appearance')}
+          />
+        ) : null}
+        {match(t('transferTitle')) || !q ? (
+          <RowButton
+            icon={<IconDownloadOutline16 />}
+            title={t('transferTitle')}
+            onClick={() => onOpen('transfer')}
           />
         ) : null}
       </div>
