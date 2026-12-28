@@ -300,3 +300,11 @@
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
+/* 视图切换（列表↔详情↔作者主页）：重新挂载时淡入并轻推 */
+.viewIn{
+  animation: viewIn .2s cubic-bezier(.22,.9,.25,1) both;
+}
+@keyframes viewIn{
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}

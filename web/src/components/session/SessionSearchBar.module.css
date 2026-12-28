@@ -7,6 +7,11 @@
   border-radius: 12px;
   background: var(--dsw-alias-bg-layer-2);
   border: 1px solid var(--dsw-alias-border-l2);
+  animation: searchBarIn .18s cubic-bezier(.22,.9,.25,1) both;
+}
+@keyframes searchBarIn{
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
 }
 .bar > * + *{ margin-left: 6px; }
 .input{

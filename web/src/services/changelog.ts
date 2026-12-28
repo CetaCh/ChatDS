@@ -5,9 +5,10 @@
 export const CURRENT_CHANGELOG = `# ChatDS Release 1.0.3.03 更新说明
 
 ## 新增
-- 模型/渠道页：DeepSeek、OpenAI、Claude 统一为官方公共 API 渠道，填自己的 API Key 即可使用
+- 模型/渠道页：DeepSeek、OpenAI、Claude 统一为官方公共 API 渠道，填自己的 API Key 即可使用，渠道页支持自动获取模型
 - 对话内搜索（Ctrl+F 风格）：顶部搜索栏、关键词高亮、上下跳转
-- 消息收藏：助手消息和用户消息都可收藏，设置里可查看
+- 消息收藏：助手消息和用户消息都可收藏，设置 → 书签统一浏览并点击跳转到对应消息
+- 回车换行设置：可切换回车是发送还是换行
 
 ## 修复
 - 渠道页文字对齐问题

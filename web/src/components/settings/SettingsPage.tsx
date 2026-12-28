@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import {
   IconShieldOutline16,
   IconZapOutline16,
+  IconKeyboardOutline16,
+  IconBookmarkOutline16,
   IconGlassOutline16,
   IconVibrateOutline16,
   IconSlidersOutline16,
@@ -41,6 +43,7 @@ import { SettingsWeui } from './SettingsWeui.js'
 import { AddToHomePage } from './AddToHomePage.js'
 import { HelpPage } from './HelpPage.js'
 import { DebugPage } from './DebugPage.js'
+import { BookmarksPage } from './BookmarksPage.js'
 import { ProviderPanel } from './ProviderPanel.js'
 import { RawRequestSetting } from './RawRequestSetting.js'
 import { ModerationSetting } from './ModerationSetting.js'
@@ -58,6 +61,7 @@ import {
   setGlassEnabled,
   setHaptics,
   setLiteMode,
+  setEnterToNewline,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -74,7 +78,7 @@ import { setImportProgress } from '../import/importState.js'
 import { isWebOnlyRuntime, getWebEntry } from '../../services/webPlatform.js'
 
 /* 设置页：单层主列表（分组卡片）+ 少量二级页面；音色选择走弹窗，不跳页 */
-type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug'
+type Sub = null | 'data' | 'providers' | 'raw' | 'moderation' | 'personalize' | 'about' | 'fontSize' | 'roles' | 'turbo' | 'health' | 'context' | 'token' | 'addhome' | 'help' | 'debug' | 'bookmarks'
 
 const SUB_TITLE_KEYS = {
   help: 'helpTitle',
@@ -92,6 +96,7 @@ const SUB_TITLE_KEYS = {
   context: 'setContextTitle',
   token: 'setTokenTitle',
   debug: 'setDebugTitle',
+  bookmarks: 'bookmarksTitle',
 } as const
 
 const RowButton = ({
@@ -304,6 +309,10 @@ const SettingsPage = () => {
           <FontSizePage />
         ) : (__WEB_ONLY__ && getWebEntry() === 'webkitapp' && sub === 'addhome') ? (
           <AddToHomePage />
+        ) : sub === 'bookmarks' ? (
+          <div className={styles.sub}>
+            <BookmarksPage />
+          </div>
         ) : sub === 'data' ? (
           <DataSub />
         ) : null}
@@ -344,6 +353,7 @@ const MainList = ({
   const glassEnabled = useSettings((st) => st.glassEnabled)
   const haptics = useSettings((st) => st.haptics)
   const liteMode = useSettings((st) => st.liteMode)
+  const enterToNewline = useSettings((st) => st.enterToNewline)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -506,6 +516,27 @@ const MainList = ({
             </span>
           </button>
         ) : null}
+        {match(t('setEnterNewlineTitle')) || !q ? (
+          <button
+            type="button"
+            className={styles.row}
+            onClick={() => {
+              haptic('click')
+              setEnterToNewline(!useSettings.getState().enterToNewline)
+            }}
+          >
+            <span className={styles.rowIcon}>
+              <IconKeyboardOutline16 />
+            </span>
+            <span className={styles.rowTitle}>{t('setEnterNewlineTitle')}</span>
+            <span className={styles.rowValue}>
+              {enterToNewline ? t('setEnterNewlineOn') : t('setEnterNewlineOff')}
+            </span>
+            <span className={styles.rowChev}>
+              <IconChevronRightOutline14 />
+            </span>
+          </button>
+        ) : null}
       </div>
       </>
       )}
@@ -539,7 +570,7 @@ const MainList = ({
       </>
       )}
 
-      {(!q || match(t('setGroupData')) || match(t('setDataTitle')) || match(t('setRolesGroups')) || match(t('setAboutTitle')) || match(t('setDebugTitle'))) && (
+      {(!q || match(t('setGroupData')) || match(t('setDataTitle')) || match(t('setRolesGroups')) || match(t('setAboutTitle')) || match(t('setDebugTitle')) || match(t('bookmarksTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupData')}</div>
       <div className={styles.card} data-glass="card">
@@ -549,6 +580,9 @@ const MainList = ({
             title={t('setDataTitle')}
             onClick={() => onOpen('data')}
           />
+        ) : null}
+        {match(t('bookmarksTitle')) ? (
+          <RowButton icon={<IconBookmarkOutline16 />} title={t('bookmarksTitle')} onClick={() => onOpen('bookmarks')} />
         ) : null}
         {match(t('setRolesGroups')) ? (
           <RowButton icon={<IconUsersOutline16 />} title={t('setRolesGroups')} appOnly onClick={() => onOpen('roles')} />

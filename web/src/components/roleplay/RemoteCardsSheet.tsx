@@ -174,7 +174,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
     const list = cards.filter((c) => (c.author || '佚名') === creatorHome)
     return createPortal(
       <div className={styles.overlay} onClick={onClose}>
-        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+        <div key={`winner-${creatorHome}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
           <div className={styles.head}>
             <button type="button" className={styles.back} onClick={() => setCreatorHome(null)}>‹</button>
             <span className={styles.title}>{creatorHome}</span>
@@ -209,7 +209,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   if (cur) {
     return createPortal(
       <div className={styles.overlay} onClick={onClose}>
-        <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+        <div key={`card-${cur._i ?? cur.name}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
           <div className={styles.head}>
             <button type="button" className={styles.back} onClick={() => setCur(null)}>‹</button>
             <span className={styles.title}>{cur.name}</span>
@@ -274,7 +274,7 @@ export const RemoteCardsSheet = ({ onClose }: { onClose: () => void }) => {
   const tagList = tags.filter((tg) => !q || tg.toLowerCase().includes(q))
   return createPortal(
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+      <div key={`list-${tab}`} className={`${styles.sheet} ${styles.viewIn}`} onClick={(e) => e.stopPropagation()}>
         <div className={styles.head}>
           <span className={styles.title}>角色卡市场</span>
           <button type="button" className={styles.close} onClick={onClose}>×</button>

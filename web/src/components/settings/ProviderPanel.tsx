@@ -95,7 +95,7 @@ const ChannelDetail = ({
 }) => {
   const t = useTranslate()
   return (
-    <div className={styles.page}>
+    <div key={`detail-${channel.id}`} className={`${styles.page} ${styles.viewIn}`}>
       <div className={styles.detailHead}>
         <span className={styles.detailTitle}>{channel.name}</span>
         <button type="button" className={styles.editBtn} onClick={onEdit}>✎</button>
@@ -216,7 +216,7 @@ const ChannelEditor = ({
   }
 
   return (
-    <div className={styles.page}>
+    <div key={`edit-${channel.id}`} className={`${styles.page} ${styles.viewIn}`}>
       <div className={styles.detailHead}>
         <span className={styles.detailTitle}>{isNew ? t('channelAdd') : t('channelEdit')}</span>
       </div>
@@ -365,13 +365,11 @@ const ChannelEditor = ({
 
 /** 模型/渠道管理页（设置 → 服务商与 API） */
 export const ProviderPanel = ({
-  onBack,
   onViewChange,
   backRef,
   listHeader,
   listFooter,
 }: {
-  onBack?: () => void
   /** 当前是否在内层页面（详情/编辑），用于让外层顶部返回键逐层回退 */
   onViewChange?: (nested: boolean) => void
   /** 外层顶部返回键调用：若在内层页面则回退一层并返回 true */
@@ -445,7 +443,7 @@ export const ProviderPanel = ({
   }
 
   return (
-    <div className={styles.page}>
+    <div key="list" className={`${styles.page} ${styles.viewIn}`}>
       {listHeader}
       <DefaultSection />
       <div className={styles.groupLabel}>{t('channelOfficial')}</div>

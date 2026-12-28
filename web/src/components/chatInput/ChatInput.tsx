@@ -286,9 +286,20 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
             // Enter / 输入法「发送」键发送；Shift+Enter 换行（移动端可长按回车唤出换行）
             // 组合输入中（拼音选词）不发送，避免输入法回车被误判
             const composing = event.nativeEvent.isComposing || (event as unknown as { keyCode?: number }).keyCode === 229
-            if (event.key === 'Enter' && !event.shiftKey && !composing) {
-              event.preventDefault()
-              send()
+            if (event.key === 'Enter' && !composing) {
+              const enterNewline = useSettings.getState().enterToNewline
+              if (enterNewline) {
+                // 回车换行模式：Shift+Enter 才发送
+                if (event.shiftKey) {
+                  event.preventDefault()
+                  send()
+                }
+                return
+              }
+              if (!event.shiftKey) {
+                event.preventDefault()
+                send()
+              }
             }
           }}
           onPaste={(event) => {

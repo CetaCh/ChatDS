@@ -9,6 +9,7 @@ import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
 import { useSessionSearch } from '../../services/chat/sessionSearch.js'
+import { clearBookmarkJump, useBookmarkJump } from '../../services/chat/bookmarkJump.js'
 import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
@@ -111,6 +112,20 @@ export const MessageList = ({
     return hit
   }, [messages, searchOpen, searchQuery])
   const searchKey = searchMatches.join(',')
+  // 书签跳转：滚到指定消息后清空；会话还在加载时等 messages 就绪再跳
+  const jumpMessageId = useBookmarkJump((st) => st.messageId)
+  useEffect(() => {
+    if (!jumpMessageId) return
+    if (messages.length === 0) return
+    const index = messages.findIndex((m) => m.id === jumpMessageId)
+    if (index >= 0) {
+      stickyRef.current = false
+      requestAnimationFrame(() => {
+        virtuosoRef.current?.scrollToIndex({ index, align: 'center' })
+        clearBookmarkJump()
+      })
+    }
+  }, [jumpMessageId, messages])
   useEffect(() => {
     if (!searchOpen) return
     useSessionSearch.setState({ matches: searchMatches, current: 0 })

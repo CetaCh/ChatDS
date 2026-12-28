@@ -5,13 +5,16 @@ dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/
 update_log:"# ChatDS Release 1.0.3.03 更新说明
 
 ## 新增
-- 模型/渠道页：DeepSeek、OpenAI、Claude 统一为官方公共 API 渠道，填自己的 API Key 即可使用
+- 模型/渠道页：DeepSeek、OpenAI、Claude 统一为官方公共 API 渠道，填自己的 API Key 即可使用，渠道页支持自动获取模型
 - 对话内搜索（Ctrl+F 风格）：顶部搜索栏、关键词高亮、上下跳转
 - 消息收藏：助手消息和用户消息都可收藏，设置里可查看
+- 设置里的手动位置选择已移除，统一使用真实 GPS 定位
+- 回车换行设置：可切换回车是发送还是换行
 
 ## 修复
 - 渠道页文字对齐问题
-- 设置里的手动位置选择已移除，统一使用真实 GPS 定位
+- 服务商页（服务商与 API）去掉重复返回键、详情页与编辑页隐藏外层标题栏、保存按钮不再粘底
+- 角色卡市场及各新页面补齐页面切换动画
 
 ## 优化
 - 低端机流畅模式：关闭动画与毛玻璃"
