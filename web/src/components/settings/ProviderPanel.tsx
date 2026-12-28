@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import {
   useChannels,
@@ -9,6 +9,7 @@ import {
   type Channel,
   type ChannelProtocol,
 } from '../../services/providers/channels.js'
+import { Button } from '../base/Button.js'
 import styles from './ProviderPanel.module.css'
 
 const PROTOCOLS: { value: ChannelProtocol; label: string }[] = [
@@ -96,7 +97,6 @@ const ChannelDetail = ({
   return (
     <div className={styles.page}>
       <div className={styles.detailHead}>
-        <button type="button" className={styles.backBtn} onClick={onBack}>‹</button>
         <span className={styles.detailTitle}>{channel.name}</span>
         <button type="button" className={styles.editBtn} onClick={onEdit}>✎</button>
       </div>
@@ -137,6 +137,9 @@ const ChannelDetail = ({
           ))
         )}
       </div>
+      <div className={styles.footerBack}>
+        <button type="button" className={styles.linkBtn} onClick={onBack}>‹ {t('setBack')}</button>
+      </div>
     </div>
   )
 }
@@ -160,6 +163,42 @@ const ChannelEditor = ({
   const [headers, setHeaders] = useState(channel.headers)
   const [models, setModels] = useState(channel.models)
   const [newModel, setNewModel] = useState('')
+  const [fetching, setFetching] = useState(false)
+  const [fetchMsg, setFetchMsg] = useState('')
+
+  const autoFetch = async () => {
+    const base = baseUrl.trim().replace(/\/$/, '')
+    const key = apiKey.trim()
+    if (!base) {
+      setFetchMsg(t('channelFetchNeedBase'))
+      return
+    }
+    setFetching(true)
+    setFetchMsg('')
+    try {
+      const headersObj: Record<string, string> = { Accept: 'application/json' }
+      if (protocol === 'anthropic') {
+        headersObj['x-api-key'] = key
+        headersObj['anthropic-version'] = '2023-06-01'
+      } else {
+        headersObj.Authorization = 'Bearer ' + key
+      }
+      headers.filter((h) => h.name.trim()).forEach((h) => {
+        headersObj[h.name.trim()] = h.value
+      })
+      const res = await fetch(base + '/models', { headers: headersObj })
+      if (!res.ok) throw new Error(String(res.status))
+      const json = (await res.json()) as { data?: { id?: string }[] }
+      const ids = (json.data ?? []).map((m) => m?.id).filter((x): x is string => !!x)
+      if (ids.length === 0) throw new Error('empty')
+      setModels((prev) => Array.from(new Set([...prev, ...ids])))
+      setFetchMsg(t('channelFetchDone').replace('{n}', String(ids.length)))
+    } catch {
+      setFetchMsg(t('channelFetchFailed'))
+    } finally {
+      setFetching(false)
+    }
+  }
 
   const save = () => {
     const payload = {
@@ -179,7 +218,6 @@ const ChannelEditor = ({
   return (
     <div className={styles.page}>
       <div className={styles.detailHead}>
-        <button type="button" className={styles.backBtn} onClick={onBack}>‹</button>
         <span className={styles.detailTitle}>{isNew ? t('channelAdd') : t('channelEdit')}</span>
       </div>
 
@@ -269,6 +307,14 @@ const ChannelEditor = ({
 
       <div className={styles.groupLabel}>{`${t('channelModels')} · ${models.length}`}</div>
       <div className={styles.card}>
+        <button
+          type="button"
+          className={styles.addInline}
+          disabled={fetching}
+          onClick={autoFetch}
+        >
+          {fetching ? t('channelFetching') : t('channelFetchAuto')}
+        </button>
         {models.map((m) => (
           <div key={m} className={styles.modelRow}>
             <span className={styles.modelName}>{m}</span>
@@ -298,22 +344,67 @@ const ChannelEditor = ({
               setNewModel('')
             }}
           >
-            {t('channelAdd')}
+            {t('add')}
           </button>
         </div>
       </div>
 
+      {fetchMsg ? <div className={styles.note}>{fetchMsg}</div> : null}
+
       <div className={styles.saveBar}>
-        <button type="button" className={styles.saveBtn} onClick={save}>{t('save')}</button>
+        <Button variant="primary" size="l" block onClick={save}>
+          {t('save')}
+        </Button>
+      </div>
+      <div className={styles.footerBack}>
+        <button type="button" className={styles.linkBtn} onClick={onBack}>‹ {t('setBack')}</button>
       </div>
     </div>
   )
 }
 
 /** 模型/渠道管理页（设置 → 服务商与 API） */
-export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
+export const ProviderPanel = ({
+  onBack,
+  onViewChange,
+  backRef,
+  listHeader,
+  listFooter,
+}: {
+  onBack?: () => void
+  /** 当前是否在内层页面（详情/编辑），用于让外层顶部返回键逐层回退 */
+  onViewChange?: (nested: boolean) => void
+  /** 外层顶部返回键调用：若在内层页面则回退一层并返回 true */
+  backRef?: { current: (() => boolean) | null }
+  /** 仅列表页显示的内容（API Key 区等） */
+  listHeader?: ReactNode
+  /** 仅列表页底部显示的内容（设备设置、返回按钮等） */
+  listFooter?: ReactNode
+}) => {
   const t = useTranslate()
   const [view, setView] = useState<{ kind: 'list' } | { kind: 'detail'; id: string } | { kind: 'edit'; id?: string }>({ kind: 'list' })
+  const viewRef = useRef(view)
+  viewRef.current = view
+  useEffect(() => {
+    onViewChange?.(view.kind !== 'list')
+  }, [view.kind])
+  useEffect(() => {
+    if (!backRef) return
+    backRef.current = () => {
+      const v = viewRef.current
+      if (v.kind === 'list') return false
+      if (v.kind === 'edit') {
+        const id = v.id
+        setView(id ? { kind: 'detail', id } : { kind: 'list' })
+      } else {
+        setView({ kind: 'list' })
+      }
+      return true
+    }
+    return () => {
+      backRef.current = null
+    }
+  }, [backRef])
   const all = useChannels((s) => s.list)
   const official = all.filter((c) => !!c.official)
   const custom = all.filter((c) => !c.official)
@@ -355,6 +446,7 @@ export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
 
   return (
     <div className={styles.page}>
+      {listHeader}
       <DefaultSection />
       <div className={styles.groupLabel}>{t('channelOfficial')}</div>
       <div className={styles.card}>
@@ -375,11 +467,7 @@ export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
           + {t('channelAdd')}
         </button>
       </div>
-      {onBack ? (
-        <div className={styles.footerBack}>
-          <button type="button" className={styles.linkBtn} onClick={onBack}>‹ {t('setBack')}</button>
-        </div>
-      ) : null}
+      {listFooter}
     </div>
   )
 }

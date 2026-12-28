@@ -590,4 +590,10 @@ export const zh = {
   channelSubs: '订阅',
   channelCustom: '自定义',
   save: '保存',
+  add: '添加',
+  channelFetchAuto: '自动获取模型',
+  channelFetching: '获取中…',
+  channelFetchDone: '已获取 {n} 个模型',
+  channelFetchFailed: '获取失败，请检查 Base URL / API Key',
+  channelFetchNeedBase: '先填写 Base URL',
 } as const

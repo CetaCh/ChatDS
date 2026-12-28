@@ -601,4 +601,10 @@ export const en = {
   channelSubs: 'Subscriptions',
   channelCustom: 'Custom',
   save: 'Save',
+  add: 'Add',
+  channelFetchAuto: 'Auto-fetch models',
+  channelFetching: 'Fetching…',
+  channelFetchDone: 'Fetched {n} models',
+  channelFetchFailed: 'Fetch failed, check Base URL / API Key',
+  channelFetchNeedBase: 'Fill in Base URL first',
 } satisfies Record<keyof typeof zh, string>

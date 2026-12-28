@@ -168,6 +168,8 @@ export const SettingsDialog = () => {
 const SettingsPage = () => {
   const t = useTranslate()
   const [sub, setSub] = useState<Sub>(null)
+  const [nested, setNested] = useState(false)
+  const providersBackRef = useRef<(() => boolean) | null>(null)
   const [shown, setShown] = useState(false)
   const [closing, setClosing] = useState(false)
   const theme = useSettings((s) => s.themePreference)
@@ -188,7 +190,11 @@ const SettingsPage = () => {
     if (closing) return
     haptic('tick')
     if (sub) {
+      if (sub === 'providers' && providersBackRef.current?.()) {
+        return
+      }
       setSub(null)
+      setNested(false)
       return
     }
     setClosing(true)
@@ -209,18 +215,20 @@ const SettingsPage = () => {
       role="dialog"
       aria-modal="true"
     >
-      <div className={clsx(styles.head, sub === 'turbo' && styles.headDark)}>
-        <button
-          type="button"
-          className={clsx(styles.back, sub ? styles.backArrow : '')}
-          aria-label={sub ? t('setBack') : t('setClose')}
-          onClick={close}
-        >
-          {sub ? <IconChevronRightOutline14 /> : <IconCloseOutline16 />}
-        </button>
-        <div className={styles.title}>{sub ? t(SUB_TITLE_KEYS[sub]) : t('setTitle')}</div>
-        <div className={styles.headSpacer} />
-      </div>
+      {!(sub === 'providers' && nested) ? (
+        <div className={clsx(styles.head, sub === 'turbo' && styles.headDark)}>
+          <button
+            type="button"
+            className={clsx(styles.back, sub ? styles.backArrow : '')}
+            aria-label={sub ? t('setBack') : t('setClose')}
+            onClick={close}
+          >
+            {sub ? <IconChevronRightOutline14 /> : <IconCloseOutline16 />}
+          </button>
+          <div className={styles.title}>{sub ? t(SUB_TITLE_KEYS[sub]) : t('setTitle')}</div>
+          <div className={styles.headSpacer} />
+        </div>
+      ) : null}
       <div className={clsx(styles.body, sub === 'turbo' && 'settings-sub-dark', sub ? styles.bodyForward : styles.bodyBack)} key={sub ?? 'root'}>
         {sub === null ? (
           glassEnabled ? (
@@ -249,7 +257,7 @@ const SettingsPage = () => {
             />
           )
         ) : sub === 'providers' ? (
-          <ProvidersSub onBack={() => setSub(null)} />
+          <ProvidersSub onBack={() => setSub(null)} onNestedChange={setNested} backRef={providersBackRef} />
         ) : sub === 'raw' ? (
           <div className={styles.sub}>
             <RawRequestSetting />
@@ -585,12 +593,20 @@ const MainList = ({
 }
 
 /* ---------- 服务商与 API ---------- */
-const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
+const ProvidersSub = ({
+  onBack,
+  onNestedChange,
+  backRef,
+}: {
+  onBack: () => void
+  onNestedChange: (nested: boolean) => void
+  backRef: { current: (() => boolean) | null }
+}) => {
   const t = useTranslate()
   const advanced = useAdvancedProviders((s) => s.enabled)
   const apiKeyEditor = useApiKeyEditor()
-  return (
-    <div className={styles.sub}>
+  const listHeader = (
+    <>
       {advanced ? null : (
         <>
           <div className={styles.groupTitle}>{t('setLabelAccount')}</div>
@@ -600,7 +616,10 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
         </>
       )}
       <div className={styles.groupTitle}>{t('setLabelProviders')}</div>
-      <ProviderPanel />
+    </>
+  )
+  const listFooter = (
+    <>
       <div className={styles.groupTitle}>{t('setLabelDevice')}</div>
       <div className={styles.card} data-glass="card">
         <DeviceTypeSetting />
@@ -608,6 +627,16 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
       <Button variant="outlined" size="m" onClick={onBack}>
         {t('setBack')}
       </Button>
+    </>
+  )
+  return (
+    <div className={styles.sub}>
+      <ProviderPanel
+        onViewChange={onNestedChange}
+        backRef={backRef}
+        listHeader={listHeader}
+        listFooter={listFooter}
+      />
     </div>
   )
 }

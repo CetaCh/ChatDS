@@ -281,22 +281,13 @@
   cursor: pointer;
 }
 .saveBar{
-  position: sticky;
-  bottom: 0;
-  padding: 14px 0 4px;
-  background: var(--dsw-alias-bg-base);
+  margin-top: 20px;
+  padding: 0 0 8px;
 }
-.saveBtn{
-  width: 100%;
-  height: 46px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--dsw-alias-brand-primary, #3964FE);
-  color: #fff;
-  font: inherit;
+.saveBar button{
+  height: 48px;
   font-size: calc(15px * var(--app-font-scale, 1));
   font-weight: 600;
-  cursor: pointer;
 }
 .footerBack{
   margin-top: 16px;
