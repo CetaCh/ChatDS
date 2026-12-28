@@ -17,7 +17,7 @@ export type Channel = {
   models: string[]
   /** 是否可用（有 key + 有模型） */
   enabled: boolean
-  /** 是否官方渠道（DeepSeek/OpenAI/Claude 订阅） */
+  /** 官方公共 API 渠道（DeepSeek/OpenAI/Claude） */
   official?: 'deepseek' | 'openai' | 'claude'
 }
 
@@ -90,7 +90,7 @@ const seedChannels = (): Channel[] => [
     id: 'claude-official',
     name: 'Claude',
     protocol: 'anthropic',
-    baseUrl: 'https://api.anthropic.com',
+    baseUrl: 'https://api.anthropic.com/v1',
     apiKey: '',
     headers: [],
     models: [],

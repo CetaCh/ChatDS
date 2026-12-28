@@ -9,7 +9,6 @@ import {
   type Channel,
   type ChannelProtocol,
 } from '../../services/providers/channels.js'
-import { DeepSeekLogin } from './DeepSeekLogin.js'
 import styles from './ProviderPanel.module.css'
 
 const PROTOCOLS: { value: ChannelProtocol; label: string }[] = [
@@ -71,13 +70,11 @@ const ChannelCard = ({
     <span className={styles.channelMain}>
       <span className={styles.channelName}>{c.name}</span>
       <span className={styles.channelSub}>
-        {c.official === 'deepseek'
+        {c.official
           ? c.apiKey
             ? `API Key · ${c.apiKey.slice(0, 6)}…${c.apiKey.slice(-4)}`
-            : 'API Key'
-          : c.official
-            ? `${c.official === 'openai' ? 'ChatGPT' : 'Claude'} ${'订阅'}`
-            : `${protoLabel(c.protocol)} · ${c.models.length} 个模型`}
+            : `${protoLabel(c.protocol)} · API Key`
+          : `${protoLabel(c.protocol)} · ${c.models.length} 个模型`}
       </span>
     </span>
     {c.enabled ? <span className={styles.dot} /> : null}
@@ -318,10 +315,8 @@ export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
   const t = useTranslate()
   const [view, setView] = useState<{ kind: 'list' } | { kind: 'detail'; id: string } | { kind: 'edit'; id?: string }>({ kind: 'list' })
   const all = useChannels((s) => s.list)
-  const official = all.filter((c) => c.official === 'deepseek' || c.official === 'openai')
-  const subs = all.filter((c) => c.official === 'claude')
+  const official = all.filter((c) => !!c.official)
   const custom = all.filter((c) => !c.official)
-  const [loginOpen, setLoginOpen] = useState(false)
 
   const visible = useMemo(() => all, [all])
 
@@ -367,16 +362,6 @@ export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
           <ChannelCard key={c.id} c={c} onOpen={(x) => setView({ kind: 'detail', id: x.id })} />
         ))}
       </div>
-      {subs.length > 0 ? (
-        <>
-          <div className={styles.groupLabel}>{t('channelSubs')}</div>
-          <div className={styles.card}>
-            {subs.map((c) => (
-              <ChannelCard key={c.id} c={c} onOpen={(x) => setView({ kind: 'detail', id: x.id })} />
-            ))}
-          </div>
-        </>
-      ) : null}
       <div className={styles.groupLabel}>{t('channelCustom')}</div>
       <div className={styles.card}>
         {custom.map((c) => (
@@ -395,7 +380,6 @@ export const ProviderPanel = ({ onBack }: { onBack?: () => void }) => {
           <button type="button" className={styles.linkBtn} onClick={onBack}>‹ {t('setBack')}</button>
         </div>
       ) : null}
-      <DeepSeekLogin open={loginOpen} onClose={() => setLoginOpen(false)} />
     </div>
   )
 }
