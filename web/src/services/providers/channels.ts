@@ -67,7 +67,7 @@ const seedChannels = (): Channel[] => [
   {
     id: 'deepseek-official',
     name: 'DeepSeek',
-    protocol: 'anthropic',
+    protocol: 'openai',
     baseUrl: 'https://api.deepseek.com',
     apiKey: '',
     headers: [],

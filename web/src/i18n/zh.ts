@@ -512,6 +512,7 @@ export const zh = {
   setLabelVoice: '朗读音色',
   setLabelAccount: '账户',
   setLabelProviders: '服务商',
+  setLabelDevice: '设备',
   setLabelLocationDevice: '位置与设备',
   setLabelUsage: '占用',
   setLabelData: '数据',

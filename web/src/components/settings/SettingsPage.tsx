@@ -51,7 +51,6 @@ import { VoicePicker } from './VoicePicker.js'
 import { DangerConfirm } from './DangerConfirm.js'
 import { useAdvancedProviders } from '../../services/providers/index.js'
 import {
-  isChineseBrowser,
   setLocale,
   setThemePreference,
   FONT_SCALES,
@@ -67,8 +66,7 @@ import { clearHistory, exportHistory, importHistory } from '../../services/chat/
 import { useChatStore } from '../../services/chat/store.js'
 import { showToast } from '../base/toastState.js'
 import { Select } from '../base/Select.js'
-import { regionCodes, getRegionName, provinces } from '../../services/location.js'
-import { setLocation, setDeviceType } from '../../services/settings.js'
+import { setDeviceType } from '../../services/settings.js'
 import styles from './SettingsPage.module.css'
 import { haptic } from '../../services/haptics.js'
 import { showAppOnlyToast } from '../../services/webAppOnly.js'
@@ -603,63 +601,13 @@ const ProvidersSub = ({ onBack }: { onBack: () => void }) => {
       )}
       <div className={styles.groupTitle}>{t('setLabelProviders')}</div>
       <ProviderPanel />
-      <div className={styles.groupTitle}>{t('setLabelLocationDevice')}</div>
+      <div className={styles.groupTitle}>{t('setLabelDevice')}</div>
       <div className={styles.card} data-glass="card">
-        <LocationSetting />
         <DeviceTypeSetting />
       </div>
       <Button variant="outlined" size="m" onClick={onBack}>
         {t('setBack')}
       </Button>
-    </div>
-  )
-}
-
-const LocationSetting = () => {
-  const t = useTranslate()
-  const locale = useSettings((state) => state.locale)
-  const location = useSettings((state) => state.location)
-  const province =
-    location?.region === 'CN'
-      ? provinces.find((item) => item.code === location.province)
-      : undefined
-  return (
-    <div className={styles.cell}>
-      <span className={styles.cellLabel}>{t('settingsLocation')}</span>
-      <div className={styles.cellActions}>
-        {isChineseBrowser() ? (
-          <>
-            <Select
-              ariaLabel={t('settingsLocationProvince')}
-              className={styles.sel}
-              value={province?.code ?? ''}
-              placeholder={t('settingsLocationProvince')}
-              options={provinces.map((item) => ({ value: item.code, label: item.name }))}
-              onChange={(value) => value !== province?.code && setLocation({ region: 'CN', province: value })}
-            />
-            <Select
-              ariaLabel={t('settingsLocationCity')}
-              className={styles.sel}
-              value={province ? (location?.city ?? '') : ''}
-              disabled={!province?.cities.length}
-              placeholder={t('settingsLocationCity')}
-              options={province?.cities.map((item) => ({ value: item.code, label: item.name })) ?? []}
-              onChange={(value) => province && setLocation({ region: 'CN', province: province.code, city: value })}
-            />
-          </>
-        ) : (
-          <Select
-            ariaLabel={t('settingsLocationRegion')}
-            className={styles.sel}
-            value={location?.region ?? ''}
-            placeholder={t('settingsLocationRegion')}
-            options={regionCodes
-              .map((code) => ({ value: code, label: getRegionName(code, locale) }))
-              .sort((a, b) => a.label.localeCompare(b.label, locale))}
-            onChange={(value) => setLocation({ region: value })}
-          />
-        )}
-      </div>
     </div>
   )
 }

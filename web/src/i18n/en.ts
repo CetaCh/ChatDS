@@ -523,6 +523,7 @@ export const en = {
   setLabelVoice: 'Read-aloud voice',
   setLabelAccount: 'Account',
   setLabelProviders: 'Providers',
+  setLabelDevice: 'Device',
   setLabelLocationDevice: 'Location & device',
   setLabelUsage: 'Storage',
   setLabelData: 'Data',
