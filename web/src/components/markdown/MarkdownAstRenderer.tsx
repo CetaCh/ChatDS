@@ -401,7 +401,14 @@ export const MarkdownAstRenderer = memo(function MarkdownAstRenderer({
 }) {
   const onUpdateRef = useRef<() => void>(() => 0)
   onUpdateRef.current = onUpdate
+  // 首次挂载（例如 Virtuoso 因视口变化/键盘弹出而卸载重建 item）不触发滚动，
+  // 只在内容真的更新时通知，避免把用户滚上去的列表又拉回底部。
+  const mountedRef = useRef(false)
   useLayoutEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
     onUpdateRef.current()
   }, [ast.children])
 

@@ -249,6 +249,7 @@ export const en = {
   updateNoLog: 'Bug fixes',
   updateDownload: 'Download update',
   updateCancel: 'Cancel',
+  scrollToBottom: 'Back to bottom',
   exportSaving: 'Saving to Download/ChatDS...',
   storageConfirmAgain: 'Tap again to confirm',
   storageClear: 'Clear',

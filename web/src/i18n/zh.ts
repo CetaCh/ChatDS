@@ -240,6 +240,7 @@ export const zh = {
   updateNoLog: '修复了已知问题',
   updateDownload: '下载更新',
   updateCancel: '取消',
+  scrollToBottom: '回到底部',
   exportSaving: '已开始保存到 下载/ChatDS',
   storageClearAllBtn: '全部清除',
   storageDeleteChatBtn: '删除对话',

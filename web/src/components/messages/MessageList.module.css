@@ -4,6 +4,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
 }
 
 .list {
@@ -21,4 +22,33 @@
 
 .footer {
   padding-bottom: 0;
+}
+
+/* 快速回到底部按钮：不在底部时出现在消息区右下方 */
+.toBottom{
+  position: absolute;
+  right: 16px;
+  bottom: calc(150px + var(--safe-bottom, 0px));
+  z-index: 30;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dsw-alias-bg-layer-2, #fff);
+  color: var(--dsw-alias-label-secondary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .08) inset;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s cubic-bezier(.22,.9,.25,1), background-color .16s ease;
+}
+.toBottom:active{
+  transform: scale(.92);
+}
+.toBottom svg{
+  width: 18px;
+  height: 18px;
 }

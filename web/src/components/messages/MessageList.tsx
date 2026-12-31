@@ -13,6 +13,8 @@ import { clearBookmarkJump, useBookmarkJump } from '../../services/chat/bookmark
 import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
+import { IconChevronDownOutline14 } from '../base/icons.js'
+import { useTranslate } from '../../i18n/index.js'
 import type { Message } from '../../services/chat/types.js'
 import styles from './MessageList.module.css'
 
@@ -44,18 +46,11 @@ export const MessageList = ({
   streaming: boolean
   footer: React.ReactNode
 }) => {
+  const t = useTranslate()
   const virtuosoRef = useRef<VirtuosoHandle>(null)
   const stickyRef = useRef(true)
-  // 键盘打开时（视口变矮）禁止自动跟随到底，避免用户往上翻又被弹回底部
-  const [keyboardOpen, setKeyboardOpen] = useState(
-    () => document.documentElement.hasAttribute('data-keyboard-open')
-  )
-  useEffect(() => {
-    const root = document.documentElement
-    const obs = new MutationObserver(() => setKeyboardOpen(root.hasAttribute('data-keyboard-open')))
-    obs.observe(root, { attributes: true, attributeFilter: ['data-keyboard-open'] })
-    return () => obs.disconnect()
-  }, [])
+  // 是否在底部：不在底部时显示「回到底部」按钮
+  const [atBottom, setAtBottom] = useState(true)
   const restoreScrollRef = useRef<{ messageId: string; top: number } | null>(null)
   const messages = getVisibleMessages(session)
   const [previousVersions, setPreviousVersions] = useState(() =>
@@ -72,8 +67,7 @@ export const MessageList = ({
   const lastIndex = messages.length - 1
 
   const scrollToBottom = useCallback(() => {
-    // 键盘打开时视口变矮，自动回底部会打断用户翻看历史，故不跟随
-    if (stickyRef.current && !document.documentElement.hasAttribute('data-keyboard-open')) {
+    if (stickyRef.current) {
       virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
     }
   }, [])
@@ -177,14 +171,17 @@ export const MessageList = ({
           data={messages}
           computeItemKey={(_index, message) => message.id}
           increaseViewportBy={{ top: VIRTUAL_BUFFER, bottom: VIRTUAL_BUFFER }}
-          followOutput={(isAtBottom) => (isAtBottom && !keyboardOpen ? 'auto' : false)}
-          atBottomStateChange={(atBottom) => {
+          // Virtuoso 内置的 followOutput 会在「视口高度减小」（键盘弹出）时强制滚到底，
+          // 用户往上翻会被弹回去。这里关闭它的自动跟随，改由下面的 sticky 逻辑/scrollToBottom 驱动。
+          followOutput={false}
+          atBottomStateChange={(bottom) => {
             // 用户向上翻看历史时停止跟随；回到底部时恢复。
-            if (atBottom) {
+            if (bottom) {
               stickyRef.current = true
             } else {
               stickyRef.current = false
             }
+            setAtBottom(bottom)
           }}
           atBottomThreshold={40}
           itemContent={(index, message) => (
@@ -222,6 +219,20 @@ export const MessageList = ({
             Footer: () => <div className={styles.column} style={{ height: 24 }} />,
           }}
         />
+        {!atBottom ? (
+          <button
+            type="button"
+            className={styles.toBottom}
+            aria-label={t('scrollToBottom')}
+            title={t('scrollToBottom')}
+            onClick={() => {
+              stickyRef.current = true
+              virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
+            }}
+          >
+            <IconChevronDownOutline14 />
+          </button>
+        ) : null}
         {footer}
       </div>
     </ScrollToBottomContext.Provider>
