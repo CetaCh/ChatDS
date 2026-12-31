@@ -215,9 +215,9 @@ export const TransferPage = () => {
         <Modal
           title={confirmState.title}
           onClose={() => setConfirmState(null)}
-          footer={
+          footer={(close) => (
             <>
-              <Button variant="outlined" size="m" onClick={() => setConfirmState(null)}>
+              <Button variant="outlined" size="m" onClick={close}>
                 取消
               </Button>
               <Button
@@ -232,7 +232,7 @@ export const TransferPage = () => {
                 {confirmState.okText ?? '确定'}
               </Button>
             </>
-          }
+          )}
         >
           <div className={styles.confirmText}>
             {confirmState.desc.split('\n').map((line, i) => (

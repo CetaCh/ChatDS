@@ -20,9 +20,9 @@ export const UpdateDialog = ({
       title={t('updateFound')}
       onClose={onCancel}
       closable={false}
-      footer={
+      footer={(close) => (
         <>
-          <Button variant="outlined" size="m" onClick={onCancel}>
+          <Button variant="outlined" size="m" onClick={close}>
             {t('updateCancel')}
           </Button>
           <Button
@@ -31,13 +31,13 @@ export const UpdateDialog = ({
             disabled={!info.downloadUrl}
             onClick={() => {
               onDownload()
-              onCancel()
+              close()
             }}
           >
             {t('updateDownload')}
           </Button>
         </>
-      }
+      )}
     >
       <div className={styles.version}>{info.versionName}</div>
       <div className={styles.log}>

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { pushBack } from '../../app/backStack.js'
@@ -9,6 +9,12 @@ import styles from './Modal.module.css'
 
 /** 当前打开的弹窗，后打开的在末尾；叠放时 Esc 只关闭最上层 */
 const openModals: object[] = []
+
+/** 给 footer 里的按钮用：触发带退场动画的关闭（而不是直接卸载） */
+const ModalCloseContext = createContext<() => void>(() => {})
+
+/** 在 Modal 的 children/footer 内调用，拿到带关闭动画的关闭函数 */
+export const useModalClose = () => useContext(ModalCloseContext)
 
 /** 遮罩 + 居中卡片，Esc / 点遮罩关闭 */
 export const Modal = ({
@@ -22,7 +28,7 @@ export const Modal = ({
 }: {
   title: ReactNode
   children?: ReactNode
-  footer?: ReactNode
+  footer?: ReactNode | ((close: () => void) => ReactNode)
   /** 标题栏右侧显示关闭按钮 */
   closable?: boolean
   className?: string
@@ -59,6 +65,7 @@ export const Modal = ({
   }, [])
 
   return createPortal(
+    <ModalCloseContext.Provider value={requestClose}>
     <div
       className={clsx(styles.overlay, closing && styles.overlayOut)}
       onMouseDown={(event) => event.target === event.currentTarget && requestClose()}
@@ -85,9 +92,10 @@ export const Modal = ({
           ) : null}
         </div>
         {children ? <div className={clsx(styles.main, mainClassName)}>{children}</div> : null}
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
+        {footer ? <div className={styles.footer}>{typeof footer === 'function' ? footer(requestClose) : footer}</div> : null}
       </div>
-    </div>,
+    </div>
+    </ModalCloseContext.Provider>,
     document.body
   )
 }

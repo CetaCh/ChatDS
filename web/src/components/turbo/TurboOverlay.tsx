@@ -43,11 +43,11 @@ export const TurboOverlay = () => {
           title={dialog.title}
           onClose={() => closeTurboDialog()}
           closable={false}
-          footer={
-            <Button variant="primary" size="m" onClick={() => closeTurboDialog()}>
+          footer={(close) => (
+            <Button variant="primary" size="m" onClick={close}>
               知道了
             </Button>
-          }
+          )}
         >
           {dialog.body ? <div className={styles.dialogBody}>{dialog.body}</div> : null}
           {dialog.html ? (
@@ -70,24 +70,30 @@ export const TurboOverlay = () => {
           title="允许 Turbo 执行系统操作？"
           onClose={() => void resolveTurboPermission(request.id, false)}
           closable={false}
-          footer={
+          footer={(close) => (
             <>
               <Button
                 variant="outlined"
                 size="m"
-                onClick={() => void resolveTurboPermission(request.id, false)}
+                onClick={() => {
+                  void resolveTurboPermission(request.id, false)
+                  close()
+                }}
               >
                 拒绝
               </Button>
               <Button
                 variant="primary"
                 size="m"
-                onClick={() => void resolveTurboPermission(request.id, true, selected)}
+                onClick={() => {
+                  void resolveTurboPermission(request.id, true, selected)
+                  close()
+                }}
               >
                 允许
               </Button>
             </>
-          }
+          )}
         >
           <div className={styles.dialogBody}>{request.detail}</div>
           {request.choices && request.choices.length > 0 ? (
@@ -116,11 +122,18 @@ export const TurboOverlay = () => {
           title="Turbo 读取结果"
           onClose={() => setTurboSystemResult(null)}
           closable={false}
-          footer={
-            <Button variant="primary" size="m" onClick={() => setTurboSystemResult(null)}>
+          footer={(close) => (
+            <Button
+              variant="primary"
+              size="m"
+              onClick={() => {
+                setTurboSystemResult(null)
+                close()
+              }}
+            >
               关闭
             </Button>
-          }
+          )}
         >
           <div className={styles.dialogBody}>{result}</div>
         </Modal>

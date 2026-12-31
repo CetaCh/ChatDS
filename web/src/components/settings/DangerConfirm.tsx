@@ -54,9 +54,9 @@ export const DangerConfirm = ({
       title={title}
       onClose={onCancel}
       closable={false}
-      footer={
+      footer={(close) => (
         <>
-          <Button variant="outlined" size="m" onClick={onCancel} disabled={busy}>
+          <Button variant="outlined" size="m" onClick={close} disabled={busy}>
             {t('cancel')}
           </Button>
           <Button
@@ -69,7 +69,7 @@ export const DangerConfirm = ({
             {last ? t('dangerConfirmDelete') : t('dangerNext')}
           </Button>
         </>
-      }
+      )}
     >
       <div className={styles.stepTag}>{step + 1} / {steps.length}</div>
       <div className={styles.danger}>{steps[step]}</div>
