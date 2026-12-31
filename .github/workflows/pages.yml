@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "cards.html"
+      - "happynewyear.html"
       - "version.txt"
       - "group.txt"
       - ".github/workflows/pages.yml"
