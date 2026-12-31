@@ -27,25 +27,28 @@
 }.switch{
   flex: none;
   position: relative;
-  width: 46px;
-  height: 27px;
+  width: 38px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--dsw-settings-input-bg, var(--dsw-alias-bg-layer-3));
+  background: var(--dsf-switch-off, rgba(120, 120, 128, 0.18));
   cursor: pointer;
-  transition: background-color .2s ease;
-}.switch.on{ background: #34C759; }.knob{
+  transition: background-color .22s ease;
+}.switch.on{ background: var(--dsf-switch-on, #0a84ff); }.knob{
   position: absolute;
-  top: 2.5px;
-  left: 2.5px;
-  width: 22px;
-  height: 22px;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
-  transition: transform .2s cubic-bezier(.22, .9, .25, 1);
-}.switch.on .knob{ transform: translateX(19px); }.textarea{
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 0 0 .5px rgba(0, 0, 0, .06);
+  transition: transform .22s cubic-bezier(.3, .7, .4, 1);
+}.switch.on .knob{ transform: translateX(16px); }
+@media (prefers-color-scheme: dark){
+  .switch{ background: var(--dsf-switch-off-dark, rgba(120, 120, 128, 0.32)); }
+}.textarea{
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;

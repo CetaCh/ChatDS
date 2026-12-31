@@ -5,6 +5,7 @@ import {
   IconShieldOutline16,
   IconZapOutline16,
   IconKeyboardOutline16,
+  IconKeyboardHideOutline16,
   IconBookmarkOutline16,
   IconPaletteOutline16,
   IconGlassOutline16,
@@ -65,6 +66,7 @@ import {
   setHaptics,
   setLiteMode,
   setEnterToNewline,
+  setBlurOnSend,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -388,6 +390,7 @@ const MainList = ({
   const haptics = useSettings((st) => st.haptics)
   const liteMode = useSettings((st) => st.liteMode)
   const enterToNewline = useSettings((st) => st.enterToNewline)
+  const blurOnSend = useSettings((st) => st.blurOnSend)
   const fontIdx = Math.max(0, FONT_SCALES.indexOf(fontScale as (typeof FONT_SCALES)[number]))
   const fontSizeLabel =
     ['setFontScale1', 'setFontScale2', 'setFontScale3', 'setFontScale4', 'setFontScale5', 'setFontScale6'][fontIdx] ?? 'setFontScale3'
@@ -424,7 +427,7 @@ const MainList = ({
         </>
       ) : null}
 
-      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle')) || match(t('appearanceTitle')) || match(t('transferTitle'))) && (
+      {(!q || match(t('setGroupUi')) || match(t('setLabelFontSize')) || match(t('setPersonalizeTitle')) || match(t('setTurboTitle')) || match(t('appearanceTitle')) || match(t('transferTitle')) || match(t('setBlurOnSendTitle'))) && (
       <>
       <div className={styles.groupTitle}>{t('setGroupUi')}</div>
       <div className={styles.card} data-glass="card">
@@ -565,6 +568,27 @@ const MainList = ({
               onClick={() => {
                 haptic('click')
                 setEnterToNewline(!useSettings.getState().enterToNewline)
+              }}
+            >
+              <span className={styles.toggleKnob} />
+            </button>
+          </div>
+        ) : null}
+        {match(t('setBlurOnSendTitle')) || !q ? (
+          <div className={styles.rowStatic}>
+            <span className={styles.rowIcon}>
+              <IconKeyboardHideOutline16 />
+            </span>
+            <span className={styles.rowTitle}>{t('setBlurOnSendTitle')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={blurOnSend}
+              aria-label={t('setBlurOnSendTitle')}
+              className={blurOnSend ? `${styles.toggleSwitch} ${styles.on}` : styles.toggleSwitch}
+              onClick={() => {
+                haptic('click')
+                setBlurOnSend(!useSettings.getState().blurOnSend)
               }}
             >
               <span className={styles.toggleKnob} />

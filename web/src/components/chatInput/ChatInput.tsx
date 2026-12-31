@@ -198,7 +198,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     }
     stopReadAloud()
     if (isMobile) {
-      textareaRef.current?.blur()
+      // 发送后收起键盘：设置可关闭（默认开）
+      if (useSettings.getState().blurOnSend) textareaRef.current?.blur()
     } else {
       textareaRef.current?.focus()
     }

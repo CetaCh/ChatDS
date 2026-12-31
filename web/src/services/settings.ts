@@ -62,6 +62,8 @@ type Settings = {
   liteMode: boolean
   /** 回车发送还是换行：true 时回车换行，发送用按钮 */
   enterToNewline: boolean
+  /** 发送后收起键盘（默认开） */
+  blurOnSend: boolean
 }
 
 const KEYS = {
@@ -98,6 +100,7 @@ const KEYS = {
   segmentedReply: 'chat-demo:segmented-reply',
   liteMode: 'chat-demo:lite-mode',
   enterToNewline: 'chat-demo:enter-to-newline',
+  blurOnSend: 'chat-demo:blur-on-send',
 } as const
 
 const read = (key: string) => {
@@ -185,6 +188,7 @@ export const useSettings = create<Settings>(() => ({
   segmentedReply: read(KEYS.segmentedReply) === 'true',
   liteMode: read(KEYS.liteMode) === 'true',
   enterToNewline: read(KEYS.enterToNewline) === 'true',
+  blurOnSend: read(KEYS.blurOnSend) !== 'false',
   thinkingDepth: (() => {
     const v = read(KEYS.thinkingDepth)
     return v === 'low' || v === 'medium' || v === 'high' ? v : ''
@@ -487,4 +491,9 @@ export const setLiteMode = (liteMode: boolean) => {
 export const setEnterToNewline = (enterToNewline: boolean) => {
   write(KEYS.enterToNewline, String(enterToNewline))
   useSettings.setState({ enterToNewline })
+}
+
+export const setBlurOnSend = (blurOnSend: boolean) => {
+  write(KEYS.blurOnSend, String(blurOnSend))
+  useSettings.setState({ blurOnSend })
 }

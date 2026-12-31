@@ -811,3 +811,12 @@ export const IconFileOutline20 = () => (
     <path d="M14 3v5h5" />
   </svg>
 )
+
+/** 键盘收起（发送后收起键盘，16） */
+export const IconKeyboardHideOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1.5" y="3" width="13" height="9" rx="2" stroke="currentColor" strokeWidth="1.4"/>
+    <path d="M4.5 6h1M7 6h1M9.5 6h1M12 6h.5M5 8.5h6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+    <path d="M8 10.6v2.1M6.6 11.5 8 12.9l1.4-1.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+)

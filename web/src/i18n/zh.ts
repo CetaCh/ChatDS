@@ -604,6 +604,7 @@ export const zh = {
   setEnterNewlineTitle: '回车换行',
   setEnterNewlineOn: '开',
   setEnterNewlineOff: '关',
+  setBlurOnSendTitle: '发送后收起键盘',
   channelFetchAuto: '自动获取模型',
   channelFetching: '获取中…',
   channelFetchDone: '已获取 {n} 个模型',

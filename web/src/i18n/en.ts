@@ -615,6 +615,7 @@ export const en = {
   setEnterNewlineTitle: 'Enter inserts newline',
   setEnterNewlineOn: 'On',
   setEnterNewlineOff: 'Off',
+  setBlurOnSendTitle: 'Hide keyboard after send',
   channelFetchAuto: 'Auto-fetch models',
   channelFetching: 'Fetching…',
   channelFetchDone: 'Fetched {n} models',
