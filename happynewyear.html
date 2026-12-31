@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b0f1f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f1f" media="(prefers-color-scheme: dark)">
+<title>ChatDS · 新年快乐</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%2316224A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='10'%3E%3Cellipse cx='128' cy='128' rx='92' ry='36'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(60 128 128)'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(120 128 128)'/%3E%3Ccircle cx='128' cy='128' r='16' fill='%23fff' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background:#0b0f1f;
+  color:#f5f7ff;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+#fireworks{
+  position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;
+}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7;}
+.star{
+  position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;
+  animation:twinkle 2.4s ease-in-out infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+
+.wrap{
+  position:relative;z-index:2;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));
+  text-align:center;
+  transition:opacity .6s ease;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:26px;opacity:.95;
+}
+.logo{width:34px;height:34px;border-radius:9px;background:#16224a;display:grid;place-items:center;box-shadow:0 0 24px rgba(90,120,255,.5);}
+.logo svg{width:22px;height:22px;}
+.brand b{font-size:15px;letter-spacing:.14em;font-weight:600;color:#dfe6ff;}
+.year{
+  font-size:clamp(64px,20vw,132px);font-weight:800;line-height:.95;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff 10%,#9fc2ff 55%,#4d7bff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 60px rgba(77,123,255,.35);
+  animation:pop .9s cubic-bezier(.22,1.2,.36,1) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.hny{
+  margin-top:18px;font-size:clamp(22px,7vw,34px);font-weight:700;letter-spacing:.06em;
+  color:#fff;text-shadow:0 0 22px rgba(255,214,102,.35);
+  animation:pop 1s .12s cubic-bezier(.22,1.2,.36,1) both;
+}
+.sub{
+  margin-top:12px;font-size:13.5px;line-height:1.7;color:#aab4d6;max-width:30ch;
+  animation:pop 1s .24s cubic-bezier(.22,1.2,.36,1) both;
+}
+.count{
+  margin-top:34px;display:flex;justify-content:center;gap:14px;
+  animation:pop 1s .36s cubic-bezier(.22,1.2,.36,1) both;
+}
+.unit{
+  min-width:70px;padding:12px 10px 10px;border-radius:18px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.unit b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;}
+.unit span{display:block;margin-top:4px;font-size:11px;color:#9aa5c8;letter-spacing:.1em;}
+.wish{
+  margin-top:34px;font-size:15px;color:#dbe3ff;min-height:24px;
+  transition:opacity .35s ease;
+}
+.btn{
+  margin-top:30px;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 24px;
+  border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#4d7bff,#2f5bff);color:#fff;
+  font:inherit;font-size:15px;font-weight:600;
+  box-shadow:0 10px 30px rgba(47,91,255,.45);
+  transition:transform .15s cubic-bezier(.22,.9,.25,1),box-shadow .2s ease;
+  animation:pop 1s .5s cubic-bezier(.22,1.2,.36,1) both;
+}
+.btn:active{transform:scale(.95);box-shadow:0 4px 16px rgba(47,91,255,.4);}
+.tip{margin-top:16px;font-size:12px;color:#7f89ad;}
+
+/* 祝福卡 */
+.card{
+  position:fixed;left:50%;top:50%;z-index:5;
+  width:min(360px,calc(100vw - 40px));
+  transform:translate(-50%,-46%) scale(.92);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .3s cubic-bezier(.22,1.1,.36,1);
+  padding:26px 22px 22px;border-radius:26px;
+  background:rgba(22,28,54,.82);
+  border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.08) inset;
+  text-align:center;
+}
+.card.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;}
+.card h2{margin:0 0 10px;font-size:22px;font-weight:700;color:#fff;}
+.card p{margin:0 0 18px;font-size:14px;line-height:1.75;color:#c4cdea;}
+.card button{
+  height:42px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;
+  background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;
+}
+.card button:active{transform:scale(.96);}
+
+/* 飘落的祝福字 */
+.float{
+  position:fixed;z-index:1;pointer-events:none;color:#ffe8a3;
+  font-weight:700;text-shadow:0 0 14px rgba(255,220,120,.5);
+  animation:floatUp linear forwards;
+}
+@keyframes floatUp{
+  from{transform:translateY(0) scale(.8);opacity:0}
+  15%{opacity:1}
+  to{transform:translateY(-120vh) scale(1.15) rotate(8deg);opacity:0}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .year,.hny,.sub,.count,.btn{animation:none;opacity:1;}
+  .star{animation:none;}
+}
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<div class="wrap" id="main">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="12">
+        <ellipse cx="128" cy="128" rx="92" ry="36"/>
+        <ellipse cx="128" cy="128" rx="92" ry="36" transform="rotate(60 128 128)"/>
+        <ellipse cx="128" cy="128" rx="92" ry="36" transform="rotate(120 128 128)"/>
+        <circle cx="128" cy="128" r="18" fill="#fff" stroke="none"/>
+      </svg>
+    </span>
+    <b>ChatDS</b>
+  </div>
+
+  <div class="year" id="year">2027</div>
+  <div class="hny">新年快乐</div>
+  <div class="sub">愿新的一年，每一次对话都有回响，<br>每一个愿望都能在新年里成真。</div>
+
+  <div class="count" id="count" aria-label="新年倒计时">
+    <div class="unit"><b id="d">00</b><span>天</span></div>
+    <div class="unit"><b id="h">00</b><span>时</span></div>
+    <div class="unit"><b id="m">00</b><span>分</span></div>
+    <div class="unit"><b id="s">00</b><span>秒</span></div>
+  </div>
+
+  <div class="wish" id="wish">点下面的按钮，领取你的新年祝福</div>
+  <button class="btn" id="btn" type="button">🎆 抽一张新年签</button>
+  <div class="tip">点击屏幕任意位置，绽放一朵烟花</div>
+</div>
+
+<div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <h2 id="cardTitle">🎊 新年签</h2>
+  <p id="cardText"></p>
+  <button type="button" id="cardClose">收下祝福</button>
+</div>
+
+<script>
+(function () {
+  // ---- 年份：跨年当天自动用新年份 ----
+  var now = new Date();
+  var newYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+  if (now >= newYear) { newYear = new Date(now.getFullYear(), 0, 1, 0, 0, 0); newYear.setFullYear(now.getFullYear() + 1, 0, 1); }
+  var yearNum = (now.getMonth() === 0 && now.getDate() === 1) ? now.getFullYear() : now.getFullYear() + 1;
+  // 如果是 1 月 1 日零点后，直接算 2027 已到
+  var target = (now.getMonth() === 0 && now.getDate() === 1) ? new Date(now.getFullYear(), 0, 1, 0, 0, 0) : new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+  var arrived = now >= target;
+  if (arrived) { yearNum = now.getFullYear(); target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0); }
+  document.getElementById('year').textContent = String(yearNum);
+
+  var dEl = document.getElementById('d'), hEl = document.getElementById('h'),
+      mEl = document.getElementById('m'), sEl = document.getElementById('s');
+  var subEl = document.querySelector('.sub');
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function tick() {
+    var diff = Math.max(0, target - new Date());
+    var secs = Math.floor(diff / 1000);
+    dEl.textContent = pad(Math.floor(secs / 86400));
+    hEl.textContent = pad(Math.floor(secs % 86400 / 3600));
+    mEl.textContent = pad(Math.floor(secs % 3600 / 60));
+    sEl.textContent = pad(secs % 60);
+    if (arrived) {
+      document.querySelector('.hny').textContent = '新年快乐';
+      if (subEl) subEl.innerHTML = '新的一年，愿你的每一次对话都有回响，<br>每一个愿望都能在新年里成真。';
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---- 烟花画布 ----
+  var canvas = document.getElementById('fireworks');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var particles = [];
+  var colors = ['#ffd166','#ff6b9d','#4d7bff','#7ef0c0','#c39bff','#ff9770','#fff'];
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function burst(x, y, count, palette) {
+    var n = count || 46;
+    var pal = palette || colors;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (Math.random() * 3.4 + 0.8) * (Math.random() < 0.3 ? 1.5 : 1);
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, decay: 0.008 + Math.random() * 0.012,
+        color: pal[(Math.random() * pal.length) | 0],
+        r: Math.random() * 2.2 + 1.2,
+        trail: []
+      });
+    }
+  }
+  var lastAuto = 0;
+  function loop(t) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(11,15,31,0.26)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.vy += 0.045;
+      p.vx *= 0.995; p.vy *= 0.995;
+      p.x += p.vx; p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 自动烟花（降低频率，省电）
+    var nowT = Date.now();
+    if (nowT - lastAuto > 900) {
+      lastAuto = nowT;
+      burst(60 + Math.random() * (W - 120), 70 + Math.random() * (H * 0.42), 30 + Math.random() * 26);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // 进入时先放几朵
+  setTimeout(function () {
+    burst(W * 0.3, H * 0.28, 60, ['#ffd166','#ff9770','#fff']);
+    setTimeout(function () { burst(W * 0.72, H * 0.24, 60, ['#4d7bff','#7ef0c0','#fff']); }, 320);
+    setTimeout(function () { burst(W * 0.5, H * 0.38, 70, ['#ff6b9d','#c39bff','#fff']); }, 640);
+  }, 500);
+
+  // 点击任意位置放烟花（点在按钮上时不触发）
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('button, .card')) return;
+    burst(e.clientX, e.clientY, 52);
+  }, { passive: true });
+
+  // ---- 星星 ----
+  var stars = document.getElementById('stars');
+  for (var i = 0; i < 60; i++) {
+    var st = document.createElement('i');
+    st.className = 'star';
+    st.style.left = (Math.random() * 100) + '%';
+    st.style.top = (Math.random() * 100) + '%';
+    st.style.animationDelay = (Math.random() * 2.6) + 's';
+    stars.appendChild(st);
+  }
+
+  // ---- 新年签 ----
+  var wishes = [
+    '愿你新岁所行皆坦途，所遇皆温柔，所求皆有回应。',
+    '新年快乐！愿你的每一个想法，都有 AI 陪你落地。',
+    '新的一年，愿你少一点熬夜，多一点灵感。',
+    '愿 2027 的你，比 2026 的你更从容、更快乐。',
+    '新岁伊始，诸事顺遂；愿你与喜欢的一切，久别重逢。',
+    '愿你手里有光，眼里有星，心里有想要的世界。',
+    '新的一年，愿你的提问总能被温柔作答，愿你的答案都能照亮他人。',
+    '新年签：马上有喜，万事胜意，日日是好日。',
+    '愿你在新的一年里，把烦恼交给昨天，把热爱留给今天。',
+    '岁岁常欢愉，年年皆胜意；所求皆所愿，所行化坦途。',
+    '新年快乐！愿 ChatDS 陪你记录更多好句子与好时光。',
+    '愿你今夜有烟花，来年有惊喜，岁岁有今朝。'
+  ];
+  var card = document.getElementById('card');
+  var cardText = document.getElementById('cardText');
+  var wishEl = document.getElementById('wish');
+  var btn = document.getElementById('btn');
+  try {
+    var last = Number(localStorage.getItem('hny-last-wish') || -1);
+    btn.addEventListener('click', function () {
+      var idx;
+      do { idx = (Math.random() * wishes.length) | 0; } while (idx === last && wishes.length > 1);
+      last = idx;
+      try { localStorage.setItem('hny-last-wish', String(idx)); } catch (e) {}
+      cardText.textContent = wishes[idx];
+      card.classList.add('show');
+    });
+    document.getElementById('cardClose').addEventListener('click', function () {
+      card.classList.remove('show');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') card.classList.remove('show');
+    });
+  } catch (e) {
+    cardText.textContent = wishes[0];
+    card.classList.add('show');
+  }
+
+  // 飘起的祝福字
+  var floats = ['新年快乐','万事胜意','岁岁平安','心想事成','平安喜乐','前程似锦','好梦成真','顺遂无忧'];
+  setInterval(function () {
+    if (document.hidden) return;
+    var f = document.createElement('span');
+    f.className = 'float';
+    f.textContent = floats[(Math.random() * floats.length) | 0];
+    f.style.left = (6 + Math.random() * 82) + '%';
+    f.style.bottom = '-30px';
+    f.style.fontSize = (14 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (9 + Math.random() * 6) + 's';
+    document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 16000);
+  }, 2600);
+})();
+</script>
+</body>
+</html>
