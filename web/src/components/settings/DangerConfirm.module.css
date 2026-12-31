@@ -62,3 +62,12 @@
 .actions > *{
   flex: 1;
 }
+
+/* 统一 Modal 后：危险确认按钮保持红色，覆盖 Modal footer 默认的蓝色 */
+.dangerBtn{
+  background: #ff3b30 !important;
+  color: #fff !important;
+}
+.dangerBtn:disabled{
+  opacity: 0.5;
+}

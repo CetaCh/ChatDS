@@ -5,6 +5,7 @@ import { decodeTransfer, type TransferKind } from '../../services/transfer/code.
 import { applyAppearance } from '../../services/appearance/appearance.js'
 import { showToast } from '../base/toastState.js'
 import { Button } from '../base/Button.js'
+import { Modal } from '../base/Modal.js'
 import styles from './TransferPage.module.css'
 
 type Tab = 'import' | 'export' | 'examples'
@@ -28,6 +29,15 @@ export const TransferPage = () => {
   const [exportKind, setExportKind] = useState<TransferKind>('appearance')
   const [withApiKey, setWithApiKey] = useState(false)
   const [exported, setExported] = useState('')
+  /** 应用内确认框（替代 window.confirm，WebView 原生框样式不统一） */
+  const [confirmState, setConfirmState] = useState<{
+    title: string
+    desc: string
+    onOk: () => void
+    okText?: string
+  } | null>(null)
+  const ask = (title: string, desc: string, onOk: () => void, okText?: string) =>
+    setConfirmState({ title, desc, onOk, okText })
 
   const importText = (text: string) => {
     const pack = decodeTransfer(text.trim())
@@ -35,27 +45,26 @@ export const TransferPage = () => {
       setPasteResult('导入码无法解析，请检查是否完整复制。')
       return
     }
-    const ok = window.confirm(KIND_LABEL[pack.kind] + '\n\n' + KIND_DESC[pack.kind] + '\n\n确定导入吗？')
-    if (!ok) return
-    const result = importPack(text.trim())
-    if (!result) {
-      setPasteResult('导入失败。')
-      return
-    }
-    if (pack.kind === 'appearance') {
-      // 美化导入后立即应用，无需刷新
-      try {
-        const raw = localStorage.getItem('chat-demo:appearance')
-        if (raw) applyAppearance(JSON.parse(raw) as Record<string, string | number | boolean>)
-      } catch {
-        /* ignore */
+    ask('导入确认', KIND_LABEL[pack.kind] + '\n' + KIND_DESC[pack.kind], () => {
+      const result = importPack(text.trim())
+      if (!result) {
+        setPasteResult('导入失败。')
+        return
       }
-    }
-    setPasteResult(`${KIND_LABEL[pack.kind]}导入成功：写入 ${result.keys.length} 项。${result.note}`)
-    if (pack.kind === 'full') {
-      const reload = window.confirm('换机导入完成，需要刷新页面让全部设置生效。现在刷新吗？')
-      if (reload) window.location.reload()
-    }
+      if (pack.kind === 'appearance') {
+        // 美化导入后立即应用，无需刷新
+        try {
+          const raw = localStorage.getItem('chat-demo:appearance')
+          if (raw) applyAppearance(JSON.parse(raw) as Record<string, string | number | boolean>)
+        } catch {
+          /* ignore */
+        }
+      }
+      setPasteResult(`${KIND_LABEL[pack.kind]}导入成功：写入 ${result.keys.length} 项。${result.note}`)
+      if (pack.kind === 'full') {
+        ask('需要刷新', '换机导入完成，需要刷新页面让全部设置生效。现在刷新吗？', () => window.location.reload(), '刷新')
+      }
+    }, '导入')
   }
 
   const makeExport = () => {
@@ -78,19 +87,20 @@ export const TransferPage = () => {
   }
 
   const useExample = (code: string, name: string) => {
-    if (!window.confirm(`套用示例主题「${name}」？会覆盖当前美化设置。`)) return
-    const result = importPack(code)
-    if (!result) {
-      showToast('示例导入码解析失败')
-      return
-    }
-    try {
-      const raw = localStorage.getItem('chat-demo:appearance')
-      if (raw) applyAppearance(JSON.parse(raw) as Record<string, string | number | boolean>)
-    } catch {
-      /* ignore */
-    }
-    showToast(`已套用：${name}`)
+    ask(`套用示例主题「${name}」`, '会覆盖当前美化设置。', () => {
+      const result = importPack(code)
+      if (!result) {
+        showToast('示例导入码解析失败')
+        return
+      }
+      try {
+        const raw = localStorage.getItem('chat-demo:appearance')
+        if (raw) applyAppearance(JSON.parse(raw) as Record<string, string | number | boolean>)
+      } catch {
+        /* ignore */
+      }
+      showToast(`已套用：${name}`)
+    }, '套用')
   }
 
   return (
@@ -199,6 +209,37 @@ export const TransferPage = () => {
             ))}
           </div>
         </>
+      ) : null}
+
+      {confirmState ? (
+        <Modal
+          title={confirmState.title}
+          onClose={() => setConfirmState(null)}
+          footer={
+            <>
+              <Button variant="outlined" size="m" onClick={() => setConfirmState(null)}>
+                取消
+              </Button>
+              <Button
+                variant="primary"
+                size="m"
+                onClick={() => {
+                  const fn = confirmState.onOk
+                  setConfirmState(null)
+                  fn()
+                }}
+              >
+                {confirmState.okText ?? '确定'}
+              </Button>
+            </>
+          }
+        >
+          <div className={styles.confirmText}>
+            {confirmState.desc.split('\n').map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+          </div>
+        </Modal>
       ) : null}
     </div>
   )

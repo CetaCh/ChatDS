@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { pushBack } from '../../app/backStack.js'
 import { Button } from '../base/Button.js'
+import { Modal } from '../base/Modal.js'
 import {
   closeTurboBanner,
   closeTurboDialog,
@@ -29,12 +29,6 @@ export const TurboOverlay = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [choicesKey])
 
-  // 弹窗打开时接入返回键栈
-  useEffect(() => {
-    if (!dialog) return
-    return pushBack(() => closeTurboDialog())
-  }, [dialog])
-
   // 横幅 6 秒后自动消失
   useEffect(() => {
     if (!banner) return
@@ -45,25 +39,26 @@ export const TurboOverlay = () => {
   return createPortal(
     <>
       {dialog ? (
-        <div className={styles.overlay} onClick={() => closeTurboDialog()}>
-          <div className={styles.dialog} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className={styles.dialogTitle}>{dialog.title}</div>
-            {dialog.body ? <div className={styles.dialogBody}>{dialog.body}</div> : null}
-            {dialog.html ? (
-              <iframe
-                className={styles.htmlFrame}
-                title="turbo-html-dialog"
-                sandbox="allow-scripts allow-forms allow-modals"
-                srcDoc={`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;font:14px -apple-system,system-ui,sans-serif;color:inherit}</style></head><body>${dialog.html}</body></html>`}
-              />
-            ) : null}
-            <div className={styles.dialogActions}>
-              <Button variant="primary" size="m" onClick={() => closeTurboDialog()}>
-                知道了
-              </Button>
-            </div>
-          </div>
-        </div>
+        <Modal
+          title={dialog.title}
+          onClose={() => closeTurboDialog()}
+          closable={false}
+          footer={
+            <Button variant="primary" size="m" onClick={() => closeTurboDialog()}>
+              知道了
+            </Button>
+          }
+        >
+          {dialog.body ? <div className={styles.dialogBody}>{dialog.body}</div> : null}
+          {dialog.html ? (
+            <iframe
+              className={styles.htmlFrame}
+              title="turbo-html-dialog"
+              sandbox="allow-scripts allow-forms allow-modals"
+              srcDoc={`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;font:14px -apple-system,system-ui,sans-serif;color:inherit}</style></head><body>${dialog.html}</body></html>`}
+            />
+          ) : null}
+        </Modal>
       ) : null}
       {banner ? (
         <div className={styles.banner} role="status" onClick={() => closeTurboBanner()}>
@@ -71,37 +66,19 @@ export const TurboOverlay = () => {
         </div>
       ) : null}
       {request ? (
-        <div className={styles.overlay} onClick={() => void resolveTurboPermission(request.id, false)}>
-          <div className={styles.dialog} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className={styles.dialogTitle}>允许 Turbo 执行系统操作？</div>
-            <div className={styles.dialogBody}>{request.detail}</div>
-            {request.choices && request.choices.length > 0 ? (
-              <div className={styles.choices}>
-                <div className={styles.choicesHint}>选择允许共享的会话：</div>
-                {request.choices.map((c) => (
-                  <label key={c.id} className={styles.choice}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(c.id)}
-                      onChange={(e) =>
-                        setSelected((prev) =>
-                          e.target.checked ? [...prev, c.id] : prev.filter((x) => x !== c.id)
-                        )
-                      }
-                    />
-                    <span className={styles.choiceLabel}>{c.label}</span>
-                  </label>
-                ))}
-              </div>
-            ) : null}
-            <div className={styles.dialogActions}>
-              <button
-                type="button"
-                className={styles.cancelBtn}
+        <Modal
+          title="允许 Turbo 执行系统操作？"
+          onClose={() => void resolveTurboPermission(request.id, false)}
+          closable={false}
+          footer={
+            <>
+              <Button
+                variant="outlined"
+                size="m"
                 onClick={() => void resolveTurboPermission(request.id, false)}
               >
                 拒绝
-              </button>
+              </Button>
               <Button
                 variant="primary"
                 size="m"
@@ -109,22 +86,44 @@ export const TurboOverlay = () => {
               >
                 允许
               </Button>
+            </>
+          }
+        >
+          <div className={styles.dialogBody}>{request.detail}</div>
+          {request.choices && request.choices.length > 0 ? (
+            <div className={styles.choices}>
+              <div className={styles.choicesHint}>选择允许共享的会话：</div>
+              {request.choices.map((c) => (
+                <label key={c.id} className={styles.choice}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(c.id)}
+                    onChange={(e) =>
+                      setSelected((prev) =>
+                        e.target.checked ? [...prev, c.id] : prev.filter((x) => x !== c.id)
+                      )
+                    }
+                  />
+                  <span className={styles.choiceLabel}>{c.label}</span>
+                </label>
+              ))}
             </div>
-          </div>
-        </div>
+          ) : null}
+        </Modal>
       ) : null}
       {result ? (
-        <div className={styles.overlay} onClick={() => setTurboSystemResult(null)}>
-          <div className={styles.dialog} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className={styles.dialogTitle}>Turbo 读取结果</div>
-            <div className={styles.dialogBody}>{result}</div>
-            <div className={styles.dialogActions}>
-              <Button variant="primary" size="m" onClick={() => setTurboSystemResult(null)}>
-                关闭
-              </Button>
-            </div>
-          </div>
-        </div>
+        <Modal
+          title="Turbo 读取结果"
+          onClose={() => setTurboSystemResult(null)}
+          closable={false}
+          footer={
+            <Button variant="primary" size="m" onClick={() => setTurboSystemResult(null)}>
+              关闭
+            </Button>
+          }
+        >
+          <div className={styles.dialogBody}>{result}</div>
+        </Modal>
       ) : null}
       {particleTick > 0 ? (
         <div key={particleTick} className={styles.particles} aria-hidden="true">

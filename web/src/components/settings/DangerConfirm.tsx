@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
+import { Modal } from '../base/Modal.js'
 import styles from './DangerConfirm.module.css'
 
 /**
@@ -49,20 +49,13 @@ export const DangerConfirm = ({
     }
   }
 
-  return createPortal(
-    <div className={styles.overlay}>
-      <div className={styles.box}>
-        <div className={styles.title}>{title}</div>
-        <div className={styles.stepTag}>
-          {step + 1} / {steps.length}
-        </div>
-        <div className={styles.danger}>{steps[step]}</div>
-        {last ? (
-          <div className={styles.countdown}>
-            {wait > 0 ? `${wait}s` : t('dangerDone')}
-          </div>
-        ) : null}
-        <div className={styles.actions}>
+  return (
+    <Modal
+      title={title}
+      onClose={onCancel}
+      closable={false}
+      footer={
+        <>
           <Button variant="outlined" size="m" onClick={onCancel} disabled={busy}>
             {t('cancel')}
           </Button>
@@ -71,12 +64,18 @@ export const DangerConfirm = ({
             size="m"
             onClick={() => void next()}
             disabled={last && (wait > 0 || busy)}
+            className={styles.dangerBtn}
           >
             {last ? t('dangerConfirmDelete') : t('dangerNext')}
           </Button>
-        </div>
-      </div>
-    </div>,
-    document.body
+        </>
+      }
+    >
+      <div className={styles.stepTag}>{step + 1} / {steps.length}</div>
+      <div className={styles.danger}>{steps[step]}</div>
+      {last ? (
+        <div className={styles.countdown}>{wait > 0 ? `${wait}s` : t('dangerDone')}</div>
+      ) : null}
+    </Modal>
   )
 }

@@ -162,4 +162,14 @@
 }
 .exampleCopy:active{
   transform: scale(.96);
+}.confirmText{
+  font-size: calc(14px * var(--app-font-scale, 1));
+  line-height: 1.6;
+  color: var(--dsw-alias-label-primary);
+}
+.confirmText p{
+  margin: 0 0 6px;
+}
+.confirmText p:last-child{
+  margin-bottom: 0;
 }
