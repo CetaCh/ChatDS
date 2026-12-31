@@ -18,5 +18,8 @@ export const setupInsets = () => {
     root.setProperty('--safe-right', right + 'px')
     root.setProperty('--ime-bottom', ime + 'px')
     root.setProperty('--keyboard-open', ime > 0 ? '1' : '0')
+    // 供 JS 判断键盘是否打开（如消息列表暂停自动回到底部）
+    if (ime > 0) document.documentElement.setAttribute('data-keyboard-open', '1')
+    else document.documentElement.removeAttribute('data-keyboard-open')
   }
 }

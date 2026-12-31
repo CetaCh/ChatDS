@@ -46,6 +46,16 @@ export const MessageList = ({
 }) => {
   const virtuosoRef = useRef<VirtuosoHandle>(null)
   const stickyRef = useRef(true)
+  // 键盘打开时（视口变矮）禁止自动跟随到底，避免用户往上翻又被弹回底部
+  const [keyboardOpen, setKeyboardOpen] = useState(
+    () => document.documentElement.hasAttribute('data-keyboard-open')
+  )
+  useEffect(() => {
+    const root = document.documentElement
+    const obs = new MutationObserver(() => setKeyboardOpen(root.hasAttribute('data-keyboard-open')))
+    obs.observe(root, { attributes: true, attributeFilter: ['data-keyboard-open'] })
+    return () => obs.disconnect()
+  }, [])
   const restoreScrollRef = useRef<{ messageId: string; top: number } | null>(null)
   const messages = getVisibleMessages(session)
   const [previousVersions, setPreviousVersions] = useState(() =>
@@ -62,7 +72,8 @@ export const MessageList = ({
   const lastIndex = messages.length - 1
 
   const scrollToBottom = useCallback(() => {
-    if (stickyRef.current) {
+    // 键盘打开时视口变矮，自动回底部会打断用户翻看历史，故不跟随
+    if (stickyRef.current && !document.documentElement.hasAttribute('data-keyboard-open')) {
       virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
     }
   }, [])
@@ -166,7 +177,7 @@ export const MessageList = ({
           data={messages}
           computeItemKey={(_index, message) => message.id}
           increaseViewportBy={{ top: VIRTUAL_BUFFER, bottom: VIRTUAL_BUFFER }}
-          followOutput={(isAtBottom) => (isAtBottom ? 'auto' : false)}
+          followOutput={(isAtBottom) => (isAtBottom && !keyboardOpen ? 'auto' : false)}
           atBottomStateChange={(atBottom) => {
             // 用户向上翻看历史时停止跟随；回到底部时恢复。
             if (atBottom) {
