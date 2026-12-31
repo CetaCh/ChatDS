@@ -1,10 +1,7 @@
 import { useEffect } from 'react'
 import {
-  closeMobileSider,
-  openMobileSider,
   setSiderDrag,
   useMobileSider,
-  useSiderDrag,
 } from '../components/sider/mobileSiderState.js'
 
 /** 抽屉宽度：取实际渲染的抽屉元素宽度（排除遮罩） */
@@ -113,20 +110,31 @@ export const useSwipeSider = (enabled: boolean) => {
       const dt = Math.max(1, performance.now() - startT)
       const velocity = Math.abs(p - startProgress) / dt // 每毫秒进度变化
       const switching = (fromOpen ? p < 1 - COMMIT : p > COMMIT) || velocity > FLICK
-
-      if (fromOpen) {
-        if (switching) {
-          closeMobileSider() // 收起 + 归位到 0，由 transition 完成
+      // 松手后归位：先只关掉 dragging（保留当前 progress），下一帧再改 progress，
+      // 这样 transition 才从本次渲染的进度开始播，否则 transition 与 transform 同帧变化不触发动画。
+      const settle = () => {
+        if (fromOpen) {
+          if (switching) {
+            // 收起：把进度推到 0，再关闭（保留当前 progress 起步，过渡更顺）
+            setSiderDrag({ dragging: false, progress: 0 })
+            useMobileSider.setState({ open: false })
+          } else {
+            setSiderDrag({ dragging: false, progress: 1 }) // 回弹到展开
+          }
         } else {
-          setSiderDrag({ dragging: false, progress: 1 }) // 回弹到展开
-        }
-      } else {
-        if (switching) {
-          openMobileSider() // 展开到 1，由 transition 完成
-        } else {
-          setSiderDrag({ dragging: false, progress: 0 }) // 回弹到收起
+          if (switching) {
+            // 展开：先打开（保留当前 progress），下一帧推到 1
+            useMobileSider.setState({ open: true })
+            setSiderDrag({ dragging: false, progress: 1 })
+          } else {
+            setSiderDrag({ dragging: false, progress: 0 }) // 回弹到收起
+          }
         }
       }
+      // 关键：先只关掉 dragging（progress 保持松手瞬间的值），下一帧再改 progress，
+      // 这样 transition 才能从松手时的位置平滑到目标值，否则同帧改 transition+transform 不触发动画。
+      setSiderDrag({ dragging: false })
+      requestAnimationFrame(settle)
     }
 
     document.addEventListener('touchstart', onStart, { passive: false })
