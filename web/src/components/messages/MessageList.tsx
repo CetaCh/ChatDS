@@ -48,6 +48,7 @@ export const MessageList = ({
 }) => {
   const t = useTranslate()
   const virtuosoRef = useRef<VirtuosoHandle>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef(true)
   // 是否在底部：不在底部时显示「回到底部」按钮
   const [atBottom, setAtBottom] = useState(true)
@@ -69,6 +70,58 @@ export const MessageList = ({
   const scrollToBottom = useCallback(() => {
     if (stickyRef.current) {
       virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
+    }
+  }, [])
+
+  // 打开输入框（键盘弹出）的瞬间：只有用户本来就在底部时才滚到底部，
+  // 用户正在往上翻历史时不打扰。
+  const wasKeyboardOpen = useRef(false)
+  const focusAtBottom = useRef<boolean | null>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const container = containerRef.current
+    const readKeyboard = () =>
+      parseFloat(getComputedStyle(root).getPropertyValue('--ime-bottom')) > 0 ||
+      root.style.getPropertyValue('--keyboard-open') === '1'
+    const readNearBottom = () => {
+      const scroller = container?.querySelector<HTMLElement>(
+        '[data-virtuoso-scroller], [data-testid="virtuoso-scroller"]'
+      )
+      if (!scroller) return stickyRef.current
+      return scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 80
+    }
+    // 聚焦输入框那一刻（键盘弹出前）记录用户是否在底部，避免键盘把视口压矮后误判
+    const onFocusIn = (event: Event) => {
+      const target = event.target as HTMLElement | null
+      if (!target || !target.matches('textarea, input:not([type="file"])')) return
+      focusAtBottom.current = readNearBottom()
+    }
+    container?.addEventListener('focusin', onFocusIn)
+    wasKeyboardOpen.current = readKeyboard()
+    const observer = new MutationObserver(() => {
+      const open = readKeyboard()
+      if (open && !wasKeyboardOpen.current) {
+        const wasAtBottom = focusAtBottom.current ?? readNearBottom()
+        // 只有真正在底部（或接近底部）才贴底；往上翻历史时不拉回
+        if (wasAtBottom) {
+          // 键盘弹出后布局会分几次稳定：滚到底并补一次，确保真的贴到底
+          const stick = () => virtuosoRef.current?.scrollToIndex({ index: 'LAST', align: 'end' })
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stick()
+              requestAnimationFrame(() => stick())
+              setTimeout(stick, 250)
+            })
+          })
+        }
+        focusAtBottom.current = null
+      }
+      wasKeyboardOpen.current = open
+    })
+    observer.observe(root, { attributes: true, attributeFilter: ['style'] })
+    return () => {
+      observer.disconnect()
+      container?.removeEventListener('focusin', onFocusIn)
     }
   }, [])
 
@@ -164,7 +217,7 @@ export const MessageList = ({
 
   return (
     <ScrollToBottomContext.Provider value={scrollToBottom}>
-      <div className={styles.container}>
+      <div className={styles.container} ref={containerRef}>
         <Virtuoso
           ref={virtuosoRef}
           className={styles.list}
