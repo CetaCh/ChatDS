@@ -156,3 +156,27 @@
   font-weight: 600;
   color: var(--dsw-alias-label-secondary);
 }
+
+.msgEditor{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msgEditorTextarea{
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 1.5;
+  resize: vertical;
+}
+.msgEditorActions{
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

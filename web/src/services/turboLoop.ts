@@ -119,14 +119,15 @@ const readAllSessionsJson = async (
   const selected = await confirm(choices, `约 ${sessions.length} 个会话 / ${capped} 条消息`)
   const allowed = new Set(selected)
   const chosen = sessions.filter((s) => allowed.has(s.id))
+  // 按 DeepSeek API 文档的换算比例：1 中文字符 ≈ 0.6 token，1 英文字符 ≈ 0.3 token
   const estimateTokens = (t: string) => {
     let cjk = 0
     let other = 0
     for (const ch of t) {
-      if (/[\u4e00-\u9fff]/.test(ch)) cjk += 1
+      if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) cjk += 1
       else other += 1
     }
-    return Math.ceil(cjk * 1.5 + other / 4)
+    return Math.ceil(cjk * 0.6 + other * 0.3)
   }
   const contextLimit = 1000000
   const tokenCap = Math.floor(contextLimit * 0.25) // 最多占上下文窗口的 1/4

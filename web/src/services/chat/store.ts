@@ -793,6 +793,41 @@ export const editMessage = (sessionId: string, messageId: string, content: strin
   return true
 }
 
+/** 改写对方（助手）回复的文本内容：只改文本块，保留思考块/工具块；不重新请求。 */
+export const editAssistantMessage = (sessionId: string, messageId: string, content: string): boolean => {
+  if (get().importingHistory || deletingSessions.has(sessionId)) {
+    return false
+  }
+  const session = getSession(sessionId)
+  if (!session || getStreamController(sessionId)) {
+    return false
+  }
+  const text = content.trim()
+  let changed = false
+  updateSession(sessionId, (s) => ({
+    ...s,
+    messages: s.messages.map((m) => {
+      if (m.id !== messageId || m.role !== 'assistant') return m
+      changed = true
+      // 替换第一个文本块的内容（没有文本块就追加一个）
+      let replaced = false
+      const blocks = m.blocks.map((b) => {
+        if (!replaced && b.type === 'text') {
+          replaced = true
+          return { ...b, text }
+        }
+        return b
+      })
+      if (!replaced) blocks.push({ type: 'text', text })
+      return { ...m, blocks }
+    }),
+    updatedAt: Date.now(),
+  }))
+  if (!changed) return false
+  persist(sessionId)
+  return true
+}
+
 export const selectMessageVersion = (sessionId: string, messageId: string) => {
   if (get().importingHistory || deletingSessions.has(sessionId)) {
     return

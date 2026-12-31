@@ -176,7 +176,7 @@ html[data-dsf-on="1"] [class*="textarea"], html[data-dsf-on="1"] [class*="search
   border-radius: var(--dsf-input-radius, inherit);
   font-size: var(--dsf-input-font-size, inherit);
 }
-[class*="textarea"]:focus, [class*="input"]:focus {
+html[data-dsf-on="1"] [class*="textarea"]:focus, html[data-dsf-on="1"] [class*="input"]:focus {
   border-color: var(--dsf-input-focus-color, inherit);
   outline-color: var(--dsf-input-focus-color, inherit);
 }
@@ -225,9 +225,9 @@ html[data-dsf-modal-anim-none="1"] [class*="modal"] { animation: none; }
 /* ================= 其他 ================= */
 html[data-dsf-on="1"] [class*="avatar"], html[data-dsf-on="1"] [class*="Avatar"] { border-radius: var(--dsf-avatar-radius, 50%); }
 html[data-dsf-on="1"] [class*="sider"] { width: var(--dsf-sider-width, 260px); }
-svg { color: var(--dsf-icon-color, currentColor); }
-[class*="muted"] svg, [class*="icon"] svg[data-muted] { color: var(--dsf-muted-icon-color, inherit); }
-[class*="toast"] { background: var(--dsf-toast-bg, inherit); color: var(--dsf-toast-text, inherit); }
+html[data-dsf-on="1"] svg { color: var(--dsf-icon-color, currentColor); }
+html[data-dsf-on="1"] [class*="muted"] svg, html[data-dsf-on="1"] [class*="icon"] svg[data-muted] { color: var(--dsf-muted-icon-color, inherit); }
+html[data-dsf-on="1"] [class*="toast"] { background: var(--dsf-toast-bg, var(--dsw-alias-toast-bg)); color: var(--dsf-toast-text, var(--dsw-static-neutral-100)); }
 
 html[data-dsf-button-radius="1"] button,
 html[data-dsf-button-radius="1"] [role="button"] { border-radius: var(--dsf-button-radius); }
@@ -259,7 +259,7 @@ html[data-dsf-on="1"] svg[width] { padding: var(--dsf-icon-padding, 0); }
 html[data-dsf-typing="0"] [class*="waiting"] { display: none; }
 
 /* 加载动画速度 */
-[class*="spin"], [class*="loading"] { animation-duration: var(--dsf-spin-duration, 1s); }
+html[data-dsf-on="1"] [class*="spin"], html[data-dsf-on="1"] [class*="loading"] { animation-duration: var(--dsf-spin-duration, 1s); }
 
 /* 标题滚动动效 */
 html[data-dsf-marquee="1"] [class*="title"] {

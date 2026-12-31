@@ -8,7 +8,7 @@ import { useSettings } from '../../services/settings.js'
 import type { Session } from '../../services/chat/types.js'
 import styles from './ContextRing.module.css'
 
-/** 从会话消息估算已用 token（中文字符按 1.5 个 token 粗估，英文按 4 字符 1 token） */
+/** 从会话消息估算已用 token：按 DeepSeek API 文档的换算比例（1 中文字符 ≈ 0.6 token，1 英文字符 ≈ 0.3 token） */
 export const estimateTokens = (text: string): number => {
   if (!text) return 0
   let cjk = 0
@@ -17,7 +17,7 @@ export const estimateTokens = (text: string): number => {
     if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) cjk += 1
     else other += 1
   }
-  return Math.ceil(cjk * 1.5 + other / 4)
+  return Math.ceil(cjk * 0.6 + other * 0.3)
 }
 
 const formatTokens = (n: number): string => {

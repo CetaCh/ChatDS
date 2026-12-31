@@ -1,10 +1,10 @@
 import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
 import { memo, useState } from 'react'
-import { IconRefreshOutline16, IconWarningOutline16, IconShareOutline16, IconBookmarkOutline16, IconBookmarkFill16 } from '../base/icons.js'
+import { IconRefreshOutline16, IconWarningOutline16, IconShareOutline16, IconBookmarkOutline16, IconBookmarkFill16, IconEditOutline16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
-import { continueReply, regenerateReply, useChatStore } from '../../services/chat/store.js'
+import { continueReply, editAssistantMessage, regenerateReply, useChatStore } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { AssistantMessage as AssistantMessageType } from '../../services/chat/types.js'
 import { openSettings } from '../settings/settingsDialogState.js'
@@ -90,8 +90,17 @@ export const AssistantMessage = memo(function AssistantMessage({
   const turboParsed = answer && turboOn ? parseTurboResponse(answer.markdown, turboDisabled) : null
   const turboText = turboParsed?.cleanText ?? answer?.markdown ?? ''
   const summaryEntry = `${message.id}-summary`
-  const speaker = speakerOf(sessionId, message)
+  // 订阅角色列表：角色卡改名/换头像后，已存在的对话立即跟着更新
+  const charList = useCharacters((st) => st.list)
+  const speakMeta = getSessionRole(sessionId)
+  const speakChar = speakMeta
+    ? charList.find((c) => c.id === (message.speakerId ?? (speakMeta.kind === 'char' ? speakMeta.characterId : '')))
+    : undefined
+  const speaker = speakChar ? { name: speakChar.name, avatar: speakChar.avatar } : speakerOf(sessionId, message)
   const [shareOpen, setShareOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const canEdit = !streaming && !busy && !refused && !!answer?.text
   // 只有群组对话才显示名字，单角色对话只显示头像
   const isGroupChat = getSessionRole(sessionId)?.kind === 'group'
   return (
@@ -150,13 +159,40 @@ export const AssistantMessage = memo(function AssistantMessage({
                   streaming && 'ds-streaming-text'
                 )}
               >
-                <Markdown
-                  content={turboOn ? turboText : answer.markdown}
-                  loading={streaming}
-                  cacheKey={message.id}
-                  disableLink={false}
-                  sources={view.sources}
-                />
+                {editing ? (
+                  <div className={styles.msgEditor}>
+                    <textarea
+                      className={styles.msgEditorTextarea}
+                      value={draft}
+                      rows={Math.min(12, Math.max(3, draft.split('\n').length))}
+                      autoFocus
+                      onChange={(e) => setDraft(e.target.value)}
+                      aria-label={t('editMessage')}
+                    />
+                    <div className={styles.msgEditorActions}>
+                      <Button variant="outlined" size="s" onClick={() => setEditing(false)}>
+                        {t('cancel')}
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="s"
+                        onClick={() => {
+                          if (editAssistantMessage(sessionId, message.id, draft)) setEditing(false)
+                        }}
+                      >
+                        {t('save')}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Markdown
+                    content={turboOn ? turboText : answer.markdown}
+                    loading={streaming}
+                    cacheKey={message.id}
+                    disableLink={false}
+                    sources={view.sources}
+                  />
+                )}
               </div>
             ) : null}
           </>
@@ -243,6 +279,17 @@ export const AssistantMessage = memo(function AssistantMessage({
             />
             {responseText && !refused ? (
               <TtsGate messageId={message.id} text={responseText} />
+            ) : null}
+            {canEdit ? (
+              <IconButton
+                icon={<IconEditOutline16 />}
+                tooltip={t('editMessage')}
+                tooltipPlacement="bottom"
+                onClick={() => {
+                  setDraft(answer?.text ?? '')
+                  setEditing(true)
+                }}
+              />
             ) : null}
             <IconButton
               icon={<IconRefreshOutline16 />}
