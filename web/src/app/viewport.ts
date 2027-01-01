@@ -67,9 +67,14 @@ export const useMobileViewport = (enabled: boolean) => {
     const viewport = window.visualViewport
     const inputSelector = 'textarea, input:not([type="file"])'
     let animationFrame = 0
+    // 无键盘时的窗口高度基线：键盘弹出（overlay）或 adjustResize 时都能正确算出可用高度
+    let baseHeight = window.innerHeight || document.documentElement.clientHeight
     const reset = () => {
       frame.style.removeProperty('--app-viewport-height')
       frame.style.removeProperty('--app-viewport-top')
+      // 键盘关闭时更新基线（此时窗口回到了无键盘高度）
+      const h = window.innerHeight || document.documentElement.clientHeight
+      if (h > 0) baseHeight = Math.max(baseHeight, h)
     }
     const update = () => {
       // 双指缩放由浏览器处理，保持当前布局尺寸。
@@ -77,7 +82,9 @@ export const useMobileViewport = (enabled: boolean) => {
         return
       }
       // 失焦后直接恢复 CSS 的全高布局，不等 Safari 收键盘后的 resize。
-      if (!document.activeElement?.matches(inputSelector)) {
+      // 但键盘仍开着（--ime-bottom > 0）时即使焦点瞬时丢失也不恢复，避免输入框被键盘盖住。
+      const imeNow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ime-bottom')) || 0
+      if (!document.activeElement?.matches(inputSelector) && imeNow <= 0) {
         reset()
         return
       }
@@ -86,8 +93,10 @@ export const useMobileViewport = (enabled: boolean) => {
       const ime = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ime-bottom')) || 0
       const innerH = window.innerHeight || document.documentElement.clientHeight
       const vvH = viewport?.height ?? innerH
-      const baseH = Math.min(vvH, innerH)
-      const height = ime > 0 && vvH >= innerH ? Math.max(0, baseH - ime) : baseH
+      // 窗口已被 adjustResize 缩小（innerH < 基线）时，可用高度就是 innerH，不能再减一次 ime；
+      // 否则（overlay 键盘，窗口高度不变）用 基线 - ime 把输入框顶到键盘上方。
+      const shrunk = innerH < baseHeight - 1
+      const height = shrunk ? Math.min(innerH, vvH) : Math.max(0, Math.min(baseHeight, vvH) - ime)
       frame.style.setProperty('--app-viewport-height', `${height}px`)
       // 只调整高度；offsetTop 在 WebView 里不稳定，可能把整个页面顶到屏幕外
       frame.style.setProperty('--app-viewport-top', '0px')
@@ -114,8 +123,13 @@ export const useMobileViewport = (enabled: boolean) => {
     document.addEventListener('focusin', onFocusIn)
     // 等点击和焦点切换完成，避免按钮移动、或切换输入框时短暂恢复全高。
     document.addEventListener('focusout', scheduleFrame)
+    // 原生壳通过 __dsfcInsets 写入 --ime-bottom：键盘高度变化时没有任何 DOM 事件，
+    // 所以监听 html 的 style 属性，确保输入框能随键盘高度顶上来（overlay 模式下窗口不 resize）。
+    const imeObserver = new MutationObserver(() => schedule())
+    imeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
     return () => {
       cancelAnimationFrame(animationFrame)
+      imeObserver.disconnect()
       viewport?.removeEventListener('resize', schedule)
       viewport?.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)

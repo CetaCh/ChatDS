@@ -1,20 +1,16 @@
-version:Release 1.0.3.03
-version:code:189
+version:Release 1.0.3.04
+version:code:190
 log_md:true
-dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.03/ChatDS-Release-1.0.3.03.apk
-update_log:"# ChatDS Release 1.0.3.03 更新说明
-
-## 新增
-- 模型/渠道页：DeepSeek、OpenAI、Claude 统一为官方公共 API 渠道，填自己的 API Key 即可使用，渠道页支持自动获取模型
-- 对话内搜索（Ctrl+F 风格）：顶部搜索栏、关键词高亮、上下跳转
-- 消息收藏：助手消息和用户消息都可收藏，设置里可查看
-- 设置里的手动位置选择已移除，统一使用真实 GPS 定位
-- 回车换行设置：可切换回车是发送还是换行
+dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.04/ChatDS-Release-1.0.3.04.apk
+update_log:"# ChatDS Release 1.0.3.04 更新说明
 
 ## 修复
-- 渠道页文字对齐问题
-- 服务商页（服务商与 API）去掉重复返回键、详情页与编辑页隐藏外层标题栏、保存按钮不再粘底
-- 角色卡市场及各新页面补齐页面切换动画
+- 键盘弹出后输入框被遮挡：输入框会自动跟随键盘顶到上方，可边打字边看到内容
+- 键盘弹开时消息列表可正常滑动，不再被自动拉回底部
+- 打开输入框的瞬间自动贴到底部（仅当原本就在底部时）
+- 消息列表新增「回到底部」悬浮按钮
 
 ## 优化
-- 低端机流畅模式：关闭动画与毛玻璃"
+- 开关样式统一为 macOS 风格
+- 侧边栏手势松手动画恢复
+- 弹窗收起动画修复"
