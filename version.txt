@@ -1,16 +1,16 @@
-version:Release 1.0.3.04
-version:code:190
+version:Release 1.0.3.05
+version:code:191
 log_md:true
-dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.04/ChatDS-Release-1.0.3.04.apk
-update_log:"# ChatDS Release 1.0.3.04 更新说明
+dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.05/ChatDS-Release-1.0.3.05.apk
+update_log:"# ChatDS Release 1.0.3.05 更新说明
+
+## 新增
+- 首次启动全新开箱动画：多语言问候、语言/主题/功能选项、用户协议与隐私政策、从旧设备导入
+- 关于页可重播开箱动画
 
 ## 修复
-- 键盘弹出后输入框被遮挡：输入框会自动跟随键盘顶到上方，可边打字边看到内容
-- 键盘弹开时消息列表可正常滑动，不再被自动拉回底部
-- 打开输入框的瞬间自动贴到底部（仅当原本就在底部时）
-- 消息列表新增「回到底部」悬浮按钮
-
-## 优化
-- 开关样式统一为 macOS 风格
-- 侧边栏手势松手动画恢复
-- 弹窗收起动画修复"
+- WebKit（Safari）端键盘弹出后输入框被遮挡/顶到屏幕外
+- 移动端填写 API Key 后没有保存入口（输入后显示「确定」）
+- 开箱动画中语言切换后界面文案不跟随变化
+- API Key 输入框自动大写导致密钥错误
+- 开屏白闪（原生启动窗口与 WebView 首帧都使用主题底色）"
