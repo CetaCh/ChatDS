@@ -96,7 +96,9 @@ export const useMobileViewport = (enabled: boolean) => {
       // 窗口已被 adjustResize 缩小（innerH < 基线）时，可用高度就是 innerH，不能再减一次 ime；
       // 否则（overlay 键盘，窗口高度不变）用 基线 - ime 把输入框顶到键盘上方。
       const shrunk = innerH < baseHeight - 1
-      const height = shrunk ? Math.min(innerH, vvH) : Math.max(0, Math.min(baseHeight, vvH) - ime)
+      // shrink（adjustResize）时窗口高度已经是键盘上沿，直接用 innerH；
+      // 不能和 visualViewport.height 取 min（WebView 的 vvH 在键盘弹出后会偏小，导致高度被减两次）
+      const height = shrunk ? innerH : Math.max(0, baseHeight - ime)
       frame.style.setProperty('--app-viewport-height', `${height}px`)
       // 只调整高度；offsetTop 在 WebView 里不稳定，可能把整个页面顶到屏幕外
       frame.style.setProperty('--app-viewport-top', '0px')

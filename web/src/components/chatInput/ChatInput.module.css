@@ -198,7 +198,12 @@
 }@media not all and (min-width: 768px){.wrapper{
     flex-shrink: 0;
     max-height: calc(var(--app-viewport-height, 100dvh) - 120px);
+    /* 至少留住输入框本身的按钮行，避免视口过小时被压扁 */
+    min-height: 106px;
   }.textareaWrapper{
+    /* 输入区不能被 flex 收缩：否则键盘弹出、max-height 生效后 textarea 被压成 0 高，
+       占位文字与下方功能按钮重叠（输入框看起来被压扁） */
+    flex: 0 0 auto;
     min-height: 0;
   }.attachments,
   .functionRow{
