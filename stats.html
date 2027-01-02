@@ -29,7 +29,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 .head-ico svg{width:24px;height:24px;}
 .head-title{font-size:20px;font-weight:700;letter-spacing:.2px;}
 .head-sub{font-size:12.5px;color:var(--text3);margin-top:2px;}
-.live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+.live{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;white-space:nowrap;
   background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:600;}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:pulse 1.6s infinite;}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.75);}}
@@ -109,6 +109,16 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
       <div class="stat-label">机型种类</div>
       <div class="stat-hint">不同手机型号数</div>
     </div>
+    <div class="stat">
+      <div class="stat-num" id="nTurns">—</div>
+      <div class="stat-label">累计对话轮数</div>
+      <div class="stat-hint">仅数量，不含内容</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="nSessions">—</div>
+      <div class="stat-label">累计会话数</div>
+      <div class="stat-hint">仅数量，不含内容</div>
+    </div>
   </div>
 
   <div class="panel">
@@ -129,7 +139,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 
 <script>
 (function () {
-  var STATS_URL = 'http://47.83.144.180/stats';
+  var STATS_URL = 'https://47.83.144.180.sslip.io/stats';
   function fmt(n) {
     if (typeof n !== 'number' || !isFinite(n)) return '—';
     return n.toLocaleString('zh-CN');
@@ -145,12 +155,15 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
     document.getElementById('nDevices').textContent = fmt(devices);
     var models = Array.isArray(d.models) ? d.models : [];
     document.getElementById('nModels').textContent = fmt(models.length);
+    var usage = d.usage || {};
+    document.getElementById('nTurns').textContent = fmt(Number(usage.turns || 0));
+    document.getElementById('nSessions').textContent = fmt(Number(usage.sessions || 0));
 
     // 每日柱状图（最近 14 天）
     var daily = d.daily && typeof d.daily === 'object' ? d.daily : {};
-    var keys = Object.keys(daily).filter(function (k) { return /^\d{1,2}$/.test(k) || /^\d{4}-\d{2}-\d{2}$/.test(k); });
-    // 兼容 ts 是毫秒的时间戳键：这里直接按字符串排序取最后 14 个
-    keys.sort();
+    var keys = Object.keys(daily).sort().map(function (k) {
+      return { key: k, label: /^\d{4}-\d{2}-\d{2}$/.test(k) ? k.slice(5) : k };
+    });
     if (keys.length > 14) keys = keys.slice(-14);
     var bars = document.getElementById('bars');
     bars.innerHTML = '';
@@ -159,14 +172,14 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
       return;
     }
     var max = 1;
-    keys.forEach(function (k) { max = Math.max(max, Number(daily[k]) || 0); });
+    keys.forEach(function (k) { max = Math.max(max, Number(daily[k.key]) || 0); });
     keys.forEach(function (k) {
-      var v = Number(daily[k]) || 0;
+      var v = Number(daily[k.key]) || 0;
       var col = document.createElement('div');
       col.className = 'bar-col';
       col.innerHTML = '<span class="bar-val">' + v + '</span>' +
         '<div class="bar" style="height:' + Math.max(4, Math.round(v / max * 120)) + 'px"></div>' +
-        '<span class="bar-label">' + shortDay(k) + '</span>';
+        '<span class="bar-label">' + k.label + '</span>';
       bars.appendChild(col);
     });
   }
@@ -192,6 +205,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
         document.getElementById('nUsers').textContent = '—';
         document.getElementById('nDevices').textContent = '—';
         document.getElementById('nModels').textContent = '—';
+        var nt = document.getElementById('nTurns'); if (nt) nt.textContent = '—';
+        var ns = document.getElementById('nSessions'); if (ns) ns.textContent = '—';
         document.getElementById('bars').innerHTML = '<div class="empty">加载失败，稍后重试</div>';
         document.getElementById('models').innerHTML = '<div class="empty">加载失败，稍后重试</div>';
       });

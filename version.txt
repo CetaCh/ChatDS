@@ -1,16 +1,20 @@
-version:Release 1.0.3.05
-version:code:191
+version:Release 1.0.3.06
+version:code:192
 log_md:true
-dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.05/ChatDS-Release-1.0.3.05.apk
-update_log:"# ChatDS Release 1.0.3.05 更新说明
+dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.06/ChatDS-Release-1.0.3.06.apk
+update_log:"# ChatDS Release 1.0.3.06 更新说明
 
 ## 新增
-- 首次启动全新开箱动画：多语言问候、语言/主题/功能选项、用户协议与隐私政策、从旧设备导入
-- 关于页可重播开箱动画
+- 捐赠页：微信赞赏码、支付宝收款码
+- 匿名统计（装机量 / 设备型号 / 累计会话数与对话轮数），不含任何聊天内容
+- 设置 → 关于：可查看装机量与数据统计
+- 数据统计页（网页版 stats.html 与 App 内同款）
+- 设置 → 关于 → 重播开箱动画
 
 ## 修复
-- WebKit（Safari）端键盘弹出后输入框被遮挡/顶到屏幕外
-- 移动端填写 API Key 后没有保存入口（输入后显示「确定」）
-- 开箱动画中语言切换后界面文案不跟随变化
-- API Key 输入框自动大写导致密钥错误
-- 开屏白闪（原生启动窗口与 WebView 首帧都使用主题底色）"
+- 附件上传失败：'file' field is required
+- WebKit 端输入框被键盘遮挡
+- 移动端填写 API Key 后没有保存入口
+- 开箱动画中语言切换后文案不跟随
+- 开屏白闪
+"

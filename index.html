@@ -363,6 +363,16 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 <div class="wrap">
 <div class="tabpane" id="pane-download">
 
+    <div class="hero-stats" id="heroStats" hidden>
+      <a class="hero-stat" href="stats.html" title="查看数据统计">
+        <span class="hero-stat-num" id="heroUsers">—</span>
+        <span class="hero-stat-label">已安装人次</span>
+      </a>
+      <a class="hero-stat" href="stats.html" title="查看数据统计">
+        <span class="hero-stat-num" id="heroDevices">—</span>
+        <span class="hero-stat-label">设备数</span>
+      </a>
+    </div>
   <section class="hero">
     <div class="hero-logo"><svg class="atom" viewBox="0 0 256 256" aria-hidden="true">
   <defs>
@@ -394,16 +404,6 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     <p class="hero-desc">
       一款专注、轻量的 AI 对话客户端。内置 DeepSeek 官方开源 Demo，填入 API Key 即可开始对话，无需繁琐配置，开箱即用。
     </p>
-    <div class="hero-stats" id="heroStats" hidden>
-      <a class="hero-stat" href="stats.html" title="查看数据统计">
-        <span class="hero-stat-num" id="heroUsers">—</span>
-        <span class="hero-stat-label">已安装人次</span>
-      </a>
-      <a class="hero-stat" href="stats.html" title="查看数据统计">
-        <span class="hero-stat-num" id="heroDevices">—</span>
-        <span class="hero-stat-label">设备数</span>
-      </a>
-    </div>
   </section>
 
   <section class="section" id="download">
@@ -1071,7 +1071,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 
   /* ---------- 已安装人次统计（来自 ECS 上报服务） ---------- */
   (function () {
-    var STATS_URL = 'http://47.83.144.180/stats';
+    var STATS_URL = 'https://47.83.144.180.sslip.io/stats';
     function fmt(n) {
       if (typeof n !== 'number' || !isFinite(n)) return '—';
       if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
