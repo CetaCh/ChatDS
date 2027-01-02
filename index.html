@@ -107,6 +107,17 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   box-shadow:0 8px 24px rgba(0,0,0,.12);margin-bottom:18px;}
 .hero-title{font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:.2px;
   color:var(--text);}
+
+.hero-stats{display:flex;gap:12px;margin-top:22px;justify-content:center;flex-wrap:wrap;}
+.hero-stat{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:112px;padding:12px 18px;
+  border-radius:16px;border:1px solid var(--line-2);background:var(--bg-layer-2);text-decoration:none;
+  transition:.18s var(--ease);}
+.hero-stat:hover{transform:translateY(-2px);border-color:var(--brand-line);background:var(--bg-layer-3);}
+.hero-stat-num{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.1;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;}
+.hero-stat-label{font-size:12px;color:var(--text-3);letter-spacing:.2px;}
 .hero-desc{max-width:460px;margin:0;color:var(--text-3);font-size:13.5px;line-height:1.75;}
 .hero-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;justify-content:center;}
 .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;
@@ -383,6 +394,16 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     <p class="hero-desc">
       一款专注、轻量的 AI 对话客户端。内置 DeepSeek 官方开源 Demo，填入 API Key 即可开始对话，无需繁琐配置，开箱即用。
     </p>
+    <div class="hero-stats" id="heroStats" hidden>
+      <a class="hero-stat" href="stats.html" title="查看数据统计">
+        <span class="hero-stat-num" id="heroUsers">—</span>
+        <span class="hero-stat-label">已安装人次</span>
+      </a>
+      <a class="hero-stat" href="stats.html" title="查看数据统计">
+        <span class="hero-stat-num" id="heroDevices">—</span>
+        <span class="hero-stat-label">设备数</span>
+      </a>
+    </div>
   </section>
 
   <section class="section" id="download">
@@ -1047,6 +1068,28 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 
   /* ---------- WebKit 入口：内测中暂不开放（webkitapp.html 保留给内部测试） ---------- */
 })();
+
+  /* ---------- 已安装人次统计（来自 ECS 上报服务） ---------- */
+  (function () {
+    var STATS_URL = 'http://47.83.144.180/stats';
+    function fmt(n) {
+      if (typeof n !== 'number' || !isFinite(n)) return '—';
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+      return String(n);
+    }
+    fetch(STATS_URL, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var box = document.getElementById('heroStats');
+        if (!box) return;
+        var u = document.getElementById('heroUsers');
+        var dv = document.getElementById('heroDevices');
+        if (u) u.textContent = fmt(Number(d.users || 0));
+        if (dv) dv.textContent = fmt(Number(d.devices || 0));
+        box.hidden = false;
+      })
+      .catch(function () { /* 取不到就不显示 */ });
+  })();
 </script>
 </body>
 </html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
+<title>ChatDS · 数据统计</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%2316224A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='10'%3E%3Cellipse cx='128' cy='128' rx='92' ry='36'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(60 128 128)'/%3E%3Cellipse cx='128' cy='128' rx='92' ry='36' transform='rotate(120 128 128)'/%3E%3Ccircle cx='128' cy='128' r='16' fill='%23fff' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+:root{
+  --bg:#ffffff; --bg2:#f6f7f9; --card:#ffffff; --line:rgba(0,0,0,.08);
+  --text:#0f1115; --text2:#61666b; --text3:#9aa0a6;
+  --brand:#3964FE; --brand2:#6E93FF; --brand-soft:rgba(57,100,254,.1);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1115; --bg2:#15171c; --card:#1a1c22; --line:rgba(255,255,255,.1);
+    --text:#f2f4f8; --text2:#b6bcc6; --text3:#7d8492;
+    --brand:#6E93FF; --brand2:#9FB9FF; --brand-soft:rgba(110,147,255,.16); }
+}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font);
+  -webkit-font-smoothing:antialiased;}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(20px,6vw,56px) 18px 64px;}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:26px;}
+.head-ico{width:38px;height:38px;border-radius:11px;background:#16224A;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.head-ico svg{width:24px;height:24px;}
+.head-title{font-size:20px;font-weight:700;letter-spacing:.2px;}
+.head-sub{font-size:12.5px;color:var(--text3);margin-top:2px;}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:600;}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.75);}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px;}
+.stat{position:relative;overflow:hidden;padding:20px 18px;border-radius:20px;background:var(--card);
+  border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.05);}
+.stat::after{content:"";position:absolute;right:-26px;top:-26px;width:88px;height:88px;border-radius:50%;
+  background:radial-gradient(circle,var(--brand-soft),transparent 70%);}
+.stat-num{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.05;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;}
+.stat-label{margin-top:8px;font-size:12.5px;color:var(--text2);letter-spacing:.3px;}
+.stat-hint{font-size:11px;color:var(--text3);margin-top:2px;}
+
+.panel{border-radius:22px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 10px 30px rgba(0,0,0,.05);padding:20px 18px;margin-bottom:18px;}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text);}
+.panel-title span{width:6px;height:6px;border-radius:50%;background:var(--brand);}
+
+/* 柱状图 */
+.bars{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;}
+.bar{width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--brand2),var(--brand));
+  transition:height .5s cubic-bezier(.2,.8,.2,1);height:0;}
+.bar-label{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.bar-val{font-size:10px;color:var(--text2);font-variant-numeric:tabular-nums;}
+
+/* 型号列表 */
+.rows{display:flex;flex-direction:column;gap:10px;}
+.row{display:flex;align-items:center;gap:10px;}
+.row-ic{width:28px;height:28px;border-radius:9px;background:var(--bg2);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--brand);flex:0 0 auto;}
+.row-name{font-size:13px;color:var(--text);min-width:90px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.row-bar{flex:1;height:8px;border-radius:999px;background:var(--bg2);overflow:hidden;}
+.row-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .6s cubic-bezier(.2,.8,.2,1);}
+.row-num{font-size:12px;color:var(--text2);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;}
+
+.foot{text-align:center;font-size:12px;color:var(--text3);margin-top:26px;}
+.foot a{color:var(--brand);text-decoration:none;}
+.retry{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;cursor:pointer;}
+.empty{font-size:13px;color:var(--text3);padding:8px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="head-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6">
+        <ellipse cx="12" cy="12" rx="9" ry="3.6"/>
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/>
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>
+        <circle cx="12" cy="12" r="1.9" fill="#fff" stroke="none"/>
+      </svg>
+    </div>
+    <div>
+      <div class="head-title">ChatDS · 数据统计</div>
+      <div class="head-sub">匿名统计 · 只统计安装量，不含任何聊天内容</div>
+    </div>
+    <span class="live"><i></i>实时</span>
+  </div>
+
+  <div class="grid">
+    <div class="stat">
+      <div class="stat-num" id="nUsers">—</div>
+      <div class="stat-label">已安装人次</div>
+      <div class="stat-hint">按匿名设备 ID 去重</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="nDevices">—</div>
+      <div class="stat-label">设备数</div>
+      <div class="stat-hint">曾上报过的设备总数</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="nModels">—</div>
+      <div class="stat-label">机型种类</div>
+      <div class="stat-hint">不同手机型号数</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span></span>每日上报</div>
+    <div class="bars" id="bars"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span></span>设备型号分布</div>
+    <div class="rows" id="models"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div class="foot">
+    <span>数据来自 ChatDS 匿名上报服务</span> · <a href="index.html">返回首页</a>
+    <div><button type="button" class="retry" id="retry">刷新数据</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STATS_URL = 'http://47.83.144.180/stats';
+  function fmt(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN');
+  }
+  function shortDay(k) {
+    var s = String(k || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5) : s;
+  }
+  function render(d) {
+    var users = Number(d.users || 0);
+    var devices = Number(d.devices || 0);
+    document.getElementById('nUsers').textContent = fmt(users);
+    document.getElementById('nDevices').textContent = fmt(devices);
+    var models = Array.isArray(d.models) ? d.models : [];
+    document.getElementById('nModels').textContent = fmt(models.length);
+
+    // 每日柱状图（最近 14 天）
+    var daily = d.daily && typeof d.daily === 'object' ? d.daily : {};
+    var keys = Object.keys(daily).filter(function (k) { return /^\d{1,2}$/.test(k) || /^\d{4}-\d{2}-\d{2}$/.test(k); });
+    // 兼容 ts 是毫秒的时间戳键：这里直接按字符串排序取最后 14 个
+    keys.sort();
+    if (keys.length > 14) keys = keys.slice(-14);
+    var bars = document.getElementById('bars');
+    bars.innerHTML = '';
+    if (keys.length === 0) {
+      bars.innerHTML = '<div class="empty">还没有上报数据</div>';
+      return;
+    }
+    var max = 1;
+    keys.forEach(function (k) { max = Math.max(max, Number(daily[k]) || 0); });
+    keys.forEach(function (k) {
+      var v = Number(daily[k]) || 0;
+      var col = document.createElement('div');
+      col.className = 'bar-col';
+      col.innerHTML = '<span class="bar-val">' + v + '</span>' +
+        '<div class="bar" style="height:' + Math.max(4, Math.round(v / max * 120)) + 'px"></div>' +
+        '<span class="bar-label">' + shortDay(k) + '</span>';
+      bars.appendChild(col);
+    });
+  }
+  function renderModels(d) {
+    var list = (Array.isArray(d.models) ? d.models.slice() : []).sort(function (a, b) { return b.count - a.count; });
+    var box = document.getElementById('models');
+    if (list.length === 0) { box.innerHTML = '<div class="empty">还没有设备数据</div>'; return; }
+    var max = Math.max.apply(null, list.map(function (x) { return Number(x.count) || 0; })) || 1;
+    box.innerHTML = list.map(function (x) {
+      var name = String(x.model || '未知机型');
+      var cnt = Number(x.count) || 0;
+      return '<div class="row"><div class="row-ic">' + name.slice(0, 1) + '</div>' +
+        '<div class="row-name">' + name.replace(/[<>&]/g, function (c) { return ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]; }) + '</div>' +
+        '<div class="row-bar"><div class="row-fill" style="width:' + Math.round(cnt / max * 100) + '%"></div></div>' +
+        '<div class="row-num">' + cnt + '</div></div>';
+    }).join('');
+  }
+  function load() {
+    fetch(STATS_URL, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { render(d); renderModels(d); })
+      .catch(function () {
+        document.getElementById('nUsers').textContent = '—';
+        document.getElementById('nDevices').textContent = '—';
+        document.getElementById('nModels').textContent = '—';
+        document.getElementById('bars').innerHTML = '<div class="empty">加载失败，稍后重试</div>';
+        document.getElementById('models').innerHTML = '<div class="empty">加载失败，稍后重试</div>';
+      });
+  }
+  document.getElementById('retry').addEventListener('click', load);
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
