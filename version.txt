@@ -1,5 +1,5 @@
 version:Release 1.0.3.06-E1
-version:code:192
+version:code:193
 log_md:true
 dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.06-E1/ChatDS-Release-1.0.3.06-E1.apk
 update_log:"# ChatDS Release 1.0.3.06-E1 紧急更新
