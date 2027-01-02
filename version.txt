@@ -1,8 +1,16 @@
-version:Release 1.0.3.06
+version:Release 1.0.3.06-E1
 version:code:192
 log_md:true
-dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.06/ChatDS-Release-1.0.3.06.apk
-update_log:"# ChatDS Release 1.0.3.06 更新说明
+dl_link:https://gh-proxy.org/https://github.com/CetaCh/ChatDS/releases/download/v1.0.3.06-E1/ChatDS-Release-1.0.3.06-E1.apk
+update_log:"# ChatDS Release 1.0.3.06-E1 紧急更新
+
+## 必须更新
+本次为紧急修复版本，修复了导致「无法发送消息」的严重问题：旧版本发送消息会直接失败，无法正常聊天。1.0.3.06 及更早版本请尽快更新。
+
+## 修复
+- 发送消息时报错 bumpSessionCount is not defined，导致消息无法发送（严重）
+- 匿名统计上报改为延迟执行，避免影响消息发送
+- 设备 ID 缓存，避免重复调用原生接口
 
 ## 新增
 - 捐赠页：微信赞赏码、支付宝收款码
@@ -10,11 +18,4 @@ update_log:"# ChatDS Release 1.0.3.06 更新说明
 - 设置 → 关于：可查看装机量与数据统计
 - 数据统计页（网页版 stats.html 与 App 内同款）
 - 设置 → 关于 → 重播开箱动画
-
-## 修复
-- 附件上传失败：'file' field is required
-- WebKit 端输入框被键盘遮挡
-- 移动端填写 API Key 后没有保存入口
-- 开箱动画中语言切换后文案不跟随
-- 开屏白闪
 "
